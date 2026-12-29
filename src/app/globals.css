@@ -52,11 +52,9 @@
   --color-bg-subtle: var(--gray-2);
   --color-bg-control: var(--gray-3);
   --color-bg-control-hover: var(--gray-4);
-  --color-bg-stage-light: oklch(0.962 0.003 85);
-  --color-bg-stage-paper: oklch(1 0 0);
-  --color-bg-stage-dark: var(--obsidian-2);
-  --color-bg-capture-light: var(--gray-4);
-  --color-bg-capture-dark: var(--obsidian-1);
+  --color-bg-stage: oklch(0.985 0.002 85);
+  --color-stage-dot: oklch(0.205 0.005 85 / 0.12);
+  --color-bg-capture: var(--gray-3);
   --color-bg-specimen-dark: var(--gray-12);
 
   --color-border-subtle: oklch(0.205 0.005 85 / 0.09);
@@ -142,6 +140,9 @@
   --color-bg-subtle: oklch(0.152 0.003 260);
   --color-bg-control: oklch(0.22 0.004 260);
   --color-bg-control-hover: oklch(0.26 0.005 260);
+  --color-bg-stage: oklch(0.165 0.003 260);
+  --color-stage-dot: oklch(1 0 0 / 0.09);
+  --color-bg-capture: oklch(0.11 0.003 260);
   --color-bg-specimen-dark: oklch(0.13 0.003 260);
 
   --color-border-subtle: oklch(1 0 0 / 0.085);
@@ -370,11 +371,11 @@ body {
   outline-offset: 2px;
 }
 
-/* Studio dot-grid backdrop */
+/* Adaptive studio dot-grid backdrop */
 .studio-dot-grid {
-  background-color: var(--color-bg-stage-light);
+  background-color: var(--color-bg-stage);
   background-image: radial-gradient(
-    oklch(0.205 0.005 85 / 0.14) 1px,
+    var(--color-stage-dot) 1px,
     transparent 1px
   );
   background-size: 16px 16px;

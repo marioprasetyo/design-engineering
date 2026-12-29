@@ -81,7 +81,6 @@ export function GalleryClient() {
         /* 2-column gallery — concentric double-bezel (interfaces.dev / Antigravity hairline borders, no shadow) */
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {visibleExperiments.map(({ meta, Component, Thumbnail }) => {
-            const isDark = meta.defaultBackdrop === "dark";
             return (
               <Link
                 key={meta.slug}
@@ -96,9 +95,7 @@ export function GalleryClient() {
                     className={`relative flex aspect-video w-full items-center justify-center overflow-hidden border-b border-[var(--color-border-subtle)] ${
                       Thumbnail
                         ? "bg-[var(--color-thumb-bg)]"
-                        : isDark
-                          ? "bg-[var(--color-bg-stage-dark)]"
-                          : "bg-[var(--color-bg-stage-light)]"
+                        : "bg-[var(--color-bg-stage)]"
                     }`}
                   >
                     {Thumbnail ? (

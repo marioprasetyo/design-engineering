@@ -13,6 +13,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   EyeOff,
+  Grid2x2,
   RotateCcw,
   Ruler,
   Terminal,
@@ -20,45 +21,12 @@ import {
 import {
   CATEGORY_LABELS,
   type ExperimentMeta,
-  type StudioBackdrop,
 } from "@/experiments/types";
 import { getExperimentBySlug } from "@/experiments/registry";
 import { getSkillInstallCommand } from "@/lib/site";
 import { CopyButton } from "./copy-button";
 import { StudioContext } from "./studio-context";
 import { ThemeToggle } from "./theme-toggle";
-
-const BACKDROPS: {
-  id: StudioBackdrop;
-  label: string;
-  className: string;
-  swatchClass: string;
-}[] = [
-  {
-    id: "light",
-    label: "Light",
-    className: "bg-[var(--color-bg-stage-light)]",
-    swatchClass: "bg-[var(--color-bg-stage-light)]",
-  },
-  {
-    id: "paper",
-    label: "Paper",
-    className: "bg-[var(--color-bg-stage-paper)]",
-    swatchClass: "bg-[var(--color-bg-stage-paper)]",
-  },
-  {
-    id: "dark",
-    label: "Dark",
-    className: "bg-[var(--color-bg-stage-dark)]",
-    swatchClass: "bg-[var(--color-bg-stage-dark)]",
-  },
-  {
-    id: "grid",
-    label: "Grid",
-    className: "studio-dot-grid",
-    swatchClass: "studio-dot-grid",
-  },
-];
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -82,9 +50,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
   const entry = getExperimentBySlug(meta.slug);
   const ExperimentComponent = entry?.Component;
 
-  const [backdrop, setBackdrop] = useState<StudioBackdrop>(
-    meta.defaultBackdrop ?? "light"
-  );
+  const [showGrid, setShowGrid] = useState(meta.defaultBackdrop === "grid");
   const [cleanMode, setCleanMode] = useState(false);
   const [showSpec, setShowSpec] = useState(false);
   const [slowMo, setSlowMo] = useState(false);
@@ -147,11 +113,8 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
         setShowSpec((v) => !v);
       } else if (key === "m") {
         setSlowMo((v) => !v);
-      } else if (key === "b") {
-        setBackdrop((current) => {
-          const idx = BACKDROPS.findIndex((b) => b.id === current);
-          return BACKDROPS[(idx + 1) % BACKDROPS.length].id;
-        });
+      } else if (key === "b" || key === "g") {
+        setShowGrid((v) => !v);
       }
     }
 
@@ -178,17 +141,6 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
     }
   }
 
-  function cycleBackdrop() {
-    setBackdrop((current) => {
-      const idx = BACKDROPS.findIndex((b) => b.id === current);
-      return BACKDROPS[(idx + 1) % BACKDROPS.length].id;
-    });
-  }
-
-  const activeBackdrop =
-    BACKDROPS.find((b) => b.id === backdrop) ?? BACKDROPS[0];
-  const isDarkStage = backdrop === "dark";
-
   if (!ExperimentComponent) {
     return null;
   }
@@ -204,11 +156,9 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
 
   return (
     <div
-      className={`min-h-dvh transition-[background-color] duration-200 [transition-timing-function:var(--ease-out)] ${
+      className={`min-h-dvh ${
         cleanMode
-          ? isDarkStage
-            ? "flex flex-col items-center justify-center bg-[var(--color-bg-capture-dark)] px-4 py-8 sm:px-6"
-            : "flex flex-col items-center justify-center bg-[var(--color-bg-capture-light)] px-4 py-8 sm:px-6"
+          ? "flex flex-col items-center justify-center bg-[var(--color-bg-capture)] px-4 py-8 sm:px-6"
           : "px-4 pb-20 pt-6 sm:px-8"
       }`}
     >
@@ -252,16 +202,21 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={cycleBackdrop}
-                aria-label={`${activeBackdrop.label} backdrop, switch backdrop`}
-                title="Cycle backdrop (B)"
-                className="craft-ghost hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[0.75rem] font-medium leading-none whitespace-nowrap"
+                aria-pressed={showGrid}
+                onClick={() => setShowGrid((v) => !v)}
+                aria-label="Toggle stage dot grid"
+                title="Toggle dot grid (G)"
+                className={`craft-ghost hit-expand inline-flex h-7 w-7 items-center justify-center rounded-[7px] ${
+                  showGrid
+                    ? "bg-[var(--color-bg-control)] text-[var(--color-text-primary)]"
+                    : ""
+                }`}
               >
-                <span
+                <Grid2x2
+                  strokeWidth={1.75}
                   aria-hidden="true"
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 ${activeBackdrop.swatchClass}`}
+                  className="h-3.5 w-3.5 shrink-0"
                 />
-                <span>{activeBackdrop.label}</span>
               </button>
 
               <button
@@ -334,51 +289,35 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
         )}
 
         <main id="recording-stage" tabIndex={-1} className="focus:outline-none">
-          {/* Double-bezel 16:9 X Recording Stage (no drop shadow — concentric hairline borders) */}
+          {/* Double-bezel 16:9 X Recording Stage — adapts cleanly to active Light/Dark theme */}
           <div className={cleanMode ? "" : "craft-bezel"}>
             <section
               ref={stageRef}
               style={stageStyle}
               data-slow-mo={slowMo ? "true" : undefined}
               aria-label="16:9 interactive recording stage"
-              className={`relative flex w-full items-center justify-center overflow-hidden border transition-[background-color,border-color] duration-200 [transition-timing-function:var(--ease-out)] md:aspect-video ${
+              className={`relative flex w-full items-center justify-center overflow-hidden border border-[var(--color-border-subtle)] md:aspect-video ${
                 cleanMode ? "rounded-[14px]" : "rounded-[10px]"
-              } ${activeBackdrop.className} ${
-                isDarkStage
-                  ? "border-white/10"
-                  : "border-[var(--color-border-subtle)]"
-              }`}
+              } ${showGrid ? "studio-dot-grid" : "bg-[var(--color-bg-stage)]"}`}
             >
-            {(showSpec || slowMo) && stageSize.width > 0 && (
-              <div className="pointer-events-none absolute end-3 top-3 z-10 flex items-center gap-1.5 sm:end-4 sm:top-4">
-                {slowMo && (
-                  <div
-                    className={`rounded-full px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums whitespace-nowrap ${
-                      isDarkStage
-                        ? "bg-[var(--color-badge-slowmo-dark-bg)] text-[var(--color-badge-slowmo-dark-fg)] ring-1 ring-[var(--color-badge-slowmo-dark-ring)]"
-                        : "bg-[var(--color-accent-solid)] text-[var(--color-accent-contrast)]"
-                    }`}
-                  >
-                    0.25× slow motion
-                  </div>
-                )}
-                {showSpec && (
-                  <div
-                    className={`rounded-full px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums whitespace-nowrap ${
-                      isDarkStage
-                        ? "bg-white/10 text-[var(--color-text-on-dark)] ring-1 ring-white/15"
-                        : "bg-[var(--color-accent-solid)] text-[var(--color-accent-contrast)]"
-                    }`}
-                  >
-                    {stageSize.height > 0 &&
-                    Math.abs(stageSize.width / stageSize.height - 16 / 9) < 0.05
-                      ? "16:9 · "
-                      : ""}
-                    {stageSize.width}×{stageSize.height}px
-                  </div>
-                )}
-              </div>
-            )}
+              {(showSpec || slowMo) && stageSize.width > 0 && (
+                <div className="pointer-events-none absolute end-3 top-3 z-10 flex items-center gap-1.5 sm:end-4 sm:top-4">
+                  {slowMo && (
+                    <div className="rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums whitespace-nowrap text-[var(--color-text-primary)]">
+                      0.25× slow motion
+                    </div>
+                  )}
+                  {showSpec && (
+                    <div className="rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums whitespace-nowrap text-[var(--color-text-secondary)]">
+                      {stageSize.height > 0 &&
+                      Math.abs(stageSize.width / stageSize.height - 16 / 9) < 0.05
+                        ? "16:9 · "
+                        : ""}
+                      {stageSize.width}×{stageSize.height}px
+                    </div>
+                  )}
+                </div>
+              )}
 
             <StudioContext.Provider value={{ timeScale, slowMo }}>
               <MotionConfig reducedMotion="user">
@@ -400,11 +339,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
               <button
                 type="button"
                 onClick={() => setCleanMode(false)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-3.5 text-[0.75rem] font-medium leading-none transition-opacity duration-150 hover:opacity-100 ${
-                  isDarkStage
-                    ? "bg-white/10 text-[var(--color-text-on-dark)] opacity-75"
-                    : "bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] opacity-75 shadow-[var(--shadow-control)]"
-                }`}
+                className="craft-btn inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-3.5 text-[0.75rem] font-medium leading-none opacity-75 transition-opacity duration-150 hover:opacity-100"
               >
                 <EyeOff
                   strokeWidth={1.75}
@@ -503,9 +438,9 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
-                        B
+                        G
                       </kbd>
-                      <span>Backdrop</span>
+                      <span>Grid</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
