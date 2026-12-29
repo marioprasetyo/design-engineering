@@ -6,7 +6,9 @@
 }
 
 :root {
-  /* Tier 1 — OKLCH Primitives (constant warm-neutral hue 85deg, tightened light steps) */
+  color-scheme: light;
+
+  /* Tier 1 — OKLCH Primitives (warm neutral hue 85deg, tightened light steps) */
   --gray-1: oklch(0.994 0.002 85);
   --gray-2: oklch(0.972 0.003 85);
   --gray-3: oklch(0.946 0.004 85);
@@ -20,16 +22,17 @@
   --gray-11: oklch(0.395 0.007 85);
   --gray-12: oklch(0.205 0.005 85);
 
-  /* Dark stage & editorial primitives (interfaces.dev neutral obsidian + cyan + redline pink) */
-  --obsidian-1: oklch(0.145 0.003 260);
-  --obsidian-2: oklch(0.175 0.004 260);
+  /* Obsidian primitives for studio dark stage */
+  --obsidian-1: oklch(0.14 0.003 260);
+  --obsidian-2: oklch(0.173 0.004 260);
   --obsidian-3: oklch(0.215 0.005 260);
-  --obsidian-text: oklch(0.965 0.003 85);
-  --obsidian-muted: oklch(0.74 0.006 85);
+  --obsidian-4: oklch(0.255 0.005 260);
+  --obsidian-text: oklch(0.96 0.003 85);
+  --obsidian-muted: oklch(0.71 0.006 85);
 
-  --blue-9: oklch(0.67 0.165 235);
-  --blue-10: oklch(0.61 0.165 235);
-  --blue-11: oklch(0.78 0.115 230);
+  /* Status & guide primitives */
+  --blue-light: oklch(0.52 0.16 245);
+  --blue-dark: oklch(0.76 0.12 232);
 
   --green-3: oklch(0.945 0.032 152);
   --green-9: oklch(0.62 0.145 152);
@@ -39,10 +42,10 @@
   --red-9: oklch(0.58 0.195 25);
   --red-11: oklch(0.44 0.175 25);
 
-  --pink-9: oklch(0.63 0.21 350);
-  --pink-3: oklch(0.95 0.035 350);
+  --pink-light: oklch(0.58 0.21 350);
+  --pink-dark: oklch(0.66 0.2 350);
 
-  /* Tier 2 — Semantic Role Tokens (only tier referenced by components) */
+  /* Tier 2 — Semantic Role Tokens (Light) */
   --color-bg-page: var(--gray-2);
   --color-bg-surface: oklch(1 0 0);
   --color-bg-subtle: var(--gray-2);
@@ -69,7 +72,7 @@
   --color-accent-contrast: var(--gray-1);
 
   --color-badge-slowmo-dark-bg: oklch(0.67 0.165 235 / 0.18);
-  --color-badge-slowmo-dark-fg: var(--blue-11);
+  --color-badge-slowmo-dark-fg: var(--blue-dark);
   --color-badge-slowmo-dark-ring: oklch(0.67 0.165 235 / 0.4);
 
   --color-status-positive-bg: var(--green-3);
@@ -80,14 +83,30 @@
   --color-status-danger-dot: var(--red-9);
   --color-status-danger-fg: var(--red-11);
 
-  --color-guide-line: var(--pink-9);
-  --color-guide-tint: var(--pink-3);
+  --color-guide-line: var(--pink-light);
+
+  /* Thumbnail semantic tokens (Light) */
+  --color-thumb-bg: oklch(0.958 0.003 85);
+  --color-thumb-grid: oklch(0.205 0.005 85 / 0.055);
+  --color-thumb-outer-fill: oklch(1 0 0);
+  --color-thumb-outer-stroke: oklch(0.205 0.005 85 / 0.14);
+  --color-thumb-inner-fill: oklch(0.968 0.003 85);
+  --color-thumb-inner-stroke: oklch(0.205 0.005 85 / 0.12);
+  --color-thumb-pill-bg: oklch(1 0 0);
+  --color-thumb-pill-stroke: oklch(0.205 0.005 85 / 0.12);
+  --color-thumb-accent: var(--blue-light);
+  --color-thumb-accent-ring: oklch(0.52 0.16 245 / 0.15);
+  --color-thumb-text: var(--gray-12);
+  --color-thumb-muted: var(--gray-10);
+  --color-thumb-eq-bg: oklch(1 0 0);
+  --color-thumb-eq-stroke: oklch(0.205 0.005 85 / 0.1);
+  --color-thumb-eq-fg: var(--gray-11);
 
   --color-focus-ring: var(--gray-10);
   --color-selection-bg: var(--gray-12);
   --color-selection-fg: var(--gray-1);
 
-  /* Layered shadows (elevation via shadow, paired with transparent 1px border for forced-colors) */
+  /* Layered shadows (Light) */
   --shadow-control:
     0 0 0 1px oklch(0.205 0.005 85 / 0.08),
     0 1px 2px 0 oklch(0.205 0.005 85 / 0.12);
@@ -110,6 +129,83 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring-fallback: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Dedicated Dark Mode Palette (single .dark switching mechanism per better-colors) */
+.dark {
+  color-scheme: dark;
+
+  --color-bg-page: oklch(0.145 0.003 260);
+  --color-bg-surface: oklch(0.185 0.004 260);
+  --color-bg-subtle: oklch(0.158 0.003 260);
+  --color-bg-control: oklch(0.225 0.005 260);
+  --color-bg-control-hover: oklch(0.265 0.005 260);
+  --color-bg-specimen-dark: oklch(0.135 0.003 260);
+
+  --color-border-subtle: oklch(0.26 0.005 260);
+  --color-border-control: oklch(0.32 0.006 260);
+
+  --color-text-primary: oklch(0.955 0.003 85);
+  --color-text-secondary: oklch(0.78 0.005 85);
+  --color-text-muted: oklch(0.65 0.006 85);
+
+  --color-accent-solid: oklch(0.955 0.003 85);
+  --color-accent-hover: oklch(0.88 0.004 85);
+  --color-accent-contrast: oklch(0.15 0.003 260);
+
+  --color-status-positive-bg: oklch(0.3 0.065 152);
+  --color-status-positive-dot: oklch(0.7 0.14 152);
+  --color-status-positive-fg: oklch(0.85 0.1 152);
+
+  --color-status-danger-bg: oklch(0.3 0.075 24);
+  --color-status-danger-dot: oklch(0.68 0.175 25);
+  --color-status-danger-fg: oklch(0.85 0.11 24);
+
+  --color-guide-line: var(--pink-dark);
+
+  /* Thumbnail semantic tokens (Dark) */
+  --color-thumb-bg: var(--obsidian-2);
+  --color-thumb-grid: oklch(1 0 0 / 0.045);
+  --color-thumb-outer-fill: oklch(0.22 0.004 260);
+  --color-thumb-outer-stroke: oklch(1 0 0 / 0.14);
+  --color-thumb-inner-fill: oklch(0.155 0.004 260);
+  --color-thumb-inner-stroke: oklch(1 0 0 / 0.12);
+  --color-thumb-pill-bg: oklch(0.24 0.005 260);
+  --color-thumb-pill-stroke: oklch(1 0 0 / 0.12);
+  --color-thumb-accent: var(--blue-dark);
+  --color-thumb-accent-ring: oklch(0.67 0.165 235 / 0.18);
+  --color-thumb-text: oklch(0.95 0.003 85);
+  --color-thumb-muted: oklch(0.68 0.006 85);
+  --color-thumb-eq-bg: oklch(0.21 0.004 260);
+  --color-thumb-eq-stroke: oklch(1 0 0 / 0.08);
+  --color-thumb-eq-fg: oklch(0.78 0.005 85);
+
+  --color-focus-ring: oklch(0.7 0.007 85);
+  --color-selection-bg: oklch(0.95 0.003 85);
+  --color-selection-fg: oklch(0.15 0.003 260);
+
+  /* Dark elevation: solid 1px subtle ring + tight black drop */
+  --shadow-control:
+    0 0 0 1px oklch(1 0 0 / 0.11),
+    0 1px 2px 0 oklch(0 0 0 / 0.5);
+  --shadow-control-hover:
+    0 0 0 1px oklch(1 0 0 / 0.18),
+    0 1px 3px 0 oklch(0 0 0 / 0.55);
+  --shadow-card:
+    0 0 0 1px oklch(1 0 0 / 0.09),
+    0 1px 2px 0 oklch(0 0 0 / 0.45),
+    0 4px 10px -4px oklch(0 0 0 / 0.5);
+  --shadow-stage-card:
+    0 0 0 1px oklch(1 0 0 / 0.11),
+    0 2px 6px 0 oklch(0 0 0 / 0.5),
+    0 14px 28px -12px oklch(0 0 0 / 0.65);
+}
+
+/* Suppress all transitions during theme toggle so colors never smear */
+.disable-transitions *,
+.disable-transitions *::before,
+.disable-transitions *::after {
+  transition: none !important;
 }
 
 html {
@@ -153,7 +249,7 @@ body {
   transform: translateY(0);
 }
 
-/* Tactile surfaces & controls (better-ui + better-motion exact values) */
+/* Tactile surfaces & controls */
 .craft-btn {
   position: relative;
   background-color: var(--color-bg-surface);
@@ -186,9 +282,7 @@ body {
   background-color: var(--color-accent-solid);
   color: var(--color-accent-contrast);
   border: 1px solid transparent;
-  box-shadow:
-    0 0 0 1px oklch(0.205 0.005 85 / 0.88),
-    0 1px 2px 0 oklch(0.205 0.005 85 / 0.22);
+  box-shadow: var(--shadow-control);
   -webkit-tap-highlight-color: transparent;
   transition-property: transform, background-color;
   transition-duration: 150ms;
@@ -247,7 +341,7 @@ body {
   box-shadow: var(--shadow-card);
 }
 
-/* Verified focus-visible indicator (3:1+ across light surfaces & dark stages) */
+/* Verified focus-visible indicator */
 :is(a, button, input, select, textarea, pre, [tabindex]):focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
@@ -263,7 +357,7 @@ body {
   background-size: 16px 16px;
 }
 
-/* Copy icon swap (better-motion: opacity 0->1, scale 0.25->1, blur 4px->0 over 300ms) */
+/* Contextual icon cross-fade (opacity 0->1, scale 0.25->1, blur 4px->0 over 300ms) */
 .icon-swap {
   transition-property: opacity;
   transition-duration: 180ms;
@@ -300,7 +394,7 @@ body {
   }
 }
 
-/* Tactile range slider — direct 1:1 tracking (no transition on value drag) */
+/* Tactile range slider — direct 1:1 tracking (no transition on drag) */
 input[type="range"].craft-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -313,7 +407,7 @@ input[type="range"].craft-slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
   background-color: var(--color-bg-control-hover);
-  border: 1px solid oklch(0.205 0.005 85 / 0.08);
+  border: 1px solid var(--color-border-subtle);
 }
 
 input[type="range"].craft-slider::-webkit-slider-thumb {
@@ -325,9 +419,7 @@ input[type="range"].craft-slider::-webkit-slider-thumb {
   background-color: var(--color-bg-surface);
   border: 1px solid transparent;
   margin-top: -7px;
-  box-shadow:
-    0 0 0 1px oklch(0.205 0.005 85 / 0.16),
-    0 1px 3px 0 oklch(0.205 0.005 85 / 0.2);
+  box-shadow: var(--shadow-control-hover);
   transition-property: transform;
   transition-duration: 140ms;
   transition-timing-function: var(--ease-out);

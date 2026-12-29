@@ -243,7 +243,7 @@ export default function NestedRadiusLabExperiment() {
                   <path
                     d="M 12 0 L 0 0 0 12"
                     fill="none"
-                    stroke="oklch(0.205 0.005 85 / 0.06)"
+                    stroke="var(--color-thumb-grid)"
                     strokeWidth="1"
                   />
                 </pattern>
@@ -262,7 +262,7 @@ export default function NestedRadiusLabExperiment() {
                 stroke={
                   showGuides
                     ? "var(--color-guide-line)"
-                    : "oklch(0.205 0.005 85 / 0.24)"
+                    : "var(--color-thumb-outer-stroke)"
                 }
                 strokeWidth="1.25"
               />

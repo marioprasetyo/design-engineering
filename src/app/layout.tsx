@@ -17,10 +17,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Design Engineering Lab — Mario Prasetyo",
-  description:
-    "Daily design engineering experiments, tactile micro-interactions, CSS primitives, and design-system-in-code studies by @MarioPrstyo.",
+  title: "Design Engineering — Mario Prasetyo",
+  description: "Design engineering studies and agent skills by @MarioPrstyo.",
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem("de-lab-theme");var d=s==="dark"||(s!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -28,7 +29,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

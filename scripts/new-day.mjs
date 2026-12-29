@@ -84,9 +84,19 @@ function regenerateRegistry() {
     const day = folder.slice(0, 3);
     const slug = folder.slice(4);
     const id = `Day${day}${toPascal(slug)}`;
+    const hasThumbnail = fs.existsSync(
+      path.join(EXPERIMENTS_DIR, folder, "thumbnail.tsx")
+    );
     imports.push(`import ${id} from "./${folder}";`);
+    if (hasThumbnail) {
+      imports.push(`import ${id}Thumbnail from "./${folder}/thumbnail";`);
+    }
     imports.push(`import { meta as ${id}Meta } from "./${folder}/meta";`);
-    entries.push(`  { meta: ${id}Meta, Component: ${id} },`);
+    entries.push(
+      hasThumbnail
+        ? `  { meta: ${id}Meta, Component: ${id}, Thumbnail: ${id}Thumbnail },`
+        : `  { meta: ${id}Meta, Component: ${id} },`
+    );
   }
 
   const content = `// Auto-maintained by scripts/new-day.mjs

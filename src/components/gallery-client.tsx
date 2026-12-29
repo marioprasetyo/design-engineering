@@ -80,7 +80,7 @@ export function GalleryClient() {
       ) : (
         /* 2-column gallery — concentric 16px outer = 8px pad + 8px inner radius */
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {visibleExperiments.map(({ meta, Component }) => {
+          {visibleExperiments.map(({ meta, Component, Thumbnail }) => {
             const isDark = meta.defaultBackdrop === "dark";
             return (
               <Link
@@ -88,19 +88,25 @@ export function GalleryClient() {
                 href={`/lab/${meta.slug}`}
                 className="craft-card group flex min-w-0 flex-col overflow-hidden rounded-[16px] p-2 transition-[box-shadow,transform] duration-150 [transition-timing-function:var(--ease-out)] hover:shadow-[var(--shadow-control-hover)] active:scale-[0.99]"
               >
-                {/* Live 16:9 visual preview */}
+                {/* Dedicated 16:9 cover thumbnail (falls back to scaled live component) */}
                 <div
                   aria-hidden="true"
                   inert={true}
                   className={`relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[8px] ${
-                    isDark
-                      ? "bg-[var(--color-bg-stage-dark)]"
-                      : "bg-[var(--color-bg-stage-light)]"
+                    Thumbnail
+                      ? "bg-[var(--color-thumb-bg)]"
+                      : isDark
+                        ? "bg-[var(--color-bg-stage-dark)]"
+                        : "bg-[var(--color-bg-stage-light)]"
                   }`}
                 >
-                  <div className="pointer-events-none origin-center scale-[0.58] sm:scale-[0.68]">
-                    <Component />
-                  </div>
+                  {Thumbnail ? (
+                    <Thumbnail />
+                  ) : (
+                    <div className="pointer-events-none origin-center scale-[0.58] sm:scale-[0.68]">
+                      <Component />
+                    </div>
+                  )}
                 </div>
 
                 {/* Single quiet metadata row */}

@@ -1,6 +1,7 @@
-import { ArrowUpRight } from "lucide-react";
 import { SITE } from "@/lib/site";
 import { GalleryClient } from "@/components/gallery-client";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { GitHubIcon, XIcon } from "@/components/brand-icons";
 
 export default function HomePage() {
   return (
@@ -23,33 +24,30 @@ export default function HomePage() {
             </p>
           </div>
 
-          <nav aria-label="Profile links" className="flex items-center gap-2">
+          <nav aria-label="Profile links" className="flex items-center gap-1">
             <a
               href={`https://github.com/${SITE.githubRepo}`}
               target="_blank"
               rel="noreferrer"
-              className="craft-btn hit-expand inline-flex h-8 items-center gap-1 rounded-full ps-3 pe-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+              className="craft-ghost hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] ps-2 pe-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
             >
+              <GitHubIcon className="h-3.5 w-3.5 shrink-0" />
               <span>GitHub</span>
-              <ArrowUpRight
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
-              />
             </a>
             <a
               href={SITE.xUrl}
               target="_blank"
               rel="noreferrer"
-              className="craft-btn hit-expand inline-flex h-8 items-center gap-1 rounded-full ps-3 pe-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+              className="craft-ghost hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] ps-2 pe-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
             >
+              <XIcon className="h-3 w-3 shrink-0" />
               <span>{SITE.xHandle}</span>
-              <ArrowUpRight
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
-              />
             </a>
+            <span
+              aria-hidden="true"
+              className="mx-1 h-3.5 w-px bg-[var(--color-border-subtle)]"
+            />
+            <ThemeToggle />
           </nav>
         </header>
 

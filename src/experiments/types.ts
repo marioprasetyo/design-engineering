@@ -38,6 +38,7 @@ export interface ExperimentMeta {
 export interface ExperimentEntry {
   meta: ExperimentMeta;
   Component: ComponentType;
+  Thumbnail?: ComponentType;
 }
 
 export const CATEGORY_LABELS: Record<ExperimentCategory, string> = {

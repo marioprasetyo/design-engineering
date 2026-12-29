@@ -26,6 +26,7 @@ import { getExperimentBySlug } from "@/experiments/registry";
 import { getSkillInstallCommand } from "@/lib/site";
 import { CopyButton } from "./copy-button";
 import { StudioContext } from "./studio-context";
+import { ThemeToggle } from "./theme-toggle";
 
 const BACKDROPS: {
   id: StudioBackdrop;
@@ -312,6 +313,8 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                   className="h-3.5 w-3.5 shrink-0"
                 />
               </button>
+
+              <ThemeToggle />
 
               <span
                 aria-hidden="true"
