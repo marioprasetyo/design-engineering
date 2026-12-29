@@ -73,17 +73,22 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
   const [recordedClip, setRecordedClip] = useState<RecordedClip | null>(null);
   const [recordError, setRecordError] = useState<string | null>(null);
   const [codeTab, setCodeTab] = useState<"snippet" | "skill">(
-    meta.snippet ? "snippet" : "skill"
+    skillMarkdown ? "skill" : "snippet"
   );
 
   const timeScale = slowMo ? 4 : 1;
   const installCommand = getSkillInstallCommand(meta.slug);
 
   const codeTabs: { id: "snippet" | "skill"; label: string }[] = [
-    ...(meta.snippet
-      ? [{ id: "snippet" as const, label: meta.snippet.label }]
-      : []),
     ...(skillMarkdown ? [{ id: "skill" as const, label: "SKILL.md" }] : []),
+    ...(meta.snippet
+      ? [
+          {
+            id: "snippet" as const,
+            label: meta.snippet.language.toUpperCase(),
+          },
+        ]
+      : []),
   ];
 
   // Stop active recording if component unmounts
