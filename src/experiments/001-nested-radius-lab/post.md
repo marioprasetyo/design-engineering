@@ -33,4 +33,4 @@ Install this rule for your agent:
 
 ## Reply (Live Lab)
 
-Interactive lab + code: <your-vercel-url>/lab/nested-radius-lab
+Interactive lab + code: https://marioprstyo.pro/lab/nested-radius-lab

@@ -279,7 +279,7 @@ Install this skill for your agent:
 
 ## Reply (Live Lab)
 
-Interactive lab + code: <your-vercel-url>/lab/${slug}
+Interactive lab + code: https://marioprstyo.pro/lab/${slug}
 `,
   "utf8"
 );
