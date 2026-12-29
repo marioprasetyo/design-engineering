@@ -1,25 +1,25 @@
 // Auto-maintained by scripts/new-day.mjs
 import type { ExperimentEntry } from "./types";
-import Day003TabularNumsRace from "./003-tabular-nums-race";
-import Day003TabularNumsRaceThumbnail from "./003-tabular-nums-race/thumbnail";
-import { meta as Day003TabularNumsRaceMeta } from "./003-tabular-nums-race/meta";
-import Day002OpticalButtonPadding from "./002-optical-button-padding";
-import Day002OpticalButtonPaddingThumbnail from "./002-optical-button-padding/thumbnail";
-import { meta as Day002OpticalButtonPaddingMeta } from "./002-optical-button-padding/meta";
+import Day003MorphingActionButton from "./003-morphing-action-button";
+import Day003MorphingActionButtonThumbnail from "./003-morphing-action-button/thumbnail";
+import { meta as Day003MorphingActionButtonMeta } from "./003-morphing-action-button/meta";
+import Day002HoldToDelete from "./002-hold-to-delete";
+import Day002HoldToDeleteThumbnail from "./002-hold-to-delete/thumbnail";
+import { meta as Day002HoldToDeleteMeta } from "./002-hold-to-delete/meta";
 import Day001NestedRadiusLab from "./001-nested-radius-lab";
 import Day001NestedRadiusLabThumbnail from "./001-nested-radius-lab/thumbnail";
 import { meta as Day001NestedRadiusLabMeta } from "./001-nested-radius-lab/meta";
 
 export const experiments: ExperimentEntry[] = [
   {
-    meta: Day003TabularNumsRaceMeta,
-    Component: Day003TabularNumsRace,
-    Thumbnail: Day003TabularNumsRaceThumbnail,
+    meta: Day003MorphingActionButtonMeta,
+    Component: Day003MorphingActionButton,
+    Thumbnail: Day003MorphingActionButtonThumbnail,
   },
   {
-    meta: Day002OpticalButtonPaddingMeta,
-    Component: Day002OpticalButtonPadding,
-    Thumbnail: Day002OpticalButtonPaddingThumbnail,
+    meta: Day002HoldToDeleteMeta,
+    Component: Day002HoldToDelete,
+    Thumbnail: Day002HoldToDeleteThumbnail,
   },
   {
     meta: Day001NestedRadiusLabMeta,

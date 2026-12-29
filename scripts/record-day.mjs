@@ -108,7 +108,7 @@ async function choreographNestedRadius({
   await hold(0.45);
 }
 
-async function choreographOpticalPadding({
+async function choreographHoldToDelete({
   page,
   stageBox,
   hold,
@@ -116,63 +116,68 @@ async function choreographOpticalPadding({
   clickHere,
   syncCursor,
 }) {
-  const geoTab = await page.getByRole("tab", { name: "Geometric" }).boundingBox();
-  const optTab = await page.getByRole("tab", { name: "Optical" }).boundingBox();
-  const guidesBtn = await page.getByRole("button", { name: "Guides" }).boundingBox();
-  const slider = await page.locator('input[type="range"]').first().boundingBox();
-
-  if (!geoTab || !optTab || !guidesBtn || !slider) {
-    throw new Error("Could not locate Day 002 interactive controls.");
+  const holdBtn = await page
+    .getByRole("button", { name: "Hold to delete project" })
+    .boundingBox();
+  if (!holdBtn) {
+    throw new Error("Could not locate Hold to delete button.");
   }
 
-  const geoPt = { x: geoTab.x + geoTab.width / 2, y: geoTab.y + geoTab.height / 2 };
-  const optPt = { x: optTab.x + optTab.width / 2, y: optTab.y + optTab.height / 2 };
-  const guidesPt = { x: guidesBtn.x + guidesBtn.width / 2, y: guidesBtn.y + guidesBtn.height / 2 };
-  const sliderY = slider.y + slider.height / 2;
-  const sliderXFor = (val) => slider.x + 7 + ((val - 1) / 5) * (slider.width - 14);
+  const btnPt = {
+    x: holdBtn.x + holdBtn.width / 2,
+    y: holdBtn.y + holdBtn.height / 2,
+  };
 
-  // 0.0 -> 0.6s: Rest on Optical with Guides ON
+  // 0.0 -> 0.55s: Rest hero
   await hold(0.55);
 
-  // 0.55 -> 2.3s: Click Geometric (see 18/18 equal pad + Play shift left)
-  await syncCursor(stageBox.x + stageBox.width * 0.74, stageBox.y + stageBox.height * 0.86, false, true);
-  await glideTo(geoPt.x, geoPt.y, 0.5);
-  await clickHere();
+  // 0.55 -> 1.1s: Cursor glides to Hold to delete
+  await syncCursor(
+    stageBox.x + stageBox.width * 0.78,
+    stageBox.y + stageBox.height * 0.82,
+    false,
+    true
+  );
+  await glideTo(btnPt.x, btnPt.y, 0.5);
+
+  // 1.1 -> 2.4s: Partial hold (~55%) then release early -> smooth interruptible snap-back!
+  await page.mouse.down();
+  await syncCursor(btnPt.x, btnPt.y, true, true);
+  await hold(0.58);
+  await page.mouse.up();
+  await syncCursor(btnPt.x, btnPt.y, false, true);
+  await hold(0.65);
+
+  // 2.4 -> 4.9s: Full hold to 100% -> morphs into "Project deleted · Undo"
+  await page.mouse.down();
+  await syncCursor(btnPt.x, btnPt.y, true, true);
+  await hold(1.25);
+  await page.mouse.up();
+  await syncCursor(btnPt.x, btnPt.y, false, true);
   await hold(1.1);
 
-  // 2.3 -> 3.6s: Click Optical (snap to 14/18 + Play optically centered)
-  await glideTo(optPt.x, optPt.y, 0.35);
-  await clickHere();
+  // 4.9 -> 6.8s: Click Undo to restore smoothly
+  const undoBtn = await page.getByRole("button", { name: "Undo" }).boundingBox();
+  if (undoBtn) {
+    await glideTo(
+      undoBtn.x + undoBtn.width / 2,
+      undoBtn.y + undoBtn.height / 2,
+      0.3
+    );
+    await clickHere();
+  }
   await hold(0.8);
 
-  // 3.6 -> 5.9s: Scrub Icon-side trim slider (4 -> 6 -> 2 -> 4)
-  await glideTo(sliderXFor(4), sliderY, 0.45);
-  await page.mouse.down();
-  await syncCursor(sliderXFor(4), sliderY, true, true);
-  await glideTo(sliderXFor(6), sliderY, 0.55, true);
-  await hold(0.2);
-  await glideTo(sliderXFor(2), sliderY, 0.65, true);
-  await hold(0.18);
-  await glideTo(sliderXFor(4), sliderY, 0.45, true);
-  await page.mouse.up();
-  await syncCursor(sliderXFor(4), sliderY, false, true);
-
-  // 5.9 -> 8.1s: Toggle Guides OFF to judge pure eye balance, flip Geometric -> Optical
-  await glideTo(guidesPt.x, guidesPt.y, 0.45);
-  await clickHere();
-  await hold(0.45);
-  await glideTo(geoPt.x, geoPt.y, 0.45);
-  await clickHere();
-  await hold(0.6);
-  await glideTo(optPt.x, optPt.y, 0.3);
-  await clickHere();
-
-  // 8.1 -> 9.0s: Rest cleanly
-  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.4);
+  // 6.8 -> 7.8s: Glide cursor away cleanly for seamless loop
+  await glideTo(
+    stageBox.x + stageBox.width * 0.8,
+    stageBox.y + stageBox.height * 0.84,
+    0.45
+  );
   await hold(0.45);
 }
 
-async function choreographTabularNums({
+async function choreographMorphingButton({
   page,
   stageBox,
   hold,
@@ -180,45 +185,69 @@ async function choreographTabularNums({
   clickHere,
   syncCursor,
 }) {
-  const fastTab = await page.getByRole("tab", { name: "2×" }).boundingBox();
-  const normalTab = await page.getByRole("tab", { name: "1×" }).boundingBox();
-  const pauseBtn = await page.getByRole("button", { name: "Pause" }).boundingBox();
+  const deployBtn = await page
+    .getByRole("button", { name: /Deploy/i })
+    .boundingBox();
+  const errorTab = await page.getByRole("tab", { name: "Error" }).boundingBox();
+  const successTab = await page
+    .getByRole("tab", { name: "Success" })
+    .boundingBox();
 
-  if (!fastTab || !normalTab || !pauseBtn) {
-    throw new Error("Could not locate Day 003 interactive controls.");
+  if (!deployBtn || !errorTab || !successTab) {
+    throw new Error("Could not locate Morphing action button controls.");
   }
 
-  const fastPt = { x: fastTab.x + fastTab.width / 2, y: fastTab.y + fastTab.height / 2 };
-  const normalPt = { x: normalTab.x + normalTab.width / 2, y: normalTab.y + normalTab.height / 2 };
-  const pausePt = { x: pauseBtn.x + pauseBtn.width / 2, y: pauseBtn.y + pauseBtn.height / 2 };
+  const deployPt = {
+    x: deployBtn.x + deployBtn.width / 2,
+    y: deployBtn.y + deployBtn.height / 2,
+  };
+  const errorPt = {
+    x: errorTab.x + errorTab.width / 2,
+    y: errorTab.y + errorTab.height / 2,
+  };
+  const successPt = {
+    x: successTab.x + successTab.width / 2,
+    y: successTab.y + successTab.height / 2,
+  };
 
-  // 0.0 -> 2.4s: Let 1x race run cleanly so viewer sees top row jitter vs bottom row locked
-  await hold(2.2);
+  // 0.0 -> 0.55s: Rest
+  await hold(0.5);
 
-  // 2.2 -> 5.4s: Glide to 2x speed and click to amplify the proportional jitter
-  await syncCursor(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, false, true);
-  await glideTo(fastPt.x, fastPt.y, 0.5);
+  // 0.5 -> 3.6s: Click Deploy -> Deploying... -> Deployed -> Idle
+  await syncCursor(
+    stageBox.x + stageBox.width * 0.78,
+    stageBox.y + stageBox.height * 0.84,
+    false,
+    true
+  );
+  await glideTo(deployPt.x, deployPt.y, 0.45);
   await clickHere();
-  await hold(2.5);
+  await hold(2.7);
 
-  // 5.4 -> 7.2s: Pause briefly so viewer reads the measured ±px layout shift vs 0.0px shift
-  await glideTo(pausePt.x, pausePt.y, 0.45);
-  await clickHere();
-  await hold(1.1);
-  // Resume
+  // 3.6 -> 4.3s: Switch Outcome to Error
+  await glideTo(errorPt.x, errorPt.y, 0.35);
   await clickHere();
 
-  // 7.2 -> 9.0s: Switch back to 1x and glide cursor away cleanly
-  await glideTo(normalPt.x, normalPt.y, 0.4);
+  // 4.3 -> 7.6s: Click Deploy -> Deploying... -> Deploy failed (shake) -> Idle
+  await glideTo(deployPt.x, deployPt.y, 0.35);
   await clickHere();
-  await glideTo(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.86, 0.45);
-  await hold(0.9);
+  await hold(2.8);
+
+  // 7.6 -> 8.8s: Reset outcome to Success and glide off cleanly
+  await glideTo(successPt.x, successPt.y, 0.35);
+  await clickHere();
+  await glideTo(
+    stageBox.x + stageBox.width * 0.8,
+    stageBox.y + stageBox.height * 0.86,
+    0.4
+  );
+  await hold(0.45);
 }
 
 const CHOREOGRAPHIES = {
   "nested-radius-lab": choreographNestedRadius,
-  "optical-button-padding": choreographOpticalPadding,
-  "tabular-nums-race": choreographTabularNums,
+  "hold-to-delete": choreographHoldToDelete,
+  "morphing-action-button": choreographMorphingButton,
 };
 
 async function main() {
