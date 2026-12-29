@@ -1,35 +1,36 @@
-# Day 001 — Optical nested border radius
+# Day 001 — Optical nested radius
 
 - **Slug:** `nested-radius-lab`
 - **Lab URL:** `http://localhost:3000/lab/nested-radius-lab`
-- **Target Clip:** 16:9 · 8 seconds · 60fps · visible macOS cursor
+- **Skill:** `skills/nested-radius-lab/SKILL.md`
+- **Install:** `npx skills add marioprasetyo/design-engineering --skill nested-radius-lab`
+- **Clip:** 16:9 · 8s · 60fps · visible cursor
 
 ---
 
-## Shot Choreography (8 Seconds)
+## Shot Choreography (8s)
 
-- `0.0s – 0.8s`: Start on `Same radius` so the viewer sees the pinched corner & split center dots in the 2.4× loupe.
-- `0.8s – 2.4s`: Click `Optical concentric` — watch the inner card corner & center dot snap into alignment.
-- `2.4s – 5.2s`: Drag `Outer radius` (`28px -> 38px -> 22px`) smoothly, then drag `Padding` (`12px -> 18px -> 10px`).
-- `5.2s – 7.2s`: Toggle back to `Same radius` briefly, then back to `Optical concentric` to end on the crafted state.
-- `7.2s – 8.0s`: Hold resting frame.
+- `0.0s – 0.8s`: Start on `Same radius` with `Guides` on so the pinched corner is obvious.
+- `0.8s – 2.5s`: Click `Optical concentric` — inner corner and center dot lock into place.
+- `2.5s – 5.5s`: Drag `Outer radius` (`28 -> 38 -> 24`), then `Padding` (`12 -> 18 -> 12`).
+- `5.5s – 7.5s`: Toggle `Same radius` -> `Optical concentric` once to close clean.
 
 ---
 
-## X Caption Draft (Recommended — Punchy Andreas/Mario Hybrid)
+## X Caption Draft
 
-Design engineering tip: never reuse the same border-radius on nested cards.
+day 001 / nested-radius-lab
 
-If the outer card is `28px` with `12px` padding, the inner card should be `16px` so both corners share one center of curvature:
+Never reuse the same border-radius on nested cards.
+Subtract padding from outer radius so both arcs share one center:
 
 `border-radius: max(0px, calc(var(--r-outer) - var(--pad)))`
 
-Day 001 of shipping one design engineering study every day.
+Install this rule for your agent:
+`npx skills add marioprasetyo/design-engineering --skill nested-radius-lab`
 
 ---
 
-## First Reply (Link + Code)
+## Reply (Live Lab)
 
-Interactive playground + CSS token formula: <your-vercel-url>/lab/nested-radius-lab
-
-Repo: <your-github-repo-url>
+Interactive lab + code: <your-vercel-url>/lab/nested-radius-lab

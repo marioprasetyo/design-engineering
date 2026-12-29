@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import Link from "next/link";
 import { MotionConfig } from "motion/react";
 import {
@@ -11,6 +17,7 @@ import {
   Gauge,
   RotateCcw,
   Ruler,
+  Terminal,
 } from "lucide-react";
 import {
   CATEGORY_LABELS,
@@ -18,6 +25,7 @@ import {
   type StudioBackdrop,
 } from "@/experiments/types";
 import { getExperimentBySlug } from "@/experiments/registry";
+import { getSkillInstallCommand } from "@/lib/site";
 import { CopyButton } from "./copy-button";
 import { StudioContext } from "./studio-context";
 
@@ -43,9 +51,10 @@ function formatDate(isoDate: string) {
 
 interface RecordingStageProps {
   meta: ExperimentMeta;
+  skillMarkdown: string | null;
 }
 
-export function RecordingStage({ meta }: RecordingStageProps) {
+export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
   const entry = getExperimentBySlug(meta.slug);
   const ExperimentComponent = entry?.Component;
 
@@ -56,10 +65,20 @@ export function RecordingStage({ meta }: RecordingStageProps) {
   const [showSpec, setShowSpec] = useState(false);
   const [slowMo, setSlowMo] = useState(false);
   const [takeKey, setTakeKey] = useState(0);
+  const [codeTab, setCodeTab] = useState<"snippet" | "skill">(
+    meta.snippet ? "snippet" : "skill"
+  );
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const stageRef = useRef<HTMLDivElement>(null);
+  const codeTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const timeScale = slowMo ? 4 : 1;
+  const installCommand = getSkillInstallCommand(meta.slug);
+
+  const codeTabs: { id: "snippet" | "skill"; label: string }[] = [
+    ...(meta.snippet ? [{ id: "snippet" as const, label: meta.snippet.label }] : []),
+    ...(skillMarkdown ? [{ id: "skill" as const, label: "SKILL.md" }] : []),
+  ];
 
   useEffect(() => {
     const el = stageRef.current;
@@ -80,7 +99,7 @@ export function RecordingStage({ meta }: RecordingStageProps) {
   }, []);
 
   useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
+    function onKeyDown(e: globalThis.KeyboardEvent) {
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -116,6 +135,25 @@ export function RecordingStage({ meta }: RecordingStageProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [cleanMode]);
 
+  function handleCodeTabKeyDown(
+    e: KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) {
+    if (codeTabs.length < 2) return;
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight") nextIndex = (index + 1) % codeTabs.length;
+    else if (e.key === "ArrowLeft")
+      nextIndex = (index - 1 + codeTabs.length) % codeTabs.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = codeTabs.length - 1;
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      setCodeTab(codeTabs[nextIndex].id);
+      codeTabRefs.current[nextIndex]?.focus();
+    }
+  }
+
   const activeBackdrop =
     BACKDROPS.find((b) => b.id === backdrop) ?? BACKDROPS[0];
   const isDarkStage = backdrop === "dark";
@@ -127,6 +165,11 @@ export function RecordingStage({ meta }: RecordingStageProps) {
   const stageStyle = {
     "--time-scale": timeScale,
   } as CSSProperties;
+
+  const activeCodeText =
+    codeTab === "skill" && skillMarkdown
+      ? skillMarkdown
+      : (meta.snippet?.code ?? skillMarkdown ?? "");
 
   return (
     <div
@@ -148,7 +191,7 @@ export function RecordingStage({ meta }: RecordingStageProps) {
         }
       >
         {!cleanMode && (
-          <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/"
@@ -159,11 +202,11 @@ export function RecordingStage({ meta }: RecordingStageProps) {
                   aria-hidden="true"
                   className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
                 />
-                <span>Gallery</span>
+                <span>Index</span>
               </Link>
               <div className="flex min-w-0 items-center gap-2">
                 <span className="shrink-0 font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]">
-                  Day {meta.day}
+                  {meta.day}
                 </span>
                 <span
                   aria-hidden="true"
@@ -266,7 +309,7 @@ export function RecordingStage({ meta }: RecordingStageProps) {
                   aria-hidden="true"
                   className="h-3.5 w-3.5 shrink-0"
                 />
-                <span>Capture mode</span>
+                <span>Capture</span>
               </button>
             </div>
           </header>
@@ -348,113 +391,170 @@ export function RecordingStage({ meta }: RecordingStageProps) {
                   aria-hidden="true"
                   className="h-3.5 w-3.5 shrink-0"
                 />
-                <span>Exit capture mode (C or Esc)</span>
+                <span>Exit capture (C or Esc)</span>
               </button>
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-              {/* Left: Study notes & shortcuts */}
+            <div className="mt-5 space-y-4">
+              {/* Agent Skill CLI Install Bar */}
               <section
-                aria-labelledby="study-notes-heading"
-                className="craft-card rounded-[12px] p-5"
+                aria-label="Install agent skill"
+                className="craft-card flex flex-wrap items-center justify-between gap-3 rounded-[12px] px-4 py-3"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-5 items-center rounded-full bg-[var(--color-bg-control)] px-2 text-[0.6875rem] font-medium leading-none whitespace-nowrap text-[var(--color-text-secondary)]">
-                    {CATEGORY_LABELS[meta.category]}
-                  </span>
-                  <time
-                    dateTime={meta.date}
-                    className="font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]"
-                  >
-                    {formatDate(meta.date)}
-                  </time>
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <Terminal
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]"
+                  />
+                  <code className="min-w-0 overflow-x-auto font-mono text-[0.75rem] leading-[1.4] whitespace-nowrap text-[var(--color-text-primary)]">
+                    {installCommand}
+                  </code>
                 </div>
-
-                <h2
-                  id="study-notes-heading"
-                  className="mt-3 text-[1rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]"
-                >
-                  {meta.title}
-                </h2>
-                <p className="mt-1.5 max-w-[65ch] text-[0.875rem] leading-[1.55] text-pretty text-[var(--color-text-secondary)]">
-                  {meta.summary}
-                </p>
-
-                {meta.xPostUrl && (
-                  <a
-                    href={meta.xPostUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="craft-btn mt-4 inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-2.5 text-[0.75rem] font-medium leading-none"
-                  >
-                    <span>Read post on X</span>
-                    <ArrowUpRight
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
-                    />
-                  </a>
-                )}
-
-                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-subtle)] pt-4 text-[0.75rem] text-[var(--color-text-muted)]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
-                      C
-                    </kbd>
-                    <span>Capture</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
-                      M
-                    </kbd>
-                    <span>0.25× slow motion</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
-                      R
-                    </kbd>
-                    <span>Reset</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
-                      B
-                    </kbd>
-                    <span>Backdrop</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
-                      S
-                    </kbd>
-                    <span>Spec</span>
-                  </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <CopyButton text={installCommand} label="Copy command" />
                 </div>
               </section>
 
-              {/* Right: Copyable snippet */}
-              {meta.snippet && (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)]">
+                {/* Left: Short study note & shortcuts */}
                 <section
-                  aria-labelledby="snippet-heading"
-                  className="craft-card flex min-w-0 flex-col rounded-[12px] p-5"
+                  aria-labelledby="study-notes-heading"
+                  className="craft-card flex flex-col justify-between rounded-[12px] p-5"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-5 items-center rounded-full bg-[var(--color-bg-control)] px-2 text-[0.6875rem] font-medium leading-none whitespace-nowrap text-[var(--color-text-secondary)]">
+                        {CATEGORY_LABELS[meta.category]}
+                      </span>
+                      <time
+                        dateTime={meta.date}
+                        className="font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]"
+                      >
+                        {formatDate(meta.date)}
+                      </time>
+                    </div>
+
                     <h2
-                      id="snippet-heading"
-                      className="min-w-0 text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]"
+                      id="study-notes-heading"
+                      className="mt-3 text-[0.9375rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]"
                     >
-                      {meta.snippet.label}
+                      {meta.title}
                     </h2>
-                    <CopyButton text={meta.snippet.code} label="Copy code" />
+                    <p className="mt-1 text-[0.8125rem] leading-[1.5] text-pretty text-[var(--color-text-secondary)]">
+                      {meta.summary}
+                    </p>
+
+                    {meta.xPostUrl && (
+                      <a
+                        href={meta.xPostUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="craft-btn mt-4 inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-2.5 text-[0.75rem] font-medium leading-none"
+                      >
+                        <span>View post on X</span>
+                        <ArrowUpRight
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
+                        />
+                      </a>
+                    )}
                   </div>
-                  <pre
-                    tabIndex={0}
-                    role="region"
-                    aria-label={meta.snippet.label}
-                    className="mt-3 flex-1 overflow-x-auto rounded-[8px] bg-[var(--color-bg-subtle)] p-3.5 font-mono text-[0.75rem] leading-[1.6] text-[var(--color-text-primary)]"
-                  >
-                    <code>{meta.snippet.code}</code>
-                  </pre>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-subtle)] pt-4 text-[0.75rem] text-[var(--color-text-muted)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                        C
+                      </kbd>
+                      <span>Capture</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                        M
+                      </kbd>
+                      <span>0.25×</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                        R
+                      </kbd>
+                      <span>Reset</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                        B
+                      </kbd>
+                      <span>Backdrop</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                        S
+                      </kbd>
+                      <span>Spec</span>
+                    </span>
+                  </div>
                 </section>
-              )}
+
+                {/* Right: Code / SKILL.md viewer */}
+                {codeTabs.length > 0 && (
+                  <section
+                    aria-label="Code and agent skill"
+                    className="craft-card flex min-w-0 flex-col rounded-[12px] p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div
+                        className="inline-flex h-8 items-center rounded-[9px] bg-[var(--color-bg-control)] p-[3px]"
+                        role="tablist"
+                        aria-label="Snippet view"
+                      >
+                        {codeTabs.map((tab, index) => {
+                          const active = codeTab === tab.id;
+                          return (
+                            <button
+                              key={tab.id}
+                              ref={(el) => {
+                                codeTabRefs.current[index] = el;
+                              }}
+                              type="button"
+                              role="tab"
+                              aria-selected={active}
+                              tabIndex={active ? 0 : -1}
+                              onClick={() => setCodeTab(tab.id)}
+                              onKeyDown={(e) => handleCodeTabKeyDown(e, index)}
+                              className={`h-[26px] rounded-[6px] px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap transition-[background-color,color] duration-150 [transition-timing-function:var(--ease-out)] ${
+                                active
+                                  ? "bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-control)]"
+                                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <CopyButton
+                        text={activeCodeText}
+                        label={codeTab === "skill" ? "Copy skill" : "Copy code"}
+                      />
+                    </div>
+
+                    <pre
+                      tabIndex={0}
+                      role="region"
+                      aria-label={
+                        codeTab === "skill"
+                          ? "Agent skill markdown"
+                          : (meta.snippet?.label ?? "Code snippet")
+                      }
+                      className="mt-3 max-h-[260px] flex-1 overflow-auto rounded-[8px] bg-[var(--color-bg-subtle)] p-3.5 font-mono text-[0.75rem] leading-[1.6] text-[var(--color-text-primary)]"
+                    >
+                      <code>{activeCodeText}</code>
+                    </pre>
+                  </section>
+                )}
+              </div>
             </div>
           )}
         </main>

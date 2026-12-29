@@ -162,31 +162,44 @@ Before exporting any daily clip, pass these 4 checks in 60 seconds:
 
 ---
 
-## 7. Proven X Caption Templates
+## 7. Proven X Caption Templates (With `npx skills` Distribution)
 
-### Template A — Andreas Style (Punchy CSS / Craft Tip)
+Every daily experiment auto-generates `skills/<slug>/SKILL.md` so anyone designing with Claude, Cursor, Codex, or Antigravity can install your craft rule in one command:
+
+```bash
+npx skills add marioprasetyo/design-engineering --skill <slug>
+```
+
+Keep gallery & post copy razor-short (max 1 line, zero eyebrow filler, zero AI fluff).
+
+### Template A — Daily Drop + Agent Skill (Primary Format)
+```text
+day 001 / <slug>
+
+<1-line problem -> rule>
+
+`<exact CSS/code>`
+
+Install for your agent:
+`npx skills add marioprasetyo/design-engineering --skill <slug>`
+```
+
+### Template B — Andreas Style (Punchy CSS / Craft Tip)
 ```text
 Design engineering tip: <what breaks in most UIs>
 
 <1-line explanation of the fix> `<exact CSS/property>`
+
+Skill: `npx skills add marioprasetyo/design-engineering --skill <slug>`
 ```
 
-### Template B — Batuhan / Journey Style (Daily Lab Drop)
-```text
-day 001 / design engineering
-
-/<slug>
-
-<1-line experiential hook about why it feels better>
-interactive playground + code in the reply ↓
-```
-
-### Template C — Interfaces / Learn-in-Public Style (Taste Comparison)
+### Template C — Interfaces / Taste Comparison
 ```text
 Can you tell the difference?
 
 Left: <naive implementation>
 Right: <crafted implementation>
 
-<1-sentence "why" behind the detail>. Built while studying @interfaces_dev — full interactive lab below ↓
+<1-line principle>. Install as an agent skill:
+`npx skills add marioprasetyo/design-engineering --skill <slug>`
 ```

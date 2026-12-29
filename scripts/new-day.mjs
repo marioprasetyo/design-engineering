@@ -4,7 +4,9 @@ import path from "node:path";
 
 const ROOT = process.cwd();
 const EXPERIMENTS_DIR = path.join(ROOT, "src", "experiments");
+const SKILLS_DIR = path.join(ROOT, "skills");
 const REGISTRY_FILE = path.join(EXPERIMENTS_DIR, "registry.ts");
+const GITHUB_REPO = "marioprasetyo/design-engineering";
 
 const VALID_CATEGORIES = [
   "tip",
@@ -130,6 +132,10 @@ if (fs.existsSync(targetDir)) {
 
 fs.mkdirSync(targetDir, { recursive: true });
 
+const skillDir = path.join(SKILLS_DIR, slug);
+fs.mkdirSync(skillDir, { recursive: true });
+const installCmd = `npx skills add ${GITHUB_REPO} --skill ${slug}`;
+
 const componentName = `${toPascal(slug)}Experiment`;
 
 fs.writeFileSync(
@@ -140,7 +146,7 @@ export const meta: ExperimentMeta = {
   day: "${day}",
   slug: "${slug}",
   title: "${title}",
-  summary: "Describe the single craft detail this experiment demonstrates.",
+  summary: "One crisp sentence (max 12 words) describing this craft rule.",
   category: "${category}",
   date: "${today}",
   defaultBackdrop: "light",
@@ -204,43 +210,65 @@ export default function ${componentName}() {
 );
 
 fs.writeFileSync(
+  path.join(skillDir, "SKILL.md"),
+  `---
+name: ${slug}
+description: Apply the ${title.toLowerCase()} pattern consistently when building UI components.
+---
+
+# ${title}
+
+State the core rule in one direct sentence.
+
+## Rule
+
+\`\`\`css
+/* Add exact CSS / token / motion rule here */
+\`\`\`
+
+## Checklist
+
+- [ ] Verify the rule renders cleanly across light and dark surfaces.
+- [ ] Verify keyboard focus and reduced-motion behavior.
+`,
+  "utf8"
+);
+
+fs.writeFileSync(
   path.join(targetDir, "post.md"),
   `# Day ${day} — ${title}
 
 - **Slug:** \`${slug}\`
 - **Lab URL:** \`http://localhost:3000/lab/${slug}\`
-- **Target Clip:** 16:9 · 6–9 seconds · 60fps · visible cursor
+- **Skill:** \`skills/${slug}/SKILL.md\`
+- **Install:** \`${installCmd}\`
+- **Clip:** 16:9 · 6–9s · 60fps · visible cursor
 
 ---
 
 ## Recording & Craft Gate Checklist
 
 - [ ] Press \`M\` to inspect animation at \`0.25×\` slow-mo (check easing, flicker, alignment)
-- [ ] Subtraction check: remove any unnecessary border, label, or extra motion
-- [ ] Open \`/lab/${slug}\` and pick backdrop (\`B\`)
-- [ ] Press \`C\` for Clean Capture Mode
-- [ ] Press \`R\` before take to reset state
+- [ ] Subtraction check: cut any unnecessary border, label, or extra motion
+- [ ] Pick backdrop (\`B\`), press \`C\` for Capture mode, \`R\` to reset take
 - [ ] Hold 0.7s resting frame -> perform 1–2 deliberate actions -> settle 1.2s
 
 ---
 
-## X Caption Draft (Option A — Punchy Tip)
+## X Caption Draft
 
-Design engineering tip: <what feels off in most UIs>
+day ${day} / ${slug}
 
-<1-sentence explanation> \`<exact property or pattern>\`
+<1-line hook stating the UI rule>
 
-## X Caption Draft (Option B — Daily Series)
+\`<exact CSS or code property>\`
 
-day ${day} / design engineering
+Install this skill for your agent:
+\`${installCmd}\`
 
-/${slug}
+## Reply (Live Lab)
 
-<1-line hook about the craft detail>
-
-## Reply (Link + Code)
-
-Interactive playground + code: <live-url>/lab/${slug}
+Interactive lab + code: <your-vercel-url>/lab/${slug}
 `,
   "utf8"
 );
@@ -248,4 +276,6 @@ Interactive playground + code: <live-url>/lab/${slug}
 regenerateRegistry();
 
 console.log(`Created Day ${day}: src/experiments/${folderName}`);
+console.log(`Created Agent Skill: skills/${slug}/SKILL.md`);
+console.log(`Install command: ${installCmd}`);
 console.log(`Lab studio: http://localhost:3000/lab/${slug}`);
