@@ -9,6 +9,10 @@ export const meta: ExperimentMeta = {
   category: "tip",
   date: "2026-12-29",
   defaultBackdrop: "light",
+  video: {
+    light: "/videos/tabular-nums-race-light.mp4",
+    dark: "/videos/tabular-nums-race-dark.mp4",
+  },
   snippet: {
     label: "Tabular figures CSS",
     language: "css",
