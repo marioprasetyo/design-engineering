@@ -178,7 +178,7 @@ export default function NestedRadiusLabExperiment() {
                           duration: 0.4 * timeScale,
                           bounce: 0,
                         }}
-                        className="absolute inset-0 -z-10 rounded-[6px] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]"
+                        className="absolute inset-0 -z-10 rounded-[6px] bg-[var(--color-bg-surface)] shadow-[var(--ring-control)]"
                       />
                     )}
                     {tab.label}

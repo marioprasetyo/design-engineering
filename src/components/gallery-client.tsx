@@ -62,20 +62,22 @@ export function GalleryClient() {
       )}
 
       {visibleExperiments.length === 0 ? (
-        <div className="craft-card flex flex-col items-center justify-center rounded-[16px] px-6 py-12 text-center">
-          <p className="text-[0.875rem] font-medium text-[var(--color-text-primary)]">
-            No studies in{" "}
-            {selectedCategory === "all"
-              ? "this gallery"
-              : CATEGORY_LABELS[selectedCategory]}
-          </p>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            className="craft-btn mt-4 inline-flex h-8 items-center rounded-full px-3.5 text-[0.75rem] font-medium"
-          >
-            Clear filter
-          </button>
+        <div className="craft-bezel">
+          <div className="craft-bezel-inner flex flex-col items-center justify-center px-6 py-12 text-center">
+            <p className="text-[0.875rem] font-medium text-[var(--color-text-primary)]">
+              No studies in{" "}
+              {selectedCategory === "all"
+                ? "this gallery"
+                : CATEGORY_LABELS[selectedCategory]}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("all")}
+              className="craft-btn mt-4 inline-flex h-8 items-center rounded-full px-3.5 text-[0.75rem] font-medium"
+            >
+              Clear filter
+            </button>
+          </div>
         </div>
       ) : (
         /* 2-column gallery — concentric double-bezel (interfaces.dev / Antigravity hairline borders, no shadow) */

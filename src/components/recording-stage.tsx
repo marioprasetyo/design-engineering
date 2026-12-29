@@ -278,127 +278,135 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
           ) : (
             <div className="mt-5 space-y-4">
               {/* Agent Skill CLI Install Bar */}
-              <section
-                aria-label="Install agent skill"
-                className="craft-card flex flex-wrap items-center justify-between gap-3 rounded-[12px] px-4 py-3"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <Terminal
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]"
-                  />
-                  <code className="min-w-0 overflow-x-auto font-mono text-[0.75rem] leading-[1.4] whitespace-nowrap text-[var(--color-text-primary)]">
-                    {installCommand}
-                  </code>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <CopyButton text={installCommand} label="Copy command" />
-                </div>
-              </section>
+              <div className="craft-bezel">
+                <section
+                  aria-label="Install agent skill"
+                  className="craft-bezel-inner flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <Terminal
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]"
+                    />
+                    <code className="min-w-0 overflow-x-auto font-mono text-[0.75rem] leading-[1.4] whitespace-nowrap text-[var(--color-text-primary)]">
+                      {installCommand}
+                    </code>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <CopyButton text={installCommand} label="Copy command" />
+                  </div>
+                </section>
+              </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)]">
                 {/* Left: Short study note */}
-                <section
-                  aria-labelledby="study-notes-heading"
-                  className="craft-card rounded-[12px] p-5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-5 items-center rounded-full bg-[var(--color-bg-control)] px-2 text-[0.6875rem] font-medium leading-none whitespace-nowrap text-[var(--color-text-secondary)]">
-                      {CATEGORY_LABELS[meta.category]}
-                    </span>
-                    <time
-                      dateTime={meta.date}
-                      className="font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]"
-                    >
-                      {formatDate(meta.date)}
-                    </time>
-                  </div>
-
-                  <h2
-                    id="study-notes-heading"
-                    className="mt-3 text-[0.9375rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]"
+                <div className="craft-bezel">
+                  <section
+                    aria-labelledby="study-notes-heading"
+                    className="craft-bezel-inner h-full p-5"
                   >
-                    {meta.title}
-                  </h2>
-                  <p className="mt-1 text-[0.8125rem] leading-[1.5] text-pretty text-[var(--color-text-secondary)]">
-                    {meta.summary}
-                  </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-5 items-center rounded-full bg-[var(--color-bg-control)] px-2 text-[0.6875rem] font-medium leading-none whitespace-nowrap text-[var(--color-text-secondary)]">
+                        {CATEGORY_LABELS[meta.category]}
+                      </span>
+                      <time
+                        dateTime={meta.date}
+                        className="font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]"
+                      >
+                        {formatDate(meta.date)}
+                      </time>
+                    </div>
 
-                  {meta.xPostUrl && (
-                    <a
-                      href={meta.xPostUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="craft-btn mt-4 inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-2.5 text-[0.75rem] font-medium leading-none"
+                    <h2
+                      id="study-notes-heading"
+                      className="mt-3 text-[0.9375rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]"
                     >
-                      <span>View post on X</span>
-                      <ArrowUpRight
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
-                      />
-                    </a>
-                  )}
-                </section>
+                      {meta.title}
+                    </h2>
+                    <p className="mt-1 text-[0.8125rem] leading-[1.5] text-pretty text-[var(--color-text-secondary)]">
+                      {meta.summary}
+                    </p>
+
+                    {meta.xPostUrl && (
+                      <a
+                        href={meta.xPostUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="craft-btn mt-4 inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-2.5 text-[0.75rem] font-medium leading-none"
+                      >
+                        <span>View post on X</span>
+                        <ArrowUpRight
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
+                        />
+                      </a>
+                    )}
+                  </section>
+                </div>
 
                 {/* Right: Code / SKILL.md viewer */}
                 {codeTabs.length > 0 && (
-                  <section
-                    aria-label="Code and agent skill"
-                    className="craft-card flex min-w-0 flex-col rounded-[12px] p-5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div
-                        className="inline-flex h-8 items-center rounded-[9px] bg-[var(--color-bg-control)] p-[3px]"
-                        role="tablist"
-                        aria-label="Snippet view"
-                      >
-                        {codeTabs.map((tab, index) => {
-                          const active = codeTab === tab.id;
-                          return (
-                            <button
-                              key={tab.id}
-                              ref={(el) => {
-                                codeTabRefs.current[index] = el;
-                              }}
-                              type="button"
-                              role="tab"
-                              aria-selected={active}
-                              tabIndex={active ? 0 : -1}
-                              onClick={() => setCodeTab(tab.id)}
-                              onKeyDown={(e) => handleCodeTabKeyDown(e, index)}
-                              className={`h-[26px] rounded-[6px] px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap transition-[background-color,color,border-color] duration-150 [transition-timing-function:var(--ease-out)] ${
-                                active
-                                  ? "border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)]"
-                                  : "border border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-                              }`}
-                            >
-                              {tab.label}
-                            </button>
-                          );
-                        })}
+                  <div className="craft-bezel min-w-0">
+                    <section
+                      aria-label="Code and agent skill"
+                      className="craft-bezel-inner flex h-full min-w-0 flex-col p-5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div
+                          className="inline-flex h-8 items-center rounded-[9px] bg-[var(--color-bg-control)] p-[3px]"
+                          role="tablist"
+                          aria-label="Snippet view"
+                        >
+                          {codeTabs.map((tab, index) => {
+                            const active = codeTab === tab.id;
+                            return (
+                              <button
+                                key={tab.id}
+                                ref={(el) => {
+                                  codeTabRefs.current[index] = el;
+                                }}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                tabIndex={active ? 0 : -1}
+                                onClick={() => setCodeTab(tab.id)}
+                                onKeyDown={(e) => handleCodeTabKeyDown(e, index)}
+                                className={`h-[26px] rounded-[6px] px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 [transition-timing-function:var(--ease-out)] ${
+                                  active
+                                    ? "bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] shadow-[var(--ring-control)]"
+                                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                                }`}
+                              >
+                                {tab.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <CopyButton
+                          text={activeCodeText}
+                          label={
+                            codeTab === "skill" ? "Copy skill" : "Copy code"
+                          }
+                        />
                       </div>
 
-                      <CopyButton
-                        text={activeCodeText}
-                        label={codeTab === "skill" ? "Copy skill" : "Copy code"}
-                      />
-                    </div>
-
-                    <pre
-                      tabIndex={0}
-                      role="region"
-                      aria-label={
-                        codeTab === "skill"
-                          ? "Agent skill markdown"
-                          : (meta.snippet?.label ?? "Code snippet")
-                      }
-                      className="mt-3 max-h-[260px] flex-1 overflow-auto rounded-[8px] bg-[var(--color-bg-subtle)] p-3.5 font-mono text-[0.75rem] leading-[1.6] text-[var(--color-text-primary)]"
-                    >
-                      <code>{activeCodeText}</code>
-                    </pre>
-                  </section>
+                      <pre
+                        tabIndex={0}
+                        role="region"
+                        aria-label={
+                          codeTab === "skill"
+                            ? "Agent skill markdown"
+                            : (meta.snippet?.label ?? "Code snippet")
+                        }
+                        className="mt-3 max-h-[260px] flex-1 overflow-auto rounded-[8px] bg-[var(--color-bg-subtle)] p-3.5 font-mono text-[0.75rem] leading-[1.6] text-[var(--color-text-primary)]"
+                      >
+                        <code>{activeCodeText}</code>
+                      </pre>
+                    </section>
+                  </div>
                 )}
               </div>
             </div>
