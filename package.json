@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "deploy": "pnpm build && wrangler deploy",
     "new-day": "node scripts/new-day.mjs",
     "sync-skills": "node scripts/sync-skills.mjs",
     "record-day": "node scripts/record-day.mjs"
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.1.0",
     "playwright-core": "^1.66.1",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "wrangler": "^4.177.0"
   }
 }

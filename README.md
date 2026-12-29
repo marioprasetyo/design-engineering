@@ -44,6 +44,17 @@ pnpm sync-skills
 | `B` | Cycle backdrop (`Light` / `Paper` / `Dark` / `Grid`) |
 | `S` | Toggle stage dimension badge |
 
+## Deploy (Cloudflare)
+
+This app exports cleanly to static files (`out/`) for Cloudflare Workers Static Assets / Cloudflare Pages:
+
+```bash
+pnpm wrangler login
+pnpm run deploy
+```
+
+Or connect `marioprasetyo/design-engineering` directly in **Cloudflare Dashboard → Workers & Pages** (`Build command: pnpm build`, `Deploy command: pnpm wrangler deploy` or Pages output `out`).
+
 ## Structure
 
 - [PLAN.md](./PLAN.md) — Reference teardown (`@batukrskl`, `@andreaskruszaki`, `interfaces.dev` Issues 01–21, `@MarioPrstyo`) and 30-day curriculum.

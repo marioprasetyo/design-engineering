@@ -18,8 +18,8 @@ next-env.d.ts
 # local env files
 .env*.local
 
-# vercel
-.vercel/
+# cloudflare wrangler
+.wrangler/
 
 # recordings (keep raw local screen captures out of git)
 recordings/
