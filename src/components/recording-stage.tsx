@@ -12,9 +12,7 @@ import { MotionConfig } from "motion/react";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Eye,
   EyeOff,
-  Gauge,
   RotateCcw,
   Ruler,
   Terminal,
@@ -29,11 +27,36 @@ import { getSkillInstallCommand } from "@/lib/site";
 import { CopyButton } from "./copy-button";
 import { StudioContext } from "./studio-context";
 
-const BACKDROPS: { id: StudioBackdrop; label: string; className: string }[] = [
-  { id: "light", label: "Light", className: "bg-[var(--color-bg-stage-light)]" },
-  { id: "paper", label: "Paper", className: "bg-[var(--color-bg-stage-paper)]" },
-  { id: "dark", label: "Dark", className: "bg-[var(--color-bg-stage-dark)]" },
-  { id: "grid", label: "Grid", className: "studio-dot-grid" },
+const BACKDROPS: {
+  id: StudioBackdrop;
+  label: string;
+  className: string;
+  swatchClass: string;
+}[] = [
+  {
+    id: "light",
+    label: "Light",
+    className: "bg-[var(--color-bg-stage-light)]",
+    swatchClass: "bg-[var(--color-bg-stage-light)]",
+  },
+  {
+    id: "paper",
+    label: "Paper",
+    className: "bg-[var(--color-bg-stage-paper)]",
+    swatchClass: "bg-[var(--color-bg-stage-paper)]",
+  },
+  {
+    id: "dark",
+    label: "Dark",
+    className: "bg-[var(--color-bg-stage-dark)]",
+    swatchClass: "bg-[var(--color-bg-stage-dark)]",
+  },
+  {
+    id: "grid",
+    label: "Grid",
+    className: "studio-dot-grid",
+    swatchClass: "studio-dot-grid",
+  },
 ];
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
@@ -154,6 +177,13 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
     }
   }
 
+  function cycleBackdrop() {
+    setBackdrop((current) => {
+      const idx = BACKDROPS.findIndex((b) => b.id === current);
+      return BACKDROPS[(idx + 1) % BACKDROPS.length].id;
+    });
+  }
+
   const activeBackdrop =
     BACKDROPS.find((b) => b.id === backdrop) ?? BACKDROPS[0];
   const isDarkStage = backdrop === "dark";
@@ -191,125 +221,110 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
         }
       >
         {!cleanMode && (
-          <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-3">
+          <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
               <Link
                 href="/"
-                className="craft-btn hit-expand inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+                aria-label="Back to index"
+                className="craft-ghost hit-expand inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px]"
               >
                 <ArrowLeft
                   strokeWidth={1.75}
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
+                  className="h-3.5 w-3.5 shrink-0"
                 />
-                <span>Index</span>
               </Link>
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]">
-                  {meta.day}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="text-[var(--color-border-control)]"
-                >
-                  /
-                </span>
-                <h1 className="min-w-0 text-[0.875rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]">
-                  {meta.title}
-                </h1>
-              </div>
+              <span className="shrink-0 font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]">
+                {meta.day}
+              </span>
+              <span
+                aria-hidden="true"
+                className="text-[var(--color-border-control)]"
+              >
+                /
+              </span>
+              <h1 className="min-w-0 text-[0.8125rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
+                {meta.title}
+              </h1>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div
-                className="inline-flex h-8 items-center rounded-full bg-[var(--color-bg-control)] p-[3px]"
-                role="group"
-                aria-label="Stage backdrop"
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={cycleBackdrop}
+                aria-label={`${activeBackdrop.label} backdrop, switch backdrop`}
+                title="Cycle backdrop (B)"
+                className="craft-ghost hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[0.75rem] font-medium leading-none whitespace-nowrap"
               >
-                {BACKDROPS.map((item) => {
-                  const selected = item.id === backdrop;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setBackdrop(item.id)}
-                      className={`h-[26px] rounded-full px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap transition-[background-color,color] duration-150 [transition-timing-function:var(--ease-out)] ${
-                        selected
-                          ? "bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-control)]"
-                          : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
+                <span
+                  aria-hidden="true"
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 ${activeBackdrop.swatchClass}`}
+                />
+                <span>{activeBackdrop.label}</span>
+              </button>
 
               <button
                 type="button"
                 aria-pressed={slowMo}
                 onClick={() => setSlowMo((v) => !v)}
-                className={`craft-btn hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-2.5 pe-3 font-mono text-[0.75rem] leading-none tabular-nums whitespace-nowrap ${
+                aria-label={
+                  slowMo ? "0.25× slow motion" : "1× playback speed"
+                }
+                title="Toggle 0.25× slow motion (M)"
+                className={`craft-ghost hit-expand inline-flex h-7 items-center rounded-[7px] px-2 font-mono text-[0.75rem] leading-none tabular-nums whitespace-nowrap ${
                   slowMo
-                    ? "text-[var(--color-text-primary)]"
-                    : "text-[var(--color-text-muted)]"
+                    ? "bg-[var(--color-bg-control)] text-[var(--color-text-primary)]"
+                    : ""
                 }`}
-                title="Toggle 0.25× slow-motion QA mode (M)"
               >
-                <Gauge
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0"
-                />
-                <span>{slowMo ? "0.25×" : "1×"}</span>
+                {slowMo ? "0.25×" : "1×"}
               </button>
 
               <button
                 type="button"
                 aria-pressed={showSpec}
                 onClick={() => setShowSpec((v) => !v)}
-                className={`craft-btn hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap ${
+                aria-label="Show stage dimensions"
+                title="Toggle dimensions (S)"
+                className={`craft-ghost hit-expand inline-flex h-7 w-7 items-center justify-center rounded-[7px] ${
                   showSpec
-                    ? "text-[var(--color-text-primary)]"
-                    : "text-[var(--color-text-muted)]"
+                    ? "bg-[var(--color-bg-control)] text-[var(--color-text-primary)]"
+                    : ""
                 }`}
-                title="Show stage dimensions (S)"
               >
                 <Ruler
                   strokeWidth={1.75}
                   aria-hidden="true"
                   className="h-3.5 w-3.5 shrink-0"
                 />
-                <span>Spec</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setTakeKey((k) => k + 1)}
-                className="craft-btn hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+                aria-label="Reset take"
                 title="Reset take (R)"
+                className="craft-ghost hit-expand inline-flex h-7 w-7 items-center justify-center rounded-[7px]"
               >
                 <RotateCcw
                   strokeWidth={1.75}
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
+                  className="h-3.5 w-3.5 shrink-0"
                 />
-                <span>Reset</span>
               </button>
+
+              <span
+                aria-hidden="true"
+                className="mx-1 h-3.5 w-px bg-[var(--color-border-subtle)]"
+              />
 
               <button
                 type="button"
                 onClick={() => setCleanMode(true)}
-                className="craft-btn-primary hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-3.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
                 title="Enter clean 16:9 capture mode (C)"
+                className="craft-btn hit-expand inline-flex h-7 items-center rounded-[7px] px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
               >
-                <Eye
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0"
-                />
-                <span>Capture</span>
+                Capture
               </button>
             </div>
           </header>
