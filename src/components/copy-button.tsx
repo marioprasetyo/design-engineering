@@ -8,7 +8,7 @@ interface CopyButtonProps {
   label?: string;
 }
 
-export function CopyButton({ text, label = "Copy" }: CopyButtonProps) {
+export function CopyButton({ text, label = "Copy code" }: CopyButtonProps) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -20,7 +20,6 @@ export function CopyButton({ text, label = "Copy" }: CopyButtonProps) {
 
   async function handleCopy() {
     if (timerRef.current) clearTimeout(timerRef.current);
-    // Optimistic icon swap before clipboard resolves
     setStatus("copied");
 
     try {
@@ -31,39 +30,51 @@ export function CopyButton({ text, label = "Copy" }: CopyButtonProps) {
 
     timerRef.current = setTimeout(() => {
       setStatus("idle");
-    }, 1600);
+    }, 1800);
   }
 
+  const visibleLabel =
+    status === "copied"
+      ? "Copied"
+      : status === "failed"
+        ? "Unable to copy"
+        : label;
+
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="tactile-btn inline-flex h-7 items-center gap-1.5 rounded-full pl-2.5 pr-3 text-[12px] font-medium tracking-[-0.01em] text-[var(--ink-12)]"
-      aria-label={status === "copied" ? "Copied to clipboard" : label}
-    >
-      <span className="relative flex h-3.5 w-3.5 items-center justify-center">
-        <Copy
-          className={`h-3.5 w-3.5 text-[var(--ink-10)] transition-all duration-150 [transition-timing-function:var(--ease-out)] ${
-            status === "copied"
-              ? "scale-75 opacity-0"
-              : "scale-100 opacity-100"
-          }`}
-        />
-        <Check
-          className={`absolute h-3.5 w-3.5 text-[var(--ink-12)] transition-all duration-150 [transition-timing-function:var(--ease-out)] ${
-            status === "copied"
-              ? "scale-100 opacity-100"
-              : "scale-75 opacity-0"
-          }`}
-        />
-      </span>
-      <span>
+    <>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="craft-btn hit-expand inline-flex h-7 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+      >
+        <span
+          className="relative flex h-3.5 w-3.5 shrink-0 items-center justify-center"
+          aria-hidden="true"
+        >
+          <Copy
+            strokeWidth={1.75}
+            className={`icon-swap h-3.5 w-3.5 text-[var(--color-text-muted)] ${
+              status === "copied" ? "icon-swap-hidden" : "icon-swap-visible"
+            }`}
+          />
+          <Check
+            strokeWidth={1.75}
+            className={`icon-swap absolute h-3.5 w-3.5 text-[var(--color-text-primary)] ${
+              status === "copied" ? "icon-swap-visible" : "icon-swap-hidden"
+            }`}
+          />
+        </span>
+        <span>{visibleLabel}</span>
+      </button>
+
+      {/* Permanent polite live region for screen-reader confirmation */}
+      <span role="status" className="sr-only">
         {status === "copied"
-          ? "Copied"
+          ? "Code copied to clipboard."
           : status === "failed"
-            ? "Copy failed"
-            : label}
+            ? "Unable to copy code. Select the snippet manually and press copy."
+            : ""}
       </span>
-    </button>
+    </>
   );
 }

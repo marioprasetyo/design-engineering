@@ -166,29 +166,32 @@ export default function ${componentName}() {
   const [active, setActive] = useState(false);
 
   return (
-    <div className="w-[380px] rounded-[16px] bg-white p-5 shadow-[var(--shadow-stage-card)]">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[13px] font-medium text-[var(--ink-12)]">
+    /* Concentric card: 24px outer = 16px padding + 8px inner radius */
+    <div className="w-full max-w-[420px] rounded-[24px] border border-transparent bg-[var(--color-bg-surface)] p-4 shadow-[var(--shadow-stage-card)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
             ${title}
           </p>
-          <p className="mt-0.5 text-[12px] text-[var(--ink-10)]">
+          <p className="mt-0.5 text-[0.75rem] leading-[1.4] text-[var(--color-text-muted)]">
             Day ${day} · Interactive study
           </p>
         </div>
         <button
           type="button"
           onClick={() => setActive((v) => !v)}
-          className="tactile-btn-primary h-8 rounded-[6px] px-3 text-[12px] font-medium tracking-[-0.01em]"
+          className="craft-btn-primary hit-expand h-8 shrink-0 rounded-[8px] px-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
         >
-          {active ? "Reset" : "Trigger"}
+          {active ? "Reset state" : "Run study"}
         </button>
       </div>
 
       <div
-        className="mt-4 flex h-36 items-center justify-center rounded-[10px] bg-[var(--ink-2)] text-[12px] text-[var(--ink-10)]"
+        className="mt-4 flex min-h-36 items-center justify-center rounded-[8px] bg-[var(--color-bg-subtle)] text-[0.8125rem] text-[var(--color-text-muted)]"
         style={{
-          transition: \`background-color \${200 * timeScale}ms var(--ease-out)\`,
+          transitionProperty: "background-color",
+          transitionDuration: \`\${200 * timeScale}ms\`,
+          transitionTimingFunction: "var(--ease-out)",
         }}
       >
         {active ? "Crafted state active" : "Build your interaction here"}

@@ -6,155 +6,311 @@
 }
 
 :root {
-  /* Warm 12-step neutral (Radix sand spirit) */
-  --ink-1: #fdfdfc;
-  --ink-2: #f6f6f4;
-  --ink-3: #efefec;
-  --ink-4: #e7e6e2;
-  --ink-5: #dfded9;
-  --ink-6: #d5d4ce;
-  --ink-7: #c5c4bd;
-  --ink-8: #aeada5;
-  --ink-9: #888780;
-  --ink-10: #6f6e68;
-  --ink-11: #5a5953;
-  --ink-12: #1c1b19;
+  /* Tier 1 — OKLCH Primitives (constant warm-neutral hue 85deg, tightened light steps) */
+  --gray-1: oklch(0.994 0.002 85);
+  --gray-2: oklch(0.972 0.003 85);
+  --gray-3: oklch(0.946 0.004 85);
+  --gray-4: oklch(0.916 0.005 85);
+  --gray-5: oklch(0.882 0.006 85);
+  --gray-6: oklch(0.842 0.007 85);
+  --gray-7: oklch(0.785 0.008 85);
+  --gray-8: oklch(0.695 0.009 85);
+  --gray-9: oklch(0.575 0.008 85);
+  --gray-10: oklch(0.475 0.007 85);
+  --gray-11: oklch(0.395 0.007 85);
+  --gray-12: oklch(0.205 0.005 85);
 
-  /* Semantic roles */
-  --surface-ground: var(--ink-2);
-  --surface-top: #ffffff;
-  --primary-bg: var(--ink-12);
-  --primary-fg: var(--ink-1);
-  --focus-ring: var(--ink-10);
+  /* Dark stage & editorial primitives (interfaces.dev neutral obsidian + cyan + redline pink) */
+  --obsidian-1: oklch(0.145 0.003 260);
+  --obsidian-2: oklch(0.175 0.004 260);
+  --obsidian-3: oklch(0.215 0.005 260);
+  --obsidian-text: oklch(0.965 0.003 85);
+  --obsidian-muted: oklch(0.74 0.006 85);
 
-  /* Crisp tactile shadows (ring + tight drop, never muddy blurs) */
-  --shadow-button:
-    0 0 0 1px rgb(28 27 25 / 0.08),
-    0 1px 2px 0 rgb(28 27 25 / 0.12);
-  --shadow-button-hover:
-    0 0 0 1px rgb(28 27 25 / 0.13),
-    0 1px 3px 0 rgb(28 27 25 / 0.14);
+  --blue-9: oklch(0.67 0.165 235);
+  --blue-10: oklch(0.61 0.165 235);
+  --blue-11: oklch(0.78 0.115 230);
+
+  --green-3: oklch(0.945 0.032 152);
+  --green-9: oklch(0.62 0.145 152);
+  --green-11: oklch(0.39 0.115 152);
+
+  --red-3: oklch(0.948 0.028 24);
+  --red-9: oklch(0.58 0.195 25);
+  --red-11: oklch(0.44 0.175 25);
+
+  --pink-9: oklch(0.63 0.21 350);
+  --pink-3: oklch(0.95 0.035 350);
+
+  /* Tier 2 — Semantic Role Tokens (only tier referenced by components) */
+  --color-bg-page: var(--gray-2);
+  --color-bg-surface: oklch(1 0 0);
+  --color-bg-subtle: var(--gray-2);
+  --color-bg-control: var(--gray-3);
+  --color-bg-control-hover: var(--gray-4);
+  --color-bg-stage-light: oklch(0.962 0.003 85);
+  --color-bg-stage-paper: oklch(1 0 0);
+  --color-bg-stage-dark: var(--obsidian-2);
+  --color-bg-capture-light: var(--gray-4);
+  --color-bg-capture-dark: var(--obsidian-1);
+  --color-bg-specimen-dark: var(--gray-12);
+
+  --color-border-subtle: var(--gray-4);
+  --color-border-control: var(--gray-6);
+
+  --color-text-primary: var(--gray-12);
+  --color-text-secondary: var(--gray-11);
+  --color-text-muted: var(--gray-10);
+  --color-text-on-dark: var(--obsidian-text);
+  --color-text-on-dark-muted: var(--obsidian-muted);
+
+  --color-accent-solid: var(--gray-12);
+  --color-accent-hover: oklch(0.265 0.006 85);
+  --color-accent-contrast: var(--gray-1);
+
+  --color-badge-slowmo-dark-bg: oklch(0.67 0.165 235 / 0.18);
+  --color-badge-slowmo-dark-fg: var(--blue-11);
+  --color-badge-slowmo-dark-ring: oklch(0.67 0.165 235 / 0.4);
+
+  --color-status-positive-bg: var(--green-3);
+  --color-status-positive-dot: var(--green-9);
+  --color-status-positive-fg: var(--green-11);
+
+  --color-status-danger-bg: var(--red-3);
+  --color-status-danger-dot: var(--red-9);
+  --color-status-danger-fg: var(--red-11);
+
+  --color-guide-line: var(--pink-9);
+  --color-guide-tint: var(--pink-3);
+
+  --color-focus-ring: var(--gray-10);
+  --color-selection-bg: var(--gray-12);
+  --color-selection-fg: var(--gray-1);
+
+  /* Layered shadows (elevation via shadow, paired with transparent 1px border for forced-colors) */
+  --shadow-control:
+    0 0 0 1px oklch(0.205 0.005 85 / 0.08),
+    0 1px 2px 0 oklch(0.205 0.005 85 / 0.12);
+  --shadow-control-hover:
+    0 0 0 1px oklch(0.205 0.005 85 / 0.14),
+    0 1px 3px 0 oklch(0.205 0.005 85 / 0.15);
   --shadow-card:
-    0 0 0 1px rgb(28 27 25 / 0.07),
-    0 1px 2px 0 rgb(28 27 25 / 0.06),
-    0 3px 4px -2px rgb(28 27 25 / 0.06);
+    0 0 0 1px oklch(0.205 0.005 85 / 0.07),
+    0 1px 2px 0 oklch(0.205 0.005 85 / 0.06),
+    0 3px 4px -2px oklch(0.205 0.005 85 / 0.06);
   --shadow-stage-card:
-    0 0 0 1px rgb(28 27 25 / 0.07),
-    0 2px 4px 0 rgb(28 27 25 / 0.05),
-    0 10px 24px -10px rgb(28 27 25 / 0.12);
+    0 0 0 1px oklch(0.205 0.005 85 / 0.07),
+    0 2px 4px 0 oklch(0.205 0.005 85 / 0.05),
+    0 12px 24px -10px oklch(0.205 0.005 85 / 0.12);
+  --shadow-stage-dark:
+    0 0 0 1px oklch(1 0 0 / 0.1),
+    0 12px 32px -12px oklch(0 0 0 / 0.65);
 
-  /* Motion curves */
+  /* Motion tokens (better-motion exact curves) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring-fallback: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+html {
+  scroll-padding-block-start: 4.5rem;
+}
+
 body {
-  background: var(--surface-ground);
-  color: var(--ink-12);
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 20px;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: start;
 }
 
-/* Tactile controls */
-.tactile-btn {
-  background: var(--surface-top);
-  color: var(--ink-12);
-  box-shadow: var(--shadow-button);
-  transition:
-    transform 150ms var(--ease-out),
-    box-shadow 150ms var(--ease-out),
-    background-color 150ms var(--ease-out);
+::selection {
+  background-color: var(--color-selection-bg);
+  color: var(--color-selection-fg);
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 50;
+  padding-inline: 0.875rem;
+  padding-block: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--color-accent-solid);
+  color: var(--color-accent-contrast);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transform: translateY(-200%);
+  transition-property: transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Tactile surfaces & controls (better-ui + better-motion exact values) */
+.craft-btn {
+  position: relative;
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-control);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: transform, box-shadow, background-color, color;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tactile-btn:hover {
-    box-shadow: var(--shadow-button-hover);
+  .craft-btn:not(:disabled):hover {
+    box-shadow: var(--shadow-control-hover);
   }
 }
 
-.tactile-btn:active {
-  transform: scale(0.97);
+.craft-btn:not(:disabled):active {
+  transform: scale(0.96);
 }
 
-.tactile-btn-primary {
-  background: var(--primary-bg);
-  color: var(--primary-fg);
+.craft-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.craft-btn-primary {
+  position: relative;
+  background-color: var(--color-accent-solid);
+  color: var(--color-accent-contrast);
+  border: 1px solid transparent;
   box-shadow:
-    0 0 0 1px rgb(28 27 25 / 0.9),
-    0 1px 2px 0 rgb(28 27 25 / 0.2);
-  transition:
-    transform 150ms var(--ease-out),
-    background-color 150ms var(--ease-out);
+    0 0 0 1px oklch(0.205 0.005 85 / 0.88),
+    0 1px 2px 0 oklch(0.205 0.005 85 / 0.22);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: transform, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tactile-btn-primary:hover {
-    background: #2c2b28;
+  .craft-btn-primary:not(:disabled):hover {
+    background-color: var(--color-accent-hover);
   }
 }
 
-.tactile-btn-primary:active {
-  transform: scale(0.97);
+.craft-btn-primary:not(:disabled):active {
+  transform: scale(0.96);
 }
 
-.tactile-card {
-  background: var(--surface-top);
+.craft-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Expand compact buttons to 44px touch hit target without bloating visual size */
+@media (pointer: coarse) {
+  .hit-expand::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+.craft-card {
+  background-color: var(--color-bg-surface);
+  border: 1px solid transparent;
   box-shadow: var(--shadow-card);
 }
 
-/* Consistent focus ring */
-:is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-ring);
+/* Verified focus-visible indicator (3:1+ across light surfaces & dark stages) */
+:is(a, button, input, select, textarea, pre, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
-/* Studio grid backdrop pattern */
+/* Studio dot-grid backdrop */
 .studio-dot-grid {
-  background-color: #f6f6f4;
-  background-image: radial-gradient(rgb(28 27 25 / 0.14) 1px, transparent 1px);
+  background-color: var(--color-bg-stage-light);
+  background-image: radial-gradient(
+    oklch(0.205 0.005 85 / 0.14) 1px,
+    transparent 1px
+  );
   background-size: 16px 16px;
 }
 
-/* Clean custom range input for interactive playgrounds */
+/* Copy icon swap (better-motion: opacity 0->1, scale 0.25->1, blur 4px->0 over 300ms) */
+.icon-swap {
+  transition-property: opacity;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon-swap {
+    transition-property: transform, opacity, filter;
+    transition-duration: 300ms;
+    transition-timing-function: var(--ease-spring-fallback);
+  }
+
+  .icon-swap-hidden {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
+  }
+
+  .icon-swap-visible {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap-hidden {
+    opacity: 0;
+  }
+
+  .icon-swap-visible {
+    opacity: 1;
+  }
+}
+
+/* Tactile range slider — direct 1:1 tracking (no transition on value drag) */
 input[type="range"].craft-slider {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
+  min-height: 28px;
 }
 
 input[type="range"].craft-slider::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9999px;
-  background: var(--ink-4);
+  background-color: var(--color-bg-control-hover);
+  border: 1px solid oklch(0.205 0.005 85 / 0.08);
 }
 
 input[type="range"].craft-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
-  background: #ffffff;
-  margin-top: -5px;
+  background-color: var(--color-bg-surface);
+  border: 1px solid transparent;
+  margin-top: -7px;
   box-shadow:
-    0 0 0 1px rgb(28 27 25 / 0.14),
-    0 1px 3px 0 rgb(28 27 25 / 0.18);
-  transition: transform 140ms var(--ease-out);
+    0 0 0 1px oklch(0.205 0.005 85 / 0.16),
+    0 1px 3px 0 oklch(0.205 0.005 85 / 0.2);
+  transition-property: transform;
+  transition-duration: 140ms;
+  transition-timing-function: var(--ease-out);
 }
 
 input[type="range"].craft-slider:active::-webkit-slider-thumb {
-  transform: scale(0.93);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  transform: scale(0.94);
 }

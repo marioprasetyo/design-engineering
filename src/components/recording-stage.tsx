@@ -22,11 +22,24 @@ import { CopyButton } from "./copy-button";
 import { StudioContext } from "./studio-context";
 
 const BACKDROPS: { id: StudioBackdrop; label: string; className: string }[] = [
-  { id: "light", label: "Light", className: "bg-[#F4F4F2]" },
-  { id: "paper", label: "Paper", className: "bg-white" },
-  { id: "dark", label: "Dark", className: "bg-[#0B0B0C]" },
+  { id: "light", label: "Light", className: "bg-[var(--color-bg-stage-light)]" },
+  { id: "paper", label: "Paper", className: "bg-[var(--color-bg-stage-paper)]" },
+  { id: "dark", label: "Dark", className: "bg-[var(--color-bg-stage-dark)]" },
   { id: "grid", label: "Grid", className: "studio-dot-grid" },
 ];
+
+const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatDate(isoDate: string) {
+  const parsed = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return DATE_FORMATTER.format(parsed);
+}
 
 interface RecordingStageProps {
   meta: ExperimentMeta;
@@ -117,35 +130,48 @@ export function RecordingStage({ meta }: RecordingStageProps) {
 
   return (
     <div
-      className={`min-h-screen transition-colors duration-200 [transition-timing-function:var(--ease-out)] ${
+      className={`min-h-dvh transition-[background-color] duration-200 [transition-timing-function:var(--ease-out)] ${
         cleanMode
           ? isDarkStage
-            ? "flex flex-col items-center justify-center bg-[#060607] px-6 py-8"
-            : "flex flex-col items-center justify-center bg-[#EAEAE6] px-6 py-8"
-          : "px-5 pb-20 pt-6 sm:px-8"
+            ? "flex flex-col items-center justify-center bg-[var(--color-bg-capture-dark)] px-4 py-8 sm:px-6"
+            : "flex flex-col items-center justify-center bg-[var(--color-bg-capture-light)] px-4 py-8 sm:px-6"
+          : "px-4 pb-20 pt-6 sm:px-8"
       }`}
     >
+      <a href="#recording-stage" className="skip-link">
+        Skip to recording stage
+      </a>
+
       <div
         className={
           cleanMode ? "w-full max-w-[1120px]" : "mx-auto max-w-[1040px]"
         }
       >
         {!cleanMode && (
-          <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
               <Link
                 href="/"
-                className="tactile-btn inline-flex h-8 items-center gap-1.5 rounded-full pl-2.5 pr-3 text-[12px] font-medium tracking-[-0.01em]"
+                className="craft-btn hit-expand inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
               >
-                <ArrowLeft className="h-3.5 w-3.5 text-[var(--ink-10)]" />
+                <ArrowLeft
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
+                />
                 <span>Gallery</span>
               </Link>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[12px] text-[var(--ink-10)]">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="shrink-0 font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]">
                   Day {meta.day}
                 </span>
-                <span className="text-[var(--ink-7)]">/</span>
-                <h1 className="text-[13px] font-medium text-[var(--ink-12)]">
+                <span
+                  aria-hidden="true"
+                  className="text-[var(--color-border-control)]"
+                >
+                  /
+                </span>
+                <h1 className="min-w-0 text-[0.875rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]">
                   {meta.title}
                 </h1>
               </div>
@@ -153,7 +179,7 @@ export function RecordingStage({ meta }: RecordingStageProps) {
 
             <div className="flex flex-wrap items-center gap-2">
               <div
-                className="inline-flex h-8 items-center rounded-full bg-[var(--ink-3)] p-0.5"
+                className="inline-flex h-8 items-center rounded-full bg-[var(--color-bg-control)] p-[3px]"
                 role="group"
                 aria-label="Stage backdrop"
               >
@@ -163,11 +189,12 @@ export function RecordingStage({ meta }: RecordingStageProps) {
                     <button
                       key={item.id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setBackdrop(item.id)}
-                      className={`h-7 rounded-full px-2.5 text-[12px] font-medium tracking-[-0.01em] transition-colors duration-150 ${
+                      className={`h-[26px] rounded-full px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap transition-[background-color,color] duration-150 [transition-timing-function:var(--ease-out)] ${
                         selected
-                          ? "bg-white text-[var(--ink-12)] shadow-[var(--shadow-button)]"
-                          : "text-[var(--ink-10)] hover:text-[var(--ink-12)]"
+                          ? "bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-control)]"
+                          : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
                       }`}
                     >
                       {item.label}
@@ -178,203 +205,259 @@ export function RecordingStage({ meta }: RecordingStageProps) {
 
               <button
                 type="button"
+                aria-pressed={slowMo}
                 onClick={() => setSlowMo((v) => !v)}
-                className={`tactile-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[12px] tabular-nums ${
+                className={`craft-btn hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-2.5 pe-3 font-mono text-[0.75rem] leading-none tabular-nums whitespace-nowrap ${
                   slowMo
-                    ? "text-[var(--ink-12)] ring-1 ring-[var(--ink-12)]/20"
-                    : "text-[var(--ink-10)]"
+                    ? "text-[var(--color-text-primary)]"
+                    : "text-[var(--color-text-muted)]"
                 }`}
-                title="Toggle 0.25x slow-motion QA mode (M)"
+                title="Toggle 0.25× slow-motion QA mode (M)"
               >
-                <Gauge className="h-3.5 w-3.5" />
+                <Gauge
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
                 <span>{slowMo ? "0.25×" : "1×"}</span>
               </button>
 
               <button
                 type="button"
+                aria-pressed={showSpec}
                 onClick={() => setShowSpec((v) => !v)}
-                className={`tactile-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium tracking-[-0.01em] ${
-                  showSpec ? "text-[var(--ink-12)]" : "text-[var(--ink-10)]"
+                className={`craft-btn hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap ${
+                  showSpec
+                    ? "text-[var(--color-text-primary)]"
+                    : "text-[var(--color-text-muted)]"
                 }`}
-                title="Toggle stage dimension badge (S)"
+                title="Show stage dimensions (S)"
               >
-                <Ruler className="h-3.5 w-3.5" />
+                <Ruler
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
                 <span>Spec</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setTakeKey((k) => k + 1)}
-                className="tactile-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium tracking-[-0.01em]"
+                className="craft-btn hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
                 title="Reset take (R)"
               >
-                <RotateCcw className="h-3.5 w-3.5 text-[var(--ink-10)]" />
+                <RotateCcw
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
+                />
                 <span>Reset</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setCleanMode(true)}
-                className="tactile-btn-primary inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-medium tracking-[-0.01em]"
-                title="Clean 16:9 capture mode (C)"
+                className="craft-btn-primary hit-expand inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-3.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+                title="Enter clean 16:9 capture mode (C)"
               >
-                <Eye className="h-3.5 w-3.5" />
+                <Eye
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
                 <span>Capture mode</span>
               </button>
             </div>
           </header>
         )}
 
-        {/* Exact 16:9 X Recording Stage */}
-        <section
-          ref={stageRef}
-          style={stageStyle}
-          data-slow-mo={slowMo ? "true" : undefined}
-          aria-label="16:9 interactive recording stage"
-          className={`relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[14px] transition-colors duration-200 [transition-timing-function:var(--ease-out)] ${
-            activeBackdrop.className
-          } ${
-            isDarkStage
-              ? "shadow-[0_0_0_0.5px_rgb(255_255_255_/_0.12),0_12px_32px_-12px_rgb(0_0_0_/_0.65)]"
-              : "shadow-[var(--shadow-card)]"
-          }`}
-        >
-          {(showSpec || slowMo) && stageSize.width > 0 && (
-            <div className="pointer-events-none absolute right-4 top-4 flex items-center gap-1.5">
-              {slowMo && (
+        <main id="recording-stage" tabIndex={-1} className="focus:outline-none">
+          {/* Exact 16:9 X Recording Stage on desktop; auto-height on narrow mobile so controls never clip */}
+          <section
+            ref={stageRef}
+            style={stageStyle}
+            data-slow-mo={slowMo ? "true" : undefined}
+            aria-label="16:9 interactive recording stage"
+            className={`relative flex w-full items-center justify-center overflow-hidden rounded-[16px] border border-transparent transition-[background-color,box-shadow] duration-200 [transition-timing-function:var(--ease-out)] md:aspect-video ${
+              activeBackdrop.className
+            } ${
+              isDarkStage
+                ? "shadow-[var(--shadow-stage-dark)]"
+                : "shadow-[var(--shadow-card)]"
+            }`}
+          >
+            {(showSpec || slowMo) && stageSize.width > 0 && (
+              <div className="pointer-events-none absolute end-3 top-3 z-10 flex items-center gap-1.5 sm:end-4 sm:top-4">
+                {slowMo && (
+                  <div
+                    className={`rounded-full px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums whitespace-nowrap ${
+                      isDarkStage
+                        ? "bg-[var(--color-badge-slowmo-dark-bg)] text-[var(--color-badge-slowmo-dark-fg)] ring-1 ring-[var(--color-badge-slowmo-dark-ring)]"
+                        : "bg-[var(--color-accent-solid)] text-[var(--color-accent-contrast)]"
+                    }`}
+                  >
+                    0.25× slow motion
+                  </div>
+                )}
+                {showSpec && (
+                  <div
+                    className={`rounded-full px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums whitespace-nowrap ${
+                      isDarkStage
+                        ? "bg-white/10 text-[var(--color-text-on-dark)] ring-1 ring-white/15"
+                        : "bg-[var(--color-accent-solid)] text-[var(--color-accent-contrast)]"
+                    }`}
+                  >
+                    {stageSize.height > 0 &&
+                    Math.abs(stageSize.width / stageSize.height - 16 / 9) < 0.05
+                      ? "16:9 · "
+                      : ""}
+                    {stageSize.width}×{stageSize.height}px
+                  </div>
+                )}
+              </div>
+            )}
+
+            <StudioContext.Provider value={{ timeScale, slowMo }}>
+              <MotionConfig reducedMotion="user">
                 <div
-                  className={`rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums ${
-                    isDarkStage
-                      ? "bg-[#00A6F4]/20 text-[#7DD3FC] ring-1 ring-[#00A6F4]/40"
-                      : "bg-[#1C1B19] text-white"
+                  key={takeKey}
+                  className={`flex h-full w-full items-center justify-center p-4 sm:p-10 ${
+                    showSpec || slowMo ? "pt-12 md:pt-10" : ""
                   }`}
                 >
-                  0.25× slow-mo
+                  <ExperimentComponent />
                 </div>
-              )}
-              {showSpec && (
-                <div
-                  className={`rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums ${
-                    isDarkStage
-                      ? "bg-white/10 text-white/80 ring-1 ring-white/15"
-                      : "bg-[#1C1B19] text-white"
-                  }`}
+              </MotionConfig>
+            </StudioContext.Provider>
+          </section>
+
+          {cleanMode ? (
+            <div className="mt-4 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => setCleanMode(false)}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-3.5 text-[0.75rem] font-medium leading-none transition-opacity duration-150 hover:opacity-100 ${
+                  isDarkStage
+                    ? "bg-white/10 text-[var(--color-text-on-dark)] opacity-75"
+                    : "bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] opacity-75 shadow-[var(--shadow-control)]"
+                }`}
+              >
+                <EyeOff
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
+                <span>Exit capture mode (C or Esc)</span>
+              </button>
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+              {/* Left: Study notes & shortcuts */}
+              <section
+                aria-labelledby="study-notes-heading"
+                className="craft-card rounded-[12px] p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex h-5 items-center rounded-full bg-[var(--color-bg-control)] px-2 text-[0.6875rem] font-medium leading-none whitespace-nowrap text-[var(--color-text-secondary)]">
+                    {CATEGORY_LABELS[meta.category]}
+                  </span>
+                  <time
+                    dateTime={meta.date}
+                    className="font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]"
+                  >
+                    {formatDate(meta.date)}
+                  </time>
+                </div>
+
+                <h2
+                  id="study-notes-heading"
+                  className="mt-3 text-[1rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]"
                 >
-                  16:9 · {stageSize.width}×{stageSize.height}px
+                  {meta.title}
+                </h2>
+                <p className="mt-1.5 max-w-[65ch] text-[0.875rem] leading-[1.55] text-pretty text-[var(--color-text-secondary)]">
+                  {meta.summary}
+                </p>
+
+                {meta.xPostUrl && (
+                  <a
+                    href={meta.xPostUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="craft-btn mt-4 inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-2.5 text-[0.75rem] font-medium leading-none"
+                  >
+                    <span>Read post on X</span>
+                    <ArrowUpRight
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]"
+                    />
+                  </a>
+                )}
+
+                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-subtle)] pt-4 text-[0.75rem] text-[var(--color-text-muted)]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                      C
+                    </kbd>
+                    <span>Capture</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                      M
+                    </kbd>
+                    <span>0.25× slow motion</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                      R
+                    </kbd>
+                    <span>Reset</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                      B
+                    </kbd>
+                    <span>Backdrop</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--color-bg-control)] px-1 font-mono text-[0.6875rem] text-[var(--color-text-primary)]">
+                      S
+                    </kbd>
+                    <span>Spec</span>
+                  </span>
                 </div>
+              </section>
+
+              {/* Right: Copyable snippet */}
+              {meta.snippet && (
+                <section
+                  aria-labelledby="snippet-heading"
+                  className="craft-card flex min-w-0 flex-col rounded-[12px] p-5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h2
+                      id="snippet-heading"
+                      className="min-w-0 text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]"
+                    >
+                      {meta.snippet.label}
+                    </h2>
+                    <CopyButton text={meta.snippet.code} label="Copy code" />
+                  </div>
+                  <pre
+                    tabIndex={0}
+                    role="region"
+                    aria-label={meta.snippet.label}
+                    className="mt-3 flex-1 overflow-x-auto rounded-[8px] bg-[var(--color-bg-subtle)] p-3.5 font-mono text-[0.75rem] leading-[1.6] text-[var(--color-text-primary)]"
+                  >
+                    <code>{meta.snippet.code}</code>
+                  </pre>
+                </section>
               )}
             </div>
           )}
-
-          <StudioContext.Provider value={{ timeScale, slowMo }}>
-            <MotionConfig reducedMotion="user">
-              <div
-                key={takeKey}
-                className="flex h-full w-full items-center justify-center p-6 sm:p-10"
-              >
-                <ExperimentComponent />
-              </div>
-            </MotionConfig>
-          </StudioContext.Provider>
-        </section>
-
-        {cleanMode ? (
-          <div className="mt-4 flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => setCleanMode(false)}
-              className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-opacity hover:opacity-100 ${
-                isDarkStage
-                  ? "bg-white/10 text-white/70 opacity-60"
-                  : "bg-black/5 text-[var(--ink-11)] opacity-60"
-              }`}
-            >
-              <EyeOff className="h-3.5 w-3.5" />
-              <span>Exit capture mode (C or Esc)</span>
-            </button>
-          </div>
-        ) : (
-          <div className="mt-6 grid gap-5 md:grid-cols-[1fr_1.15fr]">
-            {/* Left: Notes & shortcuts */}
-            <div className="tactile-card rounded-[10px] p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex h-5 items-center rounded-full bg-[var(--ink-3)] px-2 text-[11px] font-medium text-[var(--ink-11)]">
-                  {CATEGORY_LABELS[meta.category]}
-                </span>
-                <span className="font-mono text-[12px] text-[var(--ink-10)]">
-                  {meta.date}
-                </span>
-              </div>
-
-              <h2 className="mt-3 text-[16px] font-medium leading-6 text-[var(--ink-12)]">
-                {meta.title}
-              </h2>
-              <p className="mt-1.5 text-[13px] leading-5 text-[var(--ink-11)]">
-                {meta.summary}
-              </p>
-
-              {meta.xPostUrl && (
-                <a
-                  href={meta.xPostUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="tactile-btn mt-4 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium"
-                >
-                  <span>View X post</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--ink-10)]" />
-                </a>
-              )}
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--ink-4)] pt-4 text-[12px] text-[var(--ink-10)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--ink-3)] px-1 font-mono text-[11px] text-[var(--ink-12)]">
-                    C
-                  </kbd>
-                  <span>Capture</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--ink-3)] px-1 font-mono text-[11px] text-[var(--ink-12)]">
-                    M
-                  </kbd>
-                  <span>0.25× slow-mo</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--ink-3)] px-1 font-mono text-[11px] text-[var(--ink-12)]">
-                    R
-                  </kbd>
-                  <span>Reset</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--ink-3)] px-1 font-mono text-[11px] text-[var(--ink-12)]">
-                    B
-                  </kbd>
-                  <span>Backdrop</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--ink-3)] px-1 font-mono text-[11px] text-[var(--ink-12)]">
-                    S
-                  </kbd>
-                  <span>Spec</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Right: Copyable snippet */}
-            {meta.snippet && (
-              <div className="tactile-card flex flex-col rounded-[10px] p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium text-[var(--ink-12)]">
-                    {meta.snippet.label}
-                  </span>
-                  <CopyButton text={meta.snippet.code} label="Copy snippet" />
-                </div>
-                <pre className="mt-3 flex-1 overflow-x-auto rounded-[8px] bg-[var(--ink-2)] p-3.5 font-mono text-[12px] leading-[19px] text-[var(--ink-12)]">
-                  <code>{meta.snippet.code}</code>
-                </pre>
-              </div>
-            )}
-          </div>
-        )}
+        </main>
       </div>
     </div>
   );
