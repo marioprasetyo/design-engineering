@@ -1,25 +1,33 @@
 // Auto-maintained by scripts/new-day.mjs
 import type { ExperimentEntry } from "./types";
-import Day003MorphingActionButton from "./003-morphing-action-button";
-import Day003MorphingActionButtonThumbnail from "./003-morphing-action-button/thumbnail";
-import { meta as Day003MorphingActionButtonMeta } from "./003-morphing-action-button/meta";
-import Day002HoldToDelete from "./002-hold-to-delete";
-import Day002HoldToDeleteThumbnail from "./002-hold-to-delete/thumbnail";
-import { meta as Day002HoldToDeleteMeta } from "./002-hold-to-delete/meta";
+import Day004DynamicPill from "./004-dynamic-pill";
+import Day004DynamicPillThumbnail from "./004-dynamic-pill/thumbnail";
+import { meta as Day004DynamicPillMeta } from "./004-dynamic-pill/meta";
+import Day003ScrubbableFilmstrip from "./003-scrubbable-filmstrip";
+import Day003ScrubbableFilmstripThumbnail from "./003-scrubbable-filmstrip/thumbnail";
+import { meta as Day003ScrubbableFilmstripMeta } from "./003-scrubbable-filmstrip/meta";
+import Day002ResizableContainer from "./002-resizable-container";
+import Day002ResizableContainerThumbnail from "./002-resizable-container/thumbnail";
+import { meta as Day002ResizableContainerMeta } from "./002-resizable-container/meta";
 import Day001NestedRadiusLab from "./001-nested-radius-lab";
 import Day001NestedRadiusLabThumbnail from "./001-nested-radius-lab/thumbnail";
 import { meta as Day001NestedRadiusLabMeta } from "./001-nested-radius-lab/meta";
 
 export const experiments: ExperimentEntry[] = [
   {
-    meta: Day003MorphingActionButtonMeta,
-    Component: Day003MorphingActionButton,
-    Thumbnail: Day003MorphingActionButtonThumbnail,
+    meta: Day004DynamicPillMeta,
+    Component: Day004DynamicPill,
+    Thumbnail: Day004DynamicPillThumbnail,
   },
   {
-    meta: Day002HoldToDeleteMeta,
-    Component: Day002HoldToDelete,
-    Thumbnail: Day002HoldToDeleteThumbnail,
+    meta: Day003ScrubbableFilmstripMeta,
+    Component: Day003ScrubbableFilmstrip,
+    Thumbnail: Day003ScrubbableFilmstripThumbnail,
+  },
+  {
+    meta: Day002ResizableContainerMeta,
+    Component: Day002ResizableContainer,
+    Thumbnail: Day002ResizableContainerThumbnail,
   },
   {
     meta: Day001NestedRadiusLabMeta,

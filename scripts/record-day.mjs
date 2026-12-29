@@ -108,76 +108,107 @@ async function choreographNestedRadius({
   await hold(0.45);
 }
 
-async function choreographHoldToDelete({
+async function choreographResizableContainer({
   page,
   stageBox,
   hold,
   glideTo,
-  clickHere,
   syncCursor,
 }) {
-  const holdBtn = await page
-    .getByRole("button", { name: "Hold to delete project" })
+  const handle = await page
+    .locator('button[title="Drag edge to resize container"]')
     .boundingBox();
-  if (!holdBtn) {
-    throw new Error("Could not locate Hold to delete button.");
+  if (!handle) {
+    throw new Error("Could not locate Resizable container drag handle.");
   }
 
-  const btnPt = {
-    x: holdBtn.x + holdBtn.width / 2,
-    y: holdBtn.y + holdBtn.height / 2,
+  const handlePt = {
+    x: handle.x + handle.width / 2,
+    y: handle.y + handle.height / 2,
   };
 
-  // 0.0 -> 0.55s: Rest hero
+  // 0.0 -> 0.55s: Rest on Desktop (680px)
   await hold(0.55);
 
-  // 0.55 -> 1.1s: Cursor glides to Hold to delete
+  // 0.55 -> 1.1s: Cursor glides to right drag handle
   await syncCursor(
-    stageBox.x + stageBox.width * 0.78,
+    stageBox.x + stageBox.width * 0.88,
     stageBox.y + stageBox.height * 0.82,
     false,
     true
   );
-  await glideTo(btnPt.x, btnPt.y, 0.5);
+  await glideTo(handlePt.x, handlePt.y, 0.5);
 
-  // 1.1 -> 2.4s: Partial hold (~55%) then release early -> smooth interruptible snap-back!
+  // Grab handle -> drag inward to Compact (~460px = -110px half-delta) -> pause -> drag to Mobile (~320px = -180px half-delta)
   await page.mouse.down();
-  await syncCursor(btnPt.x, btnPt.y, true, true);
-  await hold(0.58);
-  await page.mouse.up();
-  await syncCursor(btnPt.x, btnPt.y, false, true);
+  await syncCursor(handlePt.x, handlePt.y, true, true);
+  await hold(0.08);
+  await glideTo(handlePt.x - 108, handlePt.y, 1.15, true);
   await hold(0.65);
-
-  // 2.4 -> 4.9s: Full hold to 100% -> morphs into "Project deleted · Undo"
-  await page.mouse.down();
-  await syncCursor(btnPt.x, btnPt.y, true, true);
-  await hold(1.25);
+  await glideTo(handlePt.x - 180, handlePt.y, 1.05, true);
+  await hold(0.85);
+  // Smoothly drag all the way back to Desktop (680px)
+  await glideTo(handlePt.x, handlePt.y, 1.5, true);
   await page.mouse.up();
-  await syncCursor(btnPt.x, btnPt.y, false, true);
-  await hold(1.1);
+  await syncCursor(handlePt.x, handlePt.y, false, true);
 
-  // 4.9 -> 6.8s: Click Undo to restore smoothly
-  const undoBtn = await page.getByRole("button", { name: "Undo" }).boundingBox();
-  if (undoBtn) {
-    await glideTo(
-      undoBtn.x + undoBtn.width / 2,
-      undoBtn.y + undoBtn.height / 2,
-      0.3
-    );
-    await clickHere();
-  }
-  await hold(0.8);
-
-  // 6.8 -> 7.8s: Glide cursor away cleanly for seamless loop
+  // Glide off cleanly
   await glideTo(
-    stageBox.x + stageBox.width * 0.8,
-    stageBox.y + stageBox.height * 0.84,
-    0.45
+    stageBox.x + stageBox.width * 0.9,
+    stageBox.y + stageBox.height * 0.86,
+    0.5
   );
-  await hold(0.45);
+  await hold(0.6);
 }
 
-async function choreographMorphingButton({
+async function choreographScrubbableFilmstrip({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  syncCursor,
+}) {
+  const slider = await page.getByRole("slider", { name: "Scrub timeline" }).boundingBox();
+  if (!slider) {
+    throw new Error("Could not locate Scrubbable filmstrip timeline.");
+  }
+
+  const y = slider.y + slider.height / 2;
+  const xAt = (r) => slider.x + 12 + r * (slider.width - 24);
+
+  // 0.0 -> 0.55s: Rest
+  await hold(0.55);
+
+  // Enter left-side of scrubber
+  await syncCursor(
+    stageBox.x + stageBox.width * 0.25,
+    stageBox.y + stageBox.height * 0.86,
+    false,
+    true
+  );
+  await glideTo(xAt(0.12), y, 0.55);
+
+  // Smooth scrub right across all 7 moods -> pause -> scrub back to Terracotta -> Cobalt
+  await page.mouse.down();
+  await syncCursor(xAt(0.12), y, true, true);
+  await glideTo(xAt(0.92), y, 2.8, true);
+  await hold(0.45);
+  await glideTo(xAt(0.5), y, 1.5, true);
+  await hold(0.45);
+  await glideTo(xAt(0.34), y, 1.0, true);
+  await page.mouse.up();
+  await syncCursor(xAt(0.34), y, false, true);
+
+  // Glide cursor off cleanly
+  await glideTo(
+    stageBox.x + stageBox.width * 0.78,
+    stageBox.y + stageBox.height * 0.88,
+    0.55
+  );
+  await hold(0.55);
+}
+
+async function choreographDynamicPill({
   page,
   stageBox,
   hold,
@@ -185,69 +216,61 @@ async function choreographMorphingButton({
   clickHere,
   syncCursor,
 }) {
-  const deployBtn = await page
-    .getByRole("button", { name: /Deploy/i })
-    .boundingBox();
-  const errorTab = await page.getByRole("tab", { name: "Error" }).boundingBox();
-  const successTab = await page
-    .getByRole("tab", { name: "Success" })
-    .boundingBox();
+  const idleTab = await page.getByRole("tab", { name: "Idle" }).boundingBox();
+  const musicTab = await page.getByRole("tab", { name: "Music" }).boundingBox();
+  const timerTab = await page.getByRole("tab", { name: "Timer" }).boundingBox();
+  const playerTab = await page.getByRole("tab", { name: "Player" }).boundingBox();
 
-  if (!deployBtn || !errorTab || !successTab) {
-    throw new Error("Could not locate Morphing action button controls.");
+  if (!idleTab || !musicTab || !timerTab || !playerTab) {
+    throw new Error("Could not locate Dynamic pill tabs.");
   }
 
-  const deployPt = {
-    x: deployBtn.x + deployBtn.width / 2,
-    y: deployBtn.y + deployBtn.height / 2,
-  };
-  const errorPt = {
-    x: errorTab.x + errorTab.width / 2,
-    y: errorTab.y + errorTab.height / 2,
-  };
-  const successPt = {
-    x: successTab.x + successTab.width / 2,
-    y: successTab.y + successTab.height / 2,
-  };
+  const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+  const idlePt = center(idleTab);
+  const musicPt = center(musicTab);
+  const timerPt = center(timerTab);
+  const playerPt = center(playerTab);
 
-  // 0.0 -> 0.55s: Rest
-  await hold(0.5);
+  // 0.0 -> 0.65s: Rest on Music waveform
+  await hold(0.65);
 
-  // 0.5 -> 3.6s: Click Deploy -> Deploying... -> Deployed -> Idle
+  // Glide to Player -> balloon open into Expanded Now Playing card
   await syncCursor(
-    stageBox.x + stageBox.width * 0.78,
-    stageBox.y + stageBox.height * 0.84,
+    stageBox.x + stageBox.width * 0.75,
+    stageBox.y + stageBox.height * 0.86,
     false,
     true
   );
-  await glideTo(deployPt.x, deployPt.y, 0.45);
+  await glideTo(playerPt.x, playerPt.y, 0.5);
   await clickHere();
-  await hold(2.7);
+  await hold(1.55);
 
-  // 3.6 -> 4.3s: Switch Outcome to Error
-  await glideTo(errorPt.x, errorPt.y, 0.35);
+  // Click Timer -> smoothly morph into Focus Countdown pill
+  await glideTo(timerPt.x, timerPt.y, 0.35);
   await clickHere();
+  await hold(1.45);
 
-  // 4.3 -> 7.6s: Click Deploy -> Deploying... -> Deploy failed (shake) -> Idle
-  await glideTo(deployPt.x, deployPt.y, 0.35);
+  // Click Idle -> contract into compact Active pill
+  await glideTo(idlePt.x, idlePt.y, 0.38);
   await clickHere();
-  await hold(2.8);
+  await hold(0.9);
 
-  // 7.6 -> 8.8s: Reset outcome to Success and glide off cleanly
-  await glideTo(successPt.x, successPt.y, 0.35);
+  // Click Music -> return smoothly to live Music waveform
+  await glideTo(musicPt.x, musicPt.y, 0.35);
   await clickHere();
   await glideTo(
-    stageBox.x + stageBox.width * 0.8,
+    stageBox.x + stageBox.width * 0.78,
     stageBox.y + stageBox.height * 0.86,
-    0.4
+    0.45
   );
-  await hold(0.45);
+  await hold(0.8);
 }
 
 const CHOREOGRAPHIES = {
   "nested-radius-lab": choreographNestedRadius,
-  "hold-to-delete": choreographHoldToDelete,
-  "morphing-action-button": choreographMorphingButton,
+  "resizable-container": choreographResizableContainer,
+  "scrubbable-filmstrip": choreographScrubbableFilmstrip,
+  "dynamic-pill": choreographDynamicPill,
 };
 
 async function main() {
