@@ -247,14 +247,8 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
               <span className="shrink-0 font-mono text-[0.75rem] tabular-nums text-[var(--color-text-muted)]">
                 {meta.day}
               </span>
-              <span
-                aria-hidden="true"
-                className="text-[var(--color-border-control)]"
-              >
-                /
-              </span>
-              <h1 className="min-w-0 text-[0.8125rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
-                {meta.title}
+              <h1 className="min-w-0 truncate font-mono text-[0.8125rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
+                /{meta.slug}
               </h1>
             </div>
 
@@ -516,9 +510,9 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
 
                     <h2
                       id="study-notes-heading"
-                      className="mt-3 text-[0.9375rem] font-medium leading-[1.3] text-balance text-[var(--color-text-primary)]"
+                      className="mt-3 font-mono text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]"
                     >
-                      {meta.title}
+                      /{meta.slug}
                     </h2>
                     <p className="mt-1 text-[0.8125rem] leading-[1.5] text-pretty text-[var(--color-text-secondary)]">
                       {meta.summary}

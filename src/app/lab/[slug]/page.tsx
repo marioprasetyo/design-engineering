@@ -29,7 +29,7 @@ export async function generateMetadata({
   const entry = getExperimentBySlug(slug);
   if (!entry) return {};
   return {
-    title: `${entry.meta.day} · ${entry.meta.title} — Mario Prasetyo`,
+    title: `${entry.meta.day} · /${entry.meta.slug} — Mario Prasetyo`,
     description: entry.meta.summary,
   };
 }

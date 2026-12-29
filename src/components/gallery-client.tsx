@@ -151,21 +151,16 @@ export function GalleryClient() {
                       <span className="shrink-0 font-mono text-[0.75rem] leading-none tabular-nums text-[var(--color-text-muted)]">
                         {meta.day}
                       </span>
-                      <h2 className="min-w-0 text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
-                        {meta.title}
+                      <h2 className="min-w-0 truncate font-mono text-[0.8125rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
+                        /{meta.slug}
                       </h2>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="font-mono text-[0.6875rem] leading-none text-[var(--color-text-muted)]">
-                        /{meta.slug}
-                      </span>
-                      <ArrowUpRight
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)] transition-transform duration-150 [transition-timing-function:var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--color-text-primary)]"
-                      />
-                    </div>
+                    <ArrowUpRight
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)] transition-transform duration-150 [transition-timing-function:var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--color-text-primary)]"
+                    />
                   </div>
                 </div>
               </Link>
