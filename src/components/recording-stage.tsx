@@ -234,7 +234,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
               style={stageStyle}
               data-slow-mo={slowMo ? "true" : undefined}
               aria-label="16:9 interactive recording stage"
-              className={`relative flex w-full items-center justify-center overflow-hidden border border-[var(--color-border-subtle)] md:aspect-video ${
+              className={`relative flex w-full items-center justify-center overflow-hidden border border-[var(--color-border-inner)] md:aspect-video ${
                 cleanMode ? "rounded-[14px]" : "rounded-[10px]"
               } ${showGrid ? "studio-dot-grid" : "bg-[var(--color-bg-stage)]"}`}
             >

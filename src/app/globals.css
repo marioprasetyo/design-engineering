@@ -57,8 +57,10 @@
   --color-bg-capture: var(--gray-3);
   --color-bg-specimen-dark: var(--gray-12);
 
+  --color-border-outer: oklch(0.205 0.005 85 / 0.055);
   --color-border-subtle: oklch(0.205 0.005 85 / 0.09);
-  --color-border-control: oklch(0.205 0.005 85 / 0.16);
+  --color-border-inner: oklch(0.205 0.005 85 / 0.14);
+  --color-border-control: oklch(0.205 0.005 85 / 0.18);
 
   --color-text-primary: var(--gray-12);
   --color-text-secondary: var(--gray-11);
@@ -145,8 +147,10 @@
   --color-bg-capture: oklch(0.11 0.003 260);
   --color-bg-specimen-dark: oklch(0.13 0.003 260);
 
+  --color-border-outer: oklch(1 0 0 / 0.05);
   --color-border-subtle: oklch(1 0 0 / 0.085);
-  --color-border-control: oklch(1 0 0 / 0.16);
+  --color-border-inner: oklch(1 0 0 / 0.135);
+  --color-border-control: oklch(1 0 0 / 0.18);
 
   --color-text-primary: oklch(0.955 0.003 85);
   --color-text-secondary: oklch(0.78 0.005 85);
@@ -342,10 +346,10 @@ body {
   border: 1px solid var(--color-border-subtle);
 }
 
-/* Concentric double-bezel frame: outer 17px = inner 10px + 6px pad + 1px border */
+/* Concentric double-bezel frame: whisper-faint outer halo, crisp defined inner border */
 .craft-bezel {
   background-color: var(--color-bg-bezel);
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--color-border-outer);
   border-radius: 17px;
   padding: 6px;
   transition-property: border-color, transform;
@@ -353,16 +357,23 @@ body {
   transition-timing-function: var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  a.craft-bezel:hover {
-    border-color: var(--color-border-control);
-  }
-}
-
 .craft-bezel-inner {
   background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--color-border-inner);
   border-radius: 10px;
+  transition-property: border-color;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.craft-bezel:hover {
+    border-color: var(--color-border-subtle);
+  }
+
+  a.craft-bezel:hover .craft-bezel-inner {
+    border-color: var(--color-border-control);
+  }
 }
 
 /* Verified focus-visible indicator */
