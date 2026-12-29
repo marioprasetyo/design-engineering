@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   EyeOff,
   Grid2x2,
+  Square,
   Terminal,
 } from "lucide-react";
 import {
@@ -22,7 +23,13 @@ import {
 } from "@/experiments/types";
 import { getExperimentBySlug } from "@/experiments/registry";
 import { getSkillInstallCommand } from "@/lib/site";
+import {
+  StageRecorder,
+  type RecordedClip,
+  type RecorderProgress,
+} from "@/lib/stage-recorder";
 import { CopyButton } from "./copy-button";
+import { ClipPreviewCard } from "./clip-preview-card";
 import { StudioContext } from "./studio-context";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -39,6 +46,8 @@ function formatDate(isoDate: string) {
   return DATE_FORMATTER.format(parsed);
 }
 
+const CLIP_DURATION_MS = 10_000;
+
 interface RecordingStageProps {
   meta: ExperimentMeta;
   skillMarkdown: string | null;
@@ -48,21 +57,50 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
   const entry = getExperimentBySlug(meta.slug);
   const ExperimentComponent = entry?.Component;
 
+  const stageRef = useRef<HTMLElement>(null);
+  const recorderRef = useRef<StageRecorder | null>(null);
+  const codeTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const [showGrid, setShowGrid] = useState(meta.defaultBackdrop === "grid");
   const [cleanMode, setCleanMode] = useState(false);
   const [slowMo, setSlowMo] = useState(false);
+  const [autoZoom, setAutoZoom] = useState(true);
+  const [isRecording, setIsRecording] = useState(false);
+  const [progress, setProgress] = useState<RecorderProgress>({
+    elapsedMs: 0,
+    durationMs: CLIP_DURATION_MS,
+    zoom: 1,
+  });
+  const [recordedClip, setRecordedClip] = useState<RecordedClip | null>(null);
+  const [recordError, setRecordError] = useState<string | null>(null);
   const [codeTab, setCodeTab] = useState<"snippet" | "skill">(
     meta.snippet ? "snippet" : "skill"
   );
-  const codeTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const timeScale = slowMo ? 4 : 1;
   const installCommand = getSkillInstallCommand(meta.slug);
 
   const codeTabs: { id: "snippet" | "skill"; label: string }[] = [
-    ...(meta.snippet ? [{ id: "snippet" as const, label: meta.snippet.label }] : []),
+    ...(meta.snippet
+      ? [{ id: "snippet" as const, label: meta.snippet.label }]
+      : []),
     ...(skillMarkdown ? [{ id: "skill" as const, label: "SKILL.md" }] : []),
   ];
+
+  // Stop active recording if component unmounts
+  useEffect(() => {
+    return () => {
+      recorderRef.current?.stop();
+    };
+  }, []);
+
+  // Revoke object URL whenever clip is replaced or component unmounts
+  useEffect(() => {
+    if (!recordedClip) return;
+    return () => {
+      URL.revokeObjectURL(recordedClip.url);
+    };
+  }, [recordedClip]);
 
   useEffect(() => {
     function onKeyDown(e: globalThis.KeyboardEvent) {
@@ -93,6 +131,52 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [cleanMode]);
+
+  async function startRecording() {
+    if (!stageRef.current || isRecording) return;
+    setRecordError(null);
+
+    if (recordedClip) {
+      URL.revokeObjectURL(recordedClip.url);
+      setRecordedClip(null);
+    }
+
+    const recorder = new StageRecorder({
+      stageEl: stageRef.current,
+      durationMs: CLIP_DURATION_MS,
+      maxZoom: autoZoom ? 1.55 : 1,
+      onProgress: (next) => setProgress(next),
+      onComplete: (clip) => {
+        setIsRecording(false);
+        recorderRef.current = null;
+        setRecordedClip(clip);
+      },
+      onError: (msg) => {
+        setIsRecording(false);
+        recorderRef.current = null;
+        setRecordError(msg);
+      },
+    });
+
+    recorderRef.current = recorder;
+    const started = await recorder.start();
+    if (started) {
+      setIsRecording(true);
+    } else {
+      recorderRef.current = null;
+    }
+  }
+
+  function stopRecording() {
+    recorderRef.current?.stop();
+  }
+
+  function dismissClip() {
+    if (recordedClip) {
+      URL.revokeObjectURL(recordedClip.url);
+      setRecordedClip(null);
+    }
+  }
 
   function handleCodeTabKeyDown(
     e: KeyboardEvent<HTMLButtonElement>,
@@ -125,6 +209,11 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
     codeTab === "skill" && skillMarkdown
       ? skillMarkdown
       : (meta.snippet?.code ?? skillMarkdown ?? "");
+
+  const progressPct = Math.min(
+    100,
+    (progress.elapsedMs / progress.durationMs) * 100
+  );
 
   return (
     <div
@@ -208,6 +297,26 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 {slowMo ? "0.25×" : "1×"}
               </button>
 
+              <button
+                type="button"
+                aria-pressed={autoZoom}
+                disabled={isRecording}
+                onClick={() => setAutoZoom((v) => !v)}
+                aria-label={
+                  autoZoom
+                    ? "Auto zoom on for recording"
+                    : "Auto zoom off for recording"
+                }
+                title="Toggle automatic click/drag zoom during recording"
+                className={`craft-ghost hit-expand inline-flex h-7 items-center rounded-[7px] px-2 text-[0.75rem] font-medium leading-none whitespace-nowrap ${
+                  autoZoom
+                    ? "text-[var(--color-text-primary)]"
+                    : "text-[var(--color-text-muted)]"
+                }`}
+              >
+                {autoZoom ? "Zoom" : "Static"}
+              </button>
+
               <ThemeToggle />
 
               <span
@@ -215,11 +324,48 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 className="mx-1 h-3.5 w-px bg-[var(--color-border-subtle)]"
               />
 
+              {isRecording ? (
+                <button
+                  type="button"
+                  onClick={stopRecording}
+                  className="craft-btn hit-expand inline-flex h-7 items-center gap-2 rounded-[7px] ps-2 pe-2.5 text-[0.75rem] font-medium leading-none whitespace-nowrap"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-[var(--color-status-danger-dot)]"
+                  />
+                  <span className="font-mono tabular-nums">
+                    {(progress.elapsedMs / 1000).toFixed(1)}s
+                  </span>
+                  <span className="font-mono text-[0.6875rem] tabular-nums text-[var(--color-text-muted)]">
+                    {progress.zoom.toFixed(2)}×
+                  </span>
+                  <Square
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    className="h-3 w-3 fill-current text-[var(--color-text-primary)]"
+                  />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={startRecording}
+                  title="Record a 10s 16:9 clip with automatic zoom-in / zoom-out"
+                  className="craft-btn hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] ps-2 pe-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-[var(--color-status-danger-dot)]"
+                  />
+                  <span>Rec 10s</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setCleanMode(true)}
                 title="Enter clean 16:9 capture mode"
-                className="craft-btn hit-expand inline-flex h-7 items-center rounded-[7px] px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+                className="craft-ghost hit-expand inline-flex h-7 items-center rounded-[7px] px-2 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
               >
                 Capture
               </button>
@@ -227,10 +373,33 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
           </header>
         )}
 
+        {/* Ultra-thin recording progress bar outside the 16:9 stage so it never leaks into the clip */}
+        {isRecording && !cleanMode && (
+          <div
+            aria-hidden="true"
+            className="mb-2 h-[2px] w-full overflow-hidden rounded-full bg-[var(--color-bg-control)]"
+          >
+            <div
+              className="h-full bg-[var(--color-status-danger-dot)]"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        )}
+
+        {recordError && !cleanMode && (
+          <p
+            role="alert"
+            className="mb-3 text-[0.75rem] text-[var(--color-status-danger-fg)]"
+          >
+            {recordError}
+          </p>
+        )}
+
         <main id="recording-stage" tabIndex={-1} className="focus:outline-none">
           {/* Double-bezel 16:9 X Recording Stage — adapts cleanly to active Light/Dark theme */}
           <div className={cleanMode ? "" : "craft-bezel"}>
             <section
+              ref={stageRef}
               style={stageStyle}
               data-slow-mo={slowMo ? "true" : undefined}
               aria-label="16:9 interactive recording stage"
@@ -260,8 +429,51 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
             </section>
           </div>
 
+          {/* Instant 10s Auto-Zoomed Clip Preview & Download */}
+          {recordedClip && !cleanMode && (
+            <ClipPreviewCard
+              clip={recordedClip}
+              slug={meta.slug}
+              onRecordAgain={startRecording}
+              onDismiss={dismissClip}
+            />
+          )}
+
           {cleanMode ? (
-            <div className="mt-4 flex items-center justify-center">
+            <div className="mt-4 flex items-center justify-center gap-2">
+              {isRecording ? (
+                <button
+                  type="button"
+                  onClick={stopRecording}
+                  className="craft-btn inline-flex h-8 items-center gap-2 rounded-full ps-3 pe-3.5 text-[0.75rem] font-medium leading-none"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-[var(--color-status-danger-dot)]"
+                  />
+                  <span className="font-mono tabular-nums">
+                    {(progress.elapsedMs / 1000).toFixed(1)}s / 10s
+                  </span>
+                  <Square
+                    strokeWidth={2}
+                    aria-hidden="true"
+                    className="h-3 w-3 fill-current"
+                  />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={startRecording}
+                  className="craft-btn inline-flex h-8 items-center gap-1.5 rounded-full ps-3 pe-3.5 text-[0.75rem] font-medium leading-none"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-[var(--color-status-danger-dot)]"
+                  />
+                  <span>Rec 10s</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setCleanMode(false)}
