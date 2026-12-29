@@ -47,6 +47,7 @@
 
   /* Tier 2 — Semantic Role Tokens (Light) */
   --color-bg-page: var(--gray-2);
+  --color-bg-bezel: oklch(0.955 0.003 85);
   --color-bg-surface: oklch(1 0 0);
   --color-bg-subtle: var(--gray-2);
   --color-bg-control: var(--gray-3);
@@ -58,8 +59,8 @@
   --color-bg-capture-dark: var(--obsidian-1);
   --color-bg-specimen-dark: var(--gray-12);
 
-  --color-border-subtle: var(--gray-4);
-  --color-border-control: var(--gray-6);
+  --color-border-subtle: oklch(0.205 0.005 85 / 0.09);
+  --color-border-control: oklch(0.205 0.005 85 / 0.16);
 
   --color-text-primary: var(--gray-12);
   --color-text-secondary: var(--gray-11);
@@ -135,15 +136,16 @@
 .dark {
   color-scheme: dark;
 
-  --color-bg-page: oklch(0.145 0.003 260);
-  --color-bg-surface: oklch(0.185 0.004 260);
-  --color-bg-subtle: oklch(0.158 0.003 260);
-  --color-bg-control: oklch(0.225 0.005 260);
-  --color-bg-control-hover: oklch(0.265 0.005 260);
-  --color-bg-specimen-dark: oklch(0.135 0.003 260);
+  --color-bg-page: oklch(0.135 0.003 260);
+  --color-bg-bezel: oklch(0.155 0.003 260);
+  --color-bg-surface: oklch(0.178 0.004 260);
+  --color-bg-subtle: oklch(0.152 0.003 260);
+  --color-bg-control: oklch(0.22 0.004 260);
+  --color-bg-control-hover: oklch(0.26 0.005 260);
+  --color-bg-specimen-dark: oklch(0.13 0.003 260);
 
-  --color-border-subtle: oklch(0.26 0.005 260);
-  --color-border-control: oklch(0.32 0.006 260);
+  --color-border-subtle: oklch(1 0 0 / 0.085);
+  --color-border-control: oklch(1 0 0 / 0.16);
 
   --color-text-primary: oklch(0.955 0.003 85);
   --color-text-secondary: oklch(0.78 0.005 85);
@@ -249,22 +251,21 @@ body {
   transform: translateY(0);
 }
 
-/* Tactile surfaces & controls */
+/* Flat hairline controls & double-bezel surfaces (interfaces.dev / Antigravity style — no drop shadows) */
 .craft-btn {
   position: relative;
   background-color: var(--color-bg-surface);
   color: var(--color-text-primary);
-  border: 1px solid transparent;
-  box-shadow: var(--shadow-control);
+  border: 1px solid var(--color-border-subtle);
   -webkit-tap-highlight-color: transparent;
-  transition-property: transform, box-shadow, background-color, color;
+  transition-property: transform, border-color, background-color, color;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .craft-btn:not(:disabled):hover {
-    box-shadow: var(--shadow-control-hover);
+    border-color: var(--color-border-control);
   }
 }
 
@@ -282,7 +283,6 @@ body {
   background-color: var(--color-accent-solid);
   color: var(--color-accent-contrast);
   border: 1px solid transparent;
-  box-shadow: var(--shadow-control);
   -webkit-tap-highlight-color: transparent;
   transition-property: transform, background-color;
   transition-duration: 150ms;
@@ -335,10 +335,33 @@ body {
   }
 }
 
+/* Single hairline card */
 .craft-card {
   background-color: var(--color-bg-surface);
-  border: 1px solid transparent;
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border-subtle);
+}
+
+/* Concentric double-bezel frame: outer 17px = inner 10px + 6px pad + 1px border */
+.craft-bezel {
+  background-color: var(--color-bg-bezel);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 17px;
+  padding: 6px;
+  transition-property: border-color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.craft-bezel:hover {
+    border-color: var(--color-border-control);
+  }
+}
+
+.craft-bezel-inner {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 10px;
 }
 
 /* Verified focus-visible indicator */
@@ -417,10 +440,9 @@ input[type="range"].craft-slider::-webkit-slider-thumb {
   height: 18px;
   border-radius: 9999px;
   background-color: var(--color-bg-surface);
-  border: 1px solid transparent;
+  border: 1px solid var(--color-border-control);
   margin-top: -7px;
-  box-shadow: var(--shadow-control-hover);
-  transition-property: transform;
+  transition-property: transform, border-color;
   transition-duration: 140ms;
   transition-timing-function: var(--ease-out);
 }

@@ -334,20 +334,21 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
         )}
 
         <main id="recording-stage" tabIndex={-1} className="focus:outline-none">
-          {/* Exact 16:9 X Recording Stage on desktop; auto-height on narrow mobile so controls never clip */}
-          <section
-            ref={stageRef}
-            style={stageStyle}
-            data-slow-mo={slowMo ? "true" : undefined}
-            aria-label="16:9 interactive recording stage"
-            className={`relative flex w-full items-center justify-center overflow-hidden rounded-[16px] border border-transparent transition-[background-color,box-shadow] duration-200 [transition-timing-function:var(--ease-out)] md:aspect-video ${
-              activeBackdrop.className
-            } ${
-              isDarkStage
-                ? "shadow-[var(--shadow-stage-dark)]"
-                : "shadow-[var(--shadow-card)]"
-            }`}
-          >
+          {/* Double-bezel 16:9 X Recording Stage (no drop shadow — concentric hairline borders) */}
+          <div className={cleanMode ? "" : "craft-bezel"}>
+            <section
+              ref={stageRef}
+              style={stageStyle}
+              data-slow-mo={slowMo ? "true" : undefined}
+              aria-label="16:9 interactive recording stage"
+              className={`relative flex w-full items-center justify-center overflow-hidden border transition-[background-color,border-color] duration-200 [transition-timing-function:var(--ease-out)] md:aspect-video ${
+                cleanMode ? "rounded-[14px]" : "rounded-[10px]"
+              } ${activeBackdrop.className} ${
+                isDarkStage
+                  ? "border-white/10"
+                  : "border-[var(--color-border-subtle)]"
+              }`}
+            >
             {(showSpec || slowMo) && stageSize.width > 0 && (
               <div className="pointer-events-none absolute end-3 top-3 z-10 flex items-center gap-1.5 sm:end-4 sm:top-4">
                 {slowMo && (
@@ -391,7 +392,8 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 </div>
               </MotionConfig>
             </StudioContext.Provider>
-          </section>
+            </section>
+          </div>
 
           {cleanMode ? (
             <div className="mt-4 flex items-center justify-center">
@@ -540,10 +542,10 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                               tabIndex={active ? 0 : -1}
                               onClick={() => setCodeTab(tab.id)}
                               onKeyDown={(e) => handleCodeTabKeyDown(e, index)}
-                              className={`h-[26px] rounded-[6px] px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap transition-[background-color,color] duration-150 [transition-timing-function:var(--ease-out)] ${
+                              className={`h-[26px] rounded-[6px] px-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap transition-[background-color,color,border-color] duration-150 [transition-timing-function:var(--ease-out)] ${
                                 active
-                                  ? "bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] shadow-[var(--shadow-control)]"
-                                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                                  ? "border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)]"
+                                  : "border border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
                               }`}
                             >
                               {tab.label}

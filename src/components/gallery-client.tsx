@@ -78,7 +78,7 @@ export function GalleryClient() {
           </button>
         </div>
       ) : (
-        /* 2-column gallery — concentric 16px outer = 8px pad + 8px inner radius */
+        /* 2-column gallery — concentric double-bezel (interfaces.dev / Antigravity hairline borders, no shadow) */
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {visibleExperiments.map(({ meta, Component, Thumbnail }) => {
             const isDark = meta.defaultBackdrop === "dark";
@@ -86,49 +86,51 @@ export function GalleryClient() {
               <Link
                 key={meta.slug}
                 href={`/lab/${meta.slug}`}
-                className="craft-card group flex min-w-0 flex-col overflow-hidden rounded-[16px] p-2 transition-[box-shadow,transform] duration-150 [transition-timing-function:var(--ease-out)] hover:shadow-[var(--shadow-control-hover)] active:scale-[0.99]"
+                className="craft-bezel group flex min-w-0 flex-col active:scale-[0.99]"
               >
-                {/* Dedicated 16:9 cover thumbnail (falls back to scaled live component) */}
-                <div
-                  aria-hidden="true"
-                  inert={true}
-                  className={`relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[8px] ${
-                    Thumbnail
-                      ? "bg-[var(--color-thumb-bg)]"
-                      : isDark
-                        ? "bg-[var(--color-bg-stage-dark)]"
-                        : "bg-[var(--color-bg-stage-light)]"
-                  }`}
-                >
-                  {Thumbnail ? (
-                    <Thumbnail />
-                  ) : (
-                    <div className="pointer-events-none origin-center scale-[0.58] sm:scale-[0.68]">
-                      <Component />
-                    </div>
-                  )}
-                </div>
-
-                {/* Single quiet metadata row */}
-                <div className="flex items-center justify-between gap-3 px-2 pb-1.5 pt-3">
-                  <div className="flex min-w-0 items-baseline gap-2.5">
-                    <span className="shrink-0 font-mono text-[0.75rem] leading-none tabular-nums text-[var(--color-text-muted)]">
-                      {meta.day}
-                    </span>
-                    <h2 className="min-w-0 text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
-                      {meta.title}
-                    </h2>
+                <div className="craft-bezel-inner flex min-w-0 flex-col overflow-hidden">
+                  {/* Dedicated 16:9 cover thumbnail */}
+                  <div
+                    aria-hidden="true"
+                    inert={true}
+                    className={`relative flex aspect-video w-full items-center justify-center overflow-hidden border-b border-[var(--color-border-subtle)] ${
+                      Thumbnail
+                        ? "bg-[var(--color-thumb-bg)]"
+                        : isDark
+                          ? "bg-[var(--color-bg-stage-dark)]"
+                          : "bg-[var(--color-bg-stage-light)]"
+                    }`}
+                  >
+                    {Thumbnail ? (
+                      <Thumbnail />
+                    ) : (
+                      <div className="pointer-events-none origin-center scale-[0.58] sm:scale-[0.68]">
+                        <Component />
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="font-mono text-[0.6875rem] leading-none text-[var(--color-text-muted)]">
-                      /{meta.slug}
-                    </span>
-                    <ArrowUpRight
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)] transition-transform duration-150 [transition-timing-function:var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--color-text-primary)]"
-                    />
+                  {/* Single quiet metadata row */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+                    <div className="flex min-w-0 items-baseline gap-2.5">
+                      <span className="shrink-0 font-mono text-[0.75rem] leading-none tabular-nums text-[var(--color-text-muted)]">
+                        {meta.day}
+                      </span>
+                      <h2 className="min-w-0 text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
+                        {meta.title}
+                      </h2>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="font-mono text-[0.6875rem] leading-none text-[var(--color-text-muted)]">
+                        /{meta.slug}
+                      </span>
+                      <ArrowUpRight
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)] transition-transform duration-150 [transition-timing-function:var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--color-text-primary)]"
+                      />
+                    </div>
                   </div>
                 </div>
               </Link>

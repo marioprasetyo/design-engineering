@@ -41,9 +41,9 @@ export default function NestedRadiusLabExperiment() {
 
   return (
     <div className="flex w-full max-w-[400px] flex-col items-center gap-6">
-      {/* Single hero specimen floating directly on the 16:9 stage */}
+      {/* Single hero specimen — crisp hairline border, no drop shadow */}
       <div
-        className="relative w-full border border-transparent bg-[var(--color-bg-surface)] shadow-[var(--shadow-stage-card)]"
+        className="relative w-full border border-[var(--color-border-control)] bg-[var(--color-bg-surface)]"
         style={{
           borderRadius: `${outerRadius}px`,
           padding: `${padding}px`,
@@ -164,7 +164,7 @@ export default function NestedRadiusLabExperiment() {
                         duration: 0.4 * timeScale,
                         bounce: 0,
                       }}
-                      className="absolute inset-0 -z-10 rounded-[6px] border border-transparent bg-[var(--color-bg-surface)] shadow-[var(--shadow-control)]"
+                      className="absolute inset-0 -z-10 rounded-[6px] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)]"
                     />
                   )}
                   {tab.label}

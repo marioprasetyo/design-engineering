@@ -183,7 +183,7 @@ export default function ${componentName}() {
 
   return (
     /* Concentric card: 24px outer = 16px padding + 8px inner radius */
-    <div className="w-full max-w-[420px] rounded-[24px] border border-transparent bg-[var(--color-bg-surface)] p-4 shadow-[var(--shadow-stage-card)]">
+    <div className="w-full max-w-[420px] rounded-[24px] border border-[var(--color-border-control)] bg-[var(--color-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[0.875rem] font-medium leading-[1.3] text-[var(--color-text-primary)]">
