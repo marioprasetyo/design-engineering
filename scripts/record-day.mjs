@@ -108,7 +108,7 @@ async function choreographNestedRadius({
   await hold(0.45);
 }
 
-async function choreographElasticBottomSheet({
+async function choreographOpticalPadding({
   page,
   stageBox,
   hold,
@@ -116,129 +116,63 @@ async function choreographElasticBottomSheet({
   clickHere,
   syncCursor,
 }) {
-  const sheet = await page
-    .locator('section[aria-label="Share options bottom sheet"]')
-    .boundingBox();
-  const reopenBtn = await page
-    .getByRole("button", { name: "Open share sheet" })
-    .boundingBox();
-  if (!sheet || !reopenBtn) {
-    throw new Error("Could not locate Elastic bottom sheet controls.");
+  const geoTab = await page.getByRole("tab", { name: "Geometric" }).boundingBox();
+  const optTab = await page.getByRole("tab", { name: "Optical" }).boundingBox();
+  const guidesBtn = await page.getByRole("button", { name: "Guides" }).boundingBox();
+  const slider = await page.locator('input[type="range"]').first().boundingBox();
+
+  if (!geoTab || !optTab || !guidesBtn || !slider) {
+    throw new Error("Could not locate Day 002 interactive controls.");
   }
 
-  const grabPt = { x: sheet.x + sheet.width / 2, y: sheet.y + 18 };
-  const reopenPt = {
-    x: reopenBtn.x + reopenBtn.width / 2,
-    y: reopenBtn.y + reopenBtn.height / 2,
-  };
+  const geoPt = { x: geoTab.x + geoTab.width / 2, y: geoTab.y + geoTab.height / 2 };
+  const optPt = { x: optTab.x + optTab.width / 2, y: optTab.y + optTab.height / 2 };
+  const guidesPt = { x: guidesBtn.x + guidesBtn.width / 2, y: guidesBtn.y + guidesBtn.height / 2 };
+  const sliderY = slider.y + slider.height / 2;
+  const sliderXFor = (val) => slider.x + 7 + ((val - 1) / 5) * (slider.width - 14);
 
-  await hold(0.5);
-  await syncCursor(
-    stageBox.x + stageBox.width * 0.78,
-    stageBox.y + stageBox.height * 0.84,
-    false,
-    true
-  );
-
-  // Pull upward to show elastic rubber-band resistance
-  await glideTo(grabPt.x, grabPt.y, 0.45);
-  await page.mouse.down();
-  await syncCursor(grabPt.x, grabPt.y, true, true);
-  await glideTo(grabPt.x, grabPt.y - 68, 0.55, true);
-  await hold(0.18);
-  await page.mouse.up();
-  await syncCursor(grabPt.x, grabPt.y - 68, false, true);
-  await hold(0.6);
-
-  // Drag down to Peek detent
-  await glideTo(grabPt.x, grabPt.y, 0.35);
-  await page.mouse.down();
-  await syncCursor(grabPt.x, grabPt.y, true, true);
-  await glideTo(grabPt.x, grabPt.y + 120, 0.7, true);
-  await page.mouse.up();
-  await syncCursor(grabPt.x, grabPt.y + 120, false, true);
-  await hold(0.7);
-
-  // Grab again and pull all the way down to dismiss -> backdrop scales to 1.0
-  await page.mouse.down();
-  await syncCursor(grabPt.x, grabPt.y + 120, true, true);
-  await glideTo(grabPt.x, grabPt.y + 270, 0.65, true);
-  await page.mouse.up();
-  await syncCursor(grabPt.x, grabPt.y + 270, false, true);
-  await hold(0.8);
-
-  // Tap Open share sheet button (zero-bounce programmatic open)
-  await glideTo(reopenPt.x, reopenPt.y, 0.4);
-  await clickHere();
-  await glideTo(
-    stageBox.x + stageBox.width * 0.82,
-    stageBox.y + stageBox.height * 0.84,
-    0.45
-  );
-  await hold(0.8);
-}
-
-async function choreographDragToReorder({
-  page,
-  stageBox,
-  hold,
-  glideTo,
-  syncCursor,
-}) {
-  const row3 = await page.locator("li#warm-stone").boundingBox();
-  const row1 = await page.locator("li#terracotta").boundingBox();
-  const row4 = await page.locator("li#quiet-grid").boundingBox();
-  if (!row3 || !row1 || !row4) {
-    throw new Error("Could not locate Drag-to-reorder rows.");
-  }
-
-  const center = (b) => ({ x: b.x + b.width * 0.42, y: b.y + b.height / 2 });
-  const pt3 = center(row3);
-  const pt1 = center(row1);
-  const pt4 = center(row4);
-
+  // 0.0 -> 0.6s: Rest on Optical with Guides ON
   await hold(0.55);
-  await syncCursor(
-    stageBox.x + stageBox.width * 0.8,
-    stageBox.y + stageBox.height * 0.85,
-    false,
-    true
-  );
 
-  // Lift "Warm Stone" (#03) and drag cleanly to slot #01
-  await glideTo(pt3.x, pt3.y, 0.5);
+  // 0.55 -> 2.3s: Click Geometric (see 18/18 equal pad + Play shift left)
+  await syncCursor(stageBox.x + stageBox.width * 0.74, stageBox.y + stageBox.height * 0.86, false, true);
+  await glideTo(geoPt.x, geoPt.y, 0.5);
+  await clickHere();
+  await hold(1.1);
+
+  // 2.3 -> 3.6s: Click Optical (snap to 14/18 + Play optically centered)
+  await glideTo(optPt.x, optPt.y, 0.35);
+  await clickHere();
+  await hold(0.8);
+
+  // 3.6 -> 5.9s: Scrub Icon-side trim slider (4 -> 6 -> 2 -> 4)
+  await glideTo(sliderXFor(4), sliderY, 0.45);
   await page.mouse.down();
-  await syncCursor(pt3.x, pt3.y, true, true);
-  await hold(0.12);
-  await glideTo(pt1.x, pt1.y - 6, 1.1, true);
-  await hold(0.25);
+  await syncCursor(sliderXFor(4), sliderY, true, true);
+  await glideTo(sliderXFor(6), sliderY, 0.55, true);
+  await hold(0.2);
+  await glideTo(sliderXFor(2), sliderY, 0.65, true);
+  await hold(0.18);
+  await glideTo(sliderXFor(4), sliderY, 0.45, true);
   await page.mouse.up();
-  await syncCursor(pt1.x, pt1.y - 6, false, true);
-  await hold(0.85);
+  await syncCursor(sliderXFor(4), sliderY, false, true);
 
-  // Lift "Terracotta Noon" (now #02) and glide down to #04
-  const movedRow = await page.locator("li#terracotta").boundingBox();
-  if (movedRow) {
-    const movedPt = center(movedRow);
-    await glideTo(movedPt.x, movedPt.y, 0.4);
-    await page.mouse.down();
-    await syncCursor(movedPt.x, movedPt.y, true, true);
-    await hold(0.1);
-    await glideTo(pt4.x, pt4.y + 4, 1.1, true);
-    await hold(0.2);
-    await page.mouse.up();
-    await syncCursor(pt4.x, pt4.y + 4, false, true);
-  }
+  // 5.9 -> 8.1s: Toggle Guides OFF to judge pure eye balance, flip Geometric -> Optical
+  await glideTo(guidesPt.x, guidesPt.y, 0.45);
+  await clickHere();
+  await hold(0.45);
+  await glideTo(geoPt.x, geoPt.y, 0.45);
+  await clickHere();
+  await hold(0.6);
+  await glideTo(optPt.x, optPt.y, 0.3);
+  await clickHere();
 
-  await glideTo(
-    stageBox.x + stageBox.width * 0.82,
-    stageBox.y + stageBox.height * 0.86,
-    0.5
-  );
-  await hold(0.75);
+  // 8.1 -> 9.0s: Rest cleanly
+  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.4);
+  await hold(0.45);
 }
 
-async function choreographMagneticToolbar({
+async function choreographTabularNums({
   page,
   stageBox,
   hold,
@@ -246,54 +180,45 @@ async function choreographMagneticToolbar({
   clickHere,
   syncCursor,
 }) {
-  const toolbar = await page
-    .getByRole("toolbar", { name: "Canvas tools" })
-    .boundingBox();
-  if (!toolbar) {
-    throw new Error("Could not locate Magnetic toolbar.");
+  const fastTab = await page.getByRole("tab", { name: "2×" }).boundingBox();
+  const normalTab = await page.getByRole("tab", { name: "1×" }).boundingBox();
+  const pauseBtn = await page.getByRole("button", { name: "Pause" }).boundingBox();
+
+  if (!fastTab || !normalTab || !pauseBtn) {
+    throw new Error("Could not locate Day 003 interactive controls.");
   }
 
-  const y = toolbar.y + toolbar.height / 2;
-  const xAt = (ratio) => toolbar.x + 28 + ratio * (toolbar.width - 56);
+  const fastPt = { x: fastTab.x + fastTab.width / 2, y: fastTab.y + fastTab.height / 2 };
+  const normalPt = { x: normalTab.x + normalTab.width / 2, y: normalTab.y + normalTab.height / 2 };
+  const pausePt = { x: pauseBtn.x + pauseBtn.width / 2, y: pauseBtn.y + pauseBtn.height / 2 };
 
-  await hold(0.5);
-  await syncCursor(
-    stageBox.x + stageBox.width * 0.22,
-    stageBox.y + stageBox.height * 0.84,
-    false,
-    true
-  );
+  // 0.0 -> 2.4s: Let 1x race run cleanly so viewer sees top row jitter vs bottom row locked
+  await hold(2.2);
 
-  // Sweep left -> right across the dock showing continuous spring magnification
-  await glideTo(xAt(0.02), y, 0.45);
-  await glideTo(xAt(0.34), y, 0.85);
-  await clickHere(); // Type
-  await hold(0.45);
-
-  await glideTo(xAt(0.66), y, 0.85);
-  await clickHere(); // Grid
-  await hold(0.45);
-
-  await glideTo(xAt(0.84), y, 0.65);
-  await clickHere(); // Comment
-  await hold(0.65);
-
-  // Glide smoothly back to Select and exit dock cleanly
-  await glideTo(xAt(0.02), y, 1.05);
+  // 2.2 -> 5.4s: Glide to 2x speed and click to amplify the proportional jitter
+  await syncCursor(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, false, true);
+  await glideTo(fastPt.x, fastPt.y, 0.5);
   await clickHere();
-  await glideTo(
-    stageBox.x + stageBox.width * 0.8,
-    stageBox.y + stageBox.height * 0.86,
-    0.55
-  );
-  await hold(0.65);
+  await hold(2.5);
+
+  // 5.4 -> 7.2s: Pause briefly so viewer reads the measured ±px layout shift vs 0.0px shift
+  await glideTo(pausePt.x, pausePt.y, 0.45);
+  await clickHere();
+  await hold(1.1);
+  // Resume
+  await clickHere();
+
+  // 7.2 -> 9.0s: Switch back to 1x and glide cursor away cleanly
+  await glideTo(normalPt.x, normalPt.y, 0.4);
+  await clickHere();
+  await glideTo(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.86, 0.45);
+  await hold(0.9);
 }
 
 const CHOREOGRAPHIES = {
   "nested-radius-lab": choreographNestedRadius,
-  "elastic-bottom-sheet": choreographElasticBottomSheet,
-  "drag-to-reorder": choreographDragToReorder,
-  "magnetic-toolbar": choreographMagneticToolbar,
+  "optical-button-padding": choreographOpticalPadding,
+  "tabular-nums-race": choreographTabularNums,
 };
 
 async function main() {
