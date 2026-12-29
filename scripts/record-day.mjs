@@ -168,7 +168,7 @@ async function choreographScrubbableFilmstrip({
   glideTo,
   syncCursor,
 }) {
-  const slider = await page.getByRole("slider", { name: "Scrub timeline" }).boundingBox();
+  const slider = await page.getByRole("slider", { name: "Scrub video timeline" }).boundingBox();
   if (!slider) {
     throw new Error("Could not locate Scrubbable filmstrip timeline.");
   }

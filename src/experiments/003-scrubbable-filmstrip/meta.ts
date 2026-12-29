@@ -5,16 +5,19 @@ export const meta: ExperimentMeta = {
   slug: "scrubbable-filmstrip",
   title: "Scrubbable filmstrip",
   summary:
-    "Scrub horizontally across a media card with spring-magnified timeline ticks, floating preview frame, and live timecode.",
+    "Frame-accurate video scrubber with Gaussian-magnifying timeline ticks and a live synchronized hover preview.",
   category: "interaction",
   date: "2026-12-29",
   defaultBackdrop: "light",
   snippet: {
-    label: "Distance-weighted tick magnification",
+    label: "Gaussian tick magnification + video seek",
     language: "tsx",
-    code: `// Gaussian falloff makes timeline ticks lift smoothly under the pointer
+    code: `// Distance-weighted Gaussian falloff lifts ticks under the playhead
 const distance = Math.abs(tickRatio - activeRatio);
 const lift = Math.exp(-Math.pow(distance / 0.085, 2));
-const height = 10 + lift * 16; // 10px resting -> 26px peak`,
+const height = Math.round(baseHeight + lift * 16);
+
+// Seek video frame directly on drag
+videoRef.current.currentTime = ratio * duration;`,
   },
 };

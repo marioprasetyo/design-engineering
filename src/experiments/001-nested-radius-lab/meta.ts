@@ -8,6 +8,10 @@ export const meta: ExperimentMeta = {
   category: "system",
   date: "2026-12-29",
   defaultBackdrop: "light",
+  video: {
+    light: "/videos/nested-radius-lab-light.mp4",
+    dark: "/videos/nested-radius-lab-dark.mp4",
+  },
   snippet: {
     label: "CSS formula",
     language: "css",

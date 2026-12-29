@@ -1,145 +1,136 @@
 "use client";
 
 import {
+  useEffect,
   useRef,
   useState,
   type PointerEvent,
 } from "react";
-import { motion, useSpring } from "motion/react";
+import { motion } from "motion/react";
+import { Pause, Play } from "lucide-react";
 import { useStudioTimeScale } from "@/components/studio-context";
 
-interface SceneFrame {
-  id: number;
-  label: string;
-  timecode: string;
-  background: string;
-  orb: string;
-  orbPos: { x: string; y: string };
-}
-
-const SCENES: SceneFrame[] = [
-  {
-    id: 0,
-    label: "Dawn Mist",
-    timecode: "00:00",
-    background:
-      "radial-gradient(120% 110% at 20% 15%, oklch(0.54 0.09 235) 0%, oklch(0.28 0.04 250) 55%, oklch(0.16 0.015 260) 100%)",
-    orb: "oklch(0.84 0.09 215)",
-    orbPos: { x: "22%", y: "26%" },
-  },
-  {
-    id: 1,
-    label: "Cobalt Hour",
-    timecode: "00:04",
-    background:
-      "radial-gradient(120% 110% at 35% 20%, oklch(0.46 0.14 255) 0%, oklch(0.22 0.05 265) 55%, oklch(0.13 0.02 270) 100%)",
-    orb: "oklch(0.75 0.14 240)",
-    orbPos: { x: "38%", y: "24%" },
-  },
-  {
-    id: 2,
-    label: "Amber Noon",
-    timecode: "00:08",
-    background:
-      "radial-gradient(120% 110% at 52% 18%, oklch(0.62 0.14 72) 0%, oklch(0.32 0.07 55) 55%, oklch(0.16 0.02 40) 100%)",
-    orb: "oklch(0.88 0.13 82)",
-    orbPos: { x: "54%", y: "22%" },
-  },
-  {
-    id: 3,
-    label: "Terracotta Dusk",
-    timecode: "00:12",
-    background:
-      "radial-gradient(120% 110% at 68% 22%, oklch(0.55 0.16 32) 0%, oklch(0.27 0.07 20) 56%, oklch(0.15 0.02 15) 100%)",
-    orb: "oklch(0.78 0.16 42)",
-    orbPos: { x: "66%", y: "28%" },
-  },
-  {
-    id: 4,
-    label: "Crimson Horizon",
-    timecode: "00:16",
-    background:
-      "radial-gradient(120% 110% at 74% 34%, oklch(0.5 0.19 352) 0%, oklch(0.24 0.07 345) 58%, oklch(0.14 0.02 320) 100%)",
-    orb: "oklch(0.74 0.19 350)",
-    orbPos: { x: "72%", y: "36%" },
-  },
-  {
-    id: 5,
-    label: "Indigo Rain",
-    timecode: "00:20",
-    background:
-      "radial-gradient(120% 110% at 44% 30%, oklch(0.42 0.13 285) 0%, oklch(0.21 0.05 280) 56%, oklch(0.13 0.015 270) 100%)",
-    orb: "oklch(0.72 0.14 295)",
-    orbPos: { x: "46%", y: "32%" },
-  },
-  {
-    id: 6,
-    label: "Emerald Glow",
-    timecode: "00:24",
-    background:
-      "radial-gradient(120% 110% at 28% 28%, oklch(0.48 0.12 162) 0%, oklch(0.23 0.05 170) 56%, oklch(0.13 0.015 180) 100%)",
-    orb: "oklch(0.78 0.14 155)",
-    orbPos: { x: "30%", y: "30%" },
-  },
-];
-
-const TICK_COUNT = 29;
-const TOTAL_SECONDS = 24;
+const TICK_COUNT = 31;
 
 function clamp(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v));
 }
 
-function formatTimecode(ratio: number) {
-  const totalSec = ratio * TOTAL_SECONDS;
-  const mins = Math.floor(totalSec / 60);
-  const secs = Math.floor(totalSec % 60);
-  const frames = Math.floor((totalSec % 1) * 24);
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}:${String(frames).padStart(2, "0")}`;
+function formatTime(sec: number) {
+  const safe = Number.isFinite(sec) && sec >= 0 ? sec : 0;
+  const mins = Math.floor(safe / 60);
+  const secs = Math.floor(safe % 60);
+  const tenths = Math.floor((safe % 1) * 10);
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
 }
 
 export default function ScrubbableFilmstripExperiment() {
   const { timeScale } = useStudioTimeScale();
+
+  const mainVideoRef = useRef<HTMLVideoElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const [ratio, setRatio] = useState(0.34);
+  const [isDark, setIsDark] = useState(false);
+  const [duration, setDuration] = useState(9.68);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [scrubbing, setScrubbing] = useState(false);
-  const [hovering, setHovering] = useState(false);
+  const [hoverRatio, setHoverRatio] = useState<number | null>(null);
 
-  const springRatio = useSpring(0.34, {
-    stiffness: 420 / timeScale,
-    damping: 36,
-    mass: 0.6,
-  });
+  // Sync real video source with active Light/Dark theme
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setIsDark(root.classList.contains("dark"));
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => obs.disconnect();
+  }, []);
 
-  const activeIndex = clamp(
-    Math.round(ratio * (SCENES.length - 1)),
-    0,
-    SCENES.length - 1
-  );
-  const activeScene = SCENES[activeIndex];
-  const isActive = scrubbing || hovering;
+  const videoSrc = isDark
+    ? "/videos/nested-radius-lab-dark.mp4"
+    : "/videos/nested-radius-lab-light.mp4";
 
-  function updateFromClientX(clientX: number) {
+  // Keep playhead synced smoothly at 60fps while playing
+  useEffect(() => {
+    if (!playing || scrubbing) return;
+    let rafId = 0;
+    const tick = () => {
+      const v = mainVideoRef.current;
+      if (v) setCurrentTime(v.currentTime);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [playing, scrubbing]);
+
+  // Respect studio slow-mo playback rate
+  useEffect(() => {
+    if (mainVideoRef.current) {
+      mainVideoRef.current.playbackRate = 1 / timeScale;
+    }
+  }, [timeScale, videoSrc]);
+
+  const playRatio = duration > 0 ? clamp(currentTime / duration, 0, 1) : 0;
+  const activeRatio = hoverRatio ?? playRatio;
+  const isInteracting = scrubbing || hoverRatio !== null;
+
+  function ratioFromClientX(clientX: number) {
     const el = trackRef.current;
-    if (!el) return;
+    if (!el) return playRatio;
     const rect = el.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const next = clamp((clientX - rect.left) / rect.width, 0, 1);
-    setRatio(next);
-    springRatio.set(next);
+    if (rect.width <= 0) return playRatio;
+    return clamp((clientX - rect.left) / rect.width, 0, 1);
+  }
+
+  function seekMain(ratio: number) {
+    const targetTime = ratio * duration;
+    setCurrentTime(targetTime);
+    if (mainVideoRef.current) {
+      mainVideoRef.current.currentTime = targetTime;
+    }
+  }
+
+  function seekPreview(ratio: number) {
+    if (previewVideoRef.current && duration > 0) {
+      previewVideoRef.current.currentTime = ratio * duration;
+    }
+  }
+
+  function togglePlay() {
+    const v = mainVideoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.playbackRate = 1 / timeScale;
+      void v.play();
+      setPlaying(true);
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
   }
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    const r = ratioFromClientX(e.clientX);
     setScrubbing(true);
-    updateFromClientX(e.clientX);
+    setHoverRatio(r);
+    if (mainVideoRef.current && !mainVideoRef.current.paused) {
+      mainVideoRef.current.pause();
+      setPlaying(false);
+    }
+    seekMain(r);
+    seekPreview(r);
   }
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (scrubbing || hovering) {
-      updateFromClientX(e.clientX);
+    const r = ratioFromClientX(e.clientX);
+    setHoverRatio(r);
+    seekPreview(r);
+    if (scrubbing) {
+      seekMain(r);
     }
   }
 
@@ -150,173 +141,175 @@ export default function ScrubbableFilmstripExperiment() {
     setScrubbing(false);
   }
 
-  // Clamp floating preview card cleanly inside [14%, 86%] so it never clips outside edges
-  const previewLeftPct = clamp(ratio * 100, 16, 84);
+  const previewLeftPct = clamp(activeRatio * 100, 16, 84);
 
   return (
-    <div className="craft-bezel w-full max-w-[492px] select-none">
+    <div className="craft-bezel w-full max-w-[508px] select-none">
       <div className="craft-bezel-inner overflow-hidden">
-        {/* Main 16:9 preview frame */}
+        {/* Real 16:9 video viewport */}
         <div
-          className="relative aspect-[16/10] w-full overflow-hidden p-4 text-white"
-          style={{
-            background: activeScene.background,
-            transition: `background ${320 * timeScale}ms var(--ease-out)`,
-          }}
+          onClick={togglePlay}
+          className="relative aspect-video w-full cursor-pointer overflow-hidden bg-[var(--color-bg-stage)]"
         >
-          {/* Animated ambient light orb */}
-          <motion.div
-            aria-hidden="true"
-            animate={{
-              left: activeScene.orbPos.x,
-              top: activeScene.orbPos.y,
+          <video
+            key={videoSrc}
+            ref={mainVideoRef}
+            src={videoSrc}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onLoadedMetadata={(e) => {
+              const d = e.currentTarget.duration;
+              if (Number.isFinite(d) && d > 0) {
+                setDuration(d);
+                e.currentTarget.currentTime = 1.4;
+                setCurrentTime(1.4);
+              }
             }}
-            transition={{
-              type: "spring",
-              duration: 0.55 * timeScale,
-              bounce: 0,
-            }}
-            className="pointer-events-none absolute h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40 blur-2xl"
-            style={{
-              background: `radial-gradient(circle, ${activeScene.orb} 0%, transparent 70%)`,
-            }}
+            className="h-full w-full object-cover"
           />
 
-          {/* Subtle horizon framing marks */}
-          <div className="relative z-10 flex h-full flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-black/25 px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums text-white/90 backdrop-blur-xs">
-                {formatTimecode(ratio)}
-              </span>
-              <span className="font-mono text-[0.6875rem] leading-none tabular-nums text-white/65">
-                {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                {String(SCENES.length).padStart(2, "0")}
-              </span>
-            </div>
-
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <p className="text-[1rem] font-medium leading-[1.2] tracking-[-0.015em] text-white">
-                  {activeScene.label}
-                </p>
-                <p className="mt-1 font-mono text-[0.6875rem] leading-none text-white/65">
-                  Scrub timeline below
-                </p>
-              </div>
-
-              {/* Mini scene dot strip */}
-              <div className="flex items-center gap-1">
-                {SCENES.map((scene, idx) => (
-                  <span
-                    key={scene.id}
-                    className={`h-1.5 rounded-full transition-all duration-200 [transition-timing-function:var(--ease-out)] ${
-                      idx === activeIndex ? "w-4 bg-white" : "w-1.5 bg-white/30"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
+          {/* Quiet live timecode badge */}
+          <div className="pointer-events-none absolute start-3 top-3 rounded-full bg-[var(--color-bg-surface)]/90 px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums text-[var(--color-text-primary)] shadow-[var(--ring-control)] backdrop-blur-xs">
+            {formatTime(currentTime)}{" "}
+            <span className="text-[var(--color-text-muted)]">
+              / {formatTime(duration)}
+            </span>
           </div>
         </div>
 
-        {/* Bottom tactile filmstrip scrubber + floating preview */}
-        <div className="relative border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 pb-4 pt-5">
-          {/* Floating magnified frame thumbnail while scrubbing/hovering */}
-          <motion.div
-            aria-hidden="true"
-            animate={{
-              opacity: isActive ? 1 : 0,
-              y: isActive ? 0 : 6,
-              scale: isActive ? 1 : 0.94,
-            }}
-            transition={{
-              type: "spring",
-              duration: 0.28 * timeScale,
-              bounce: 0,
-            }}
-            style={{ left: `${previewLeftPct}%` }}
-            className="pointer-events-none absolute -top-[74px] z-20 w-[112px] -translate-x-1/2 rounded-[10px] bg-[var(--color-bg-surface)] p-1 shadow-[var(--ring-control-hover)]"
+        {/* Bottom filmstrip timeline + live synchronized video preview */}
+        <div className="relative flex items-center gap-3 border-t border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-3.5 py-3">
+          {/* Play / Pause button */}
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={playing ? "Pause video" : "Play video"}
+            className="craft-btn hit-expand flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]"
           >
-            <div
-              className="flex aspect-video w-full items-end justify-between rounded-[6px] p-1.5 text-white"
-              style={{ background: activeScene.background }}
-            >
-              <span className="font-mono text-[0.5625rem] leading-none tabular-nums text-white/90">
-                {formatTimecode(ratio)}
-              </span>
-            </div>
-          </motion.div>
+            {playing ? (
+              <Pause
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="h-3.5 w-3.5 fill-current"
+              />
+            ) : (
+              <Play
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="ms-0.5 h-3.5 w-3.5 fill-current"
+              />
+            )}
+          </button>
 
-          {/* Interactive 29-tick filmstrip track */}
-          <div
-            ref={trackRef}
-            role="slider"
-            tabIndex={0}
-            aria-label="Scrub timeline"
-            aria-valuemin={0}
-            aria-valuemax={TOTAL_SECONDS}
-            aria-valuenow={Math.round(ratio * TOTAL_SECONDS)}
-            onPointerEnter={(e) => {
-              setHovering(true);
-              updateFromClientX(e.clientX);
-            }}
-            onPointerLeave={() => {
-              if (!scrubbing) setHovering(false);
-            }}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") {
-                e.preventDefault();
-                setRatio((r) => clamp(r + 1 / (SCENES.length - 1), 0, 1));
-              } else if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                setRatio((r) => clamp(r - 1 / (SCENES.length - 1), 0, 1));
-              }
-            }}
-            className="relative flex h-10 w-full cursor-ew-resize items-end justify-between px-1"
-          >
-            {/* Active playhead line */}
-            <div
+          {/* Scrubbable 31-tick track */}
+          <div className="relative flex-1">
+            {/* Floating live frame preview synced to hovered/scrubbed timestamp */}
+            <motion.div
               aria-hidden="true"
-              style={{ left: `${ratio * 100}%` }}
-              className="pointer-events-none absolute bottom-0 top-0 z-10 w-[2px] -translate-x-1/2 rounded-full bg-[var(--color-guide-line)]"
-            />
-
-            {/* Distance-weighted magnifying ticks */}
-            {Array.from({ length: TICK_COUNT }).map((_, i) => {
-              const tickRatio = i / (TICK_COUNT - 1);
-              const dist = Math.abs(tickRatio - ratio);
-              const lift = isActive
-                ? Math.exp(-Math.pow(dist / 0.095, 2))
-                : Math.exp(-Math.pow(dist / 0.06, 2)) * 0.45;
-              const isMajor = i % 4 === 0;
-              const baseH = isMajor ? 14 : 9;
-              const height = Math.round(baseH + lift * 18);
-              const passed = tickRatio <= ratio;
-
-              return (
-                <span
-                  key={i}
-                  aria-hidden="true"
-                  style={{
-                    height: `${height}px`,
-                    transition: scrubbing
-                      ? "height 60ms linear"
-                      : `height ${180 * timeScale}ms var(--ease-out)`,
-                  }}
-                  className={`w-[2px] rounded-full ${
-                    dist < 0.025
-                      ? "bg-[var(--color-guide-line)]"
-                      : passed
-                        ? "bg-[var(--color-text-primary)]/75"
-                        : "bg-[var(--color-border-control)]"
-                  }`}
+              animate={{
+                opacity: isInteracting ? 1 : 0,
+                y: isInteracting ? 0 : 6,
+                scale: isInteracting ? 1 : 0.94,
+              }}
+              transition={{
+                type: "spring",
+                duration: 0.26 * timeScale,
+                bounce: 0,
+              }}
+              style={{ left: `${previewLeftPct}%` }}
+              className="pointer-events-none absolute -top-[92px] z-20 w-[124px] -translate-x-1/2 rounded-[10px] bg-[var(--color-bg-surface)] p-1 shadow-[var(--ring-control-hover)]"
+            >
+              <div className="relative aspect-video w-full overflow-hidden rounded-[6px] bg-[var(--color-bg-stage)]">
+                <video
+                  key={`preview-${videoSrc}`}
+                  ref={previewVideoRef}
+                  src={videoSrc}
+                  muted
+                  playsInline
+                  preload="auto"
+                  className="h-full w-full object-cover"
                 />
-              );
-            })}
+                <span className="absolute bottom-1 end-1 rounded-[4px] bg-black/70 px-1.5 py-0.5 font-mono text-[0.5625rem] leading-none tabular-nums text-white">
+                  {formatTime(activeRatio * duration)}
+                </span>
+              </div>
+            </motion.div>
+
+            <div
+              ref={trackRef}
+              role="slider"
+              tabIndex={0}
+              aria-label="Scrub video timeline"
+              aria-valuemin={0}
+              aria-valuemax={Math.round(duration * 10) / 10}
+              aria-valuenow={Math.round(currentTime * 10) / 10}
+              onPointerEnter={(e) => {
+                const r = ratioFromClientX(e.clientX);
+                setHoverRatio(r);
+                seekPreview(r);
+              }}
+              onPointerLeave={() => {
+                if (!scrubbing) setHoverRatio(null);
+              }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  seekMain(clamp(playRatio + 0.05, 0, 1));
+                } else if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  seekMain(clamp(playRatio - 0.05, 0, 1));
+                } else if (e.key === " ") {
+                  e.preventDefault();
+                  togglePlay();
+                }
+              }}
+              className="relative flex h-9 w-full cursor-ew-resize items-end justify-between px-1"
+            >
+              {/* Active playhead line */}
+              <div
+                aria-hidden="true"
+                style={{ left: `${playRatio * 100}%` }}
+                className="pointer-events-none absolute bottom-0 top-0 z-10 w-[2px] -translate-x-1/2 rounded-full bg-[var(--color-guide-line)]"
+              />
+
+              {/* Gaussian-magnifying timeline ticks */}
+              {Array.from({ length: TICK_COUNT }).map((_, i) => {
+                const tickRatio = i / (TICK_COUNT - 1);
+                const dist = Math.abs(tickRatio - activeRatio);
+                const lift = isInteracting
+                  ? Math.exp(-Math.pow(dist / 0.09, 2))
+                  : Math.exp(-Math.pow(dist / 0.055, 2)) * 0.4;
+                const baseH = i % 5 === 0 ? 13 : 8;
+                const height = Math.round(baseH + lift * 16);
+                const passed = tickRatio <= playRatio;
+
+                return (
+                  <span
+                    key={i}
+                    aria-hidden="true"
+                    style={{
+                      height: `${height}px`,
+                      transition: scrubbing
+                        ? "height 60ms linear"
+                        : `height ${180 * timeScale}ms var(--ease-out)`,
+                    }}
+                    className={`w-[2px] rounded-full ${
+                      dist < 0.024 && isInteracting
+                        ? "bg-[var(--color-guide-line)]"
+                        : passed
+                          ? "bg-[var(--color-text-primary)]/75"
+                          : "bg-[var(--color-border-control)]"
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

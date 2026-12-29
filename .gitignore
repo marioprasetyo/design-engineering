@@ -21,9 +21,10 @@ next-env.d.ts
 # cloudflare wrangler
 .wrangler/
 
-# recordings (keep raw local screen captures out of git)
+# recordings (keep raw local screen captures out of git, allow public/videos/)
 recordings/
 *.mov
 *.mp4
+!public/videos/*.mp4
 .vercel
 .env*

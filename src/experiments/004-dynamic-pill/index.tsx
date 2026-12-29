@@ -1,11 +1,46 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
 import { useStudioTimeScale } from "@/components/studio-context";
 
 type PillState = "idle" | "music" | "timer" | "expanded";
+
+interface Track {
+  id: string;
+  title: string;
+  artist: string;
+  cover: string;
+  durationSec: number;
+  accent: string;
+}
+
+const TRACKS: Track[] = [
+  {
+    id: "terracotta-noon",
+    title: "Terracotta Noon",
+    artist: "Studio Tape 01",
+    cover: "/media/covers/cover-02.jpg",
+    durationSec: 214,
+    accent: "#F59E0B",
+  },
+  {
+    id: "emerald-prism",
+    title: "Emerald Prism",
+    artist: "Studio Tape 02",
+    cover: "/media/covers/cover-03.jpg",
+    durationSec: 196,
+    accent: "#38BDF8",
+  },
+];
 
 const STATES: {
   id: PillState;
@@ -14,10 +49,10 @@ const STATES: {
   height: number;
   radius: number;
 }[] = [
-  { id: "idle", label: "Idle", width: 124, height: 36, radius: 18 },
-  { id: "music", label: "Music", width: 224, height: 40, radius: 20 },
-  { id: "timer", label: "Timer", width: 220, height: 42, radius: 21 },
-  { id: "expanded", label: "Player", width: 344, height: 152, radius: 28 },
+  { id: "idle", label: "Idle", width: 132, height: 36, radius: 18 },
+  { id: "music", label: "Music", width: 236, height: 42, radius: 21 },
+  { id: "timer", label: "Timer", width: 238, height: 42, radius: 21 },
+  { id: "expanded", label: "Player", width: 348, height: 156, radius: 28 },
 ];
 
 const BAR_HEIGHTS = [
@@ -27,30 +62,61 @@ const BAR_HEIGHTS = [
   [14, 7, 12, 5, 14],
 ];
 
-function formatCountdown(totalSec: number) {
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+function formatClock(totalSec: number) {
+  const safe = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export default function DynamicPillExperiment() {
   const uid = useId();
   const { timeScale } = useStudioTimeScale();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   const [state, setState] = useState<PillState>("music");
+  const [trackIndex, setTrackIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [trackSec, setTrackSec] = useState(74);
+
+  const [timerRunning, setTimerRunning] = useState(true);
   const [secondsLeft, setSecondsLeft] = useState(168);
 
+  const track = TRACKS[trackIndex];
+  const activeCfg = STATES.find((s) => s.id === state) ?? STATES[0];
+
+  // Real live playback progression for the active track
   useEffect(() => {
-    if (state !== "timer") return;
+    if (!playing) return;
     const id = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 1 ? prev - 1 : 168));
+      setTrackSec((prev) => (prev + 1 < track.durationSec ? prev + 1 : 0));
     }, 1000 * timeScale);
     return () => clearInterval(id);
-  }, [state, timeScale]);
+  }, [playing, track.durationSec, timeScale]);
 
-  const activeCfg = STATES.find((s) => s.id === state) ?? STATES[0];
+  // Real live countdown for the focus timer
+  useEffect(() => {
+    if (state !== "timer" || !timerRunning) return;
+    const id = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 180));
+    }, 1000 * timeScale);
+    return () => clearInterval(id);
+  }, [state, timerRunning, timeScale]);
+
+  function switchTrack(delta: number) {
+    setTrackIndex((prev) => (prev + delta + TRACKS.length) % TRACKS.length);
+    setTrackSec(0);
+    setPlaying(true);
+  }
+
+  function handleSeekProgress(e: PointerEvent<HTMLDivElement>) {
+    const el = progressBarRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    setTrackSec(Math.round(ratio * track.durationSec));
+  }
 
   function handleTabKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex: number | null = null;
@@ -67,10 +133,12 @@ export default function DynamicPillExperiment() {
     }
   }
 
+  const trackPct = `${Math.min(100, (trackSec / track.durationSec) * 100)}%`;
+
   return (
     <div className="flex w-full max-w-[420px] flex-col items-center gap-8 select-none">
-      {/* Fixed-height anchor zone so the pill expands smoothly without pushing the controls below */}
-      <div className="flex h-[176px] w-full items-center justify-center">
+      {/* Fixed-height anchor zone so expanding never pushes controls below */}
+      <div className="flex h-[180px] w-full items-center justify-center">
         <motion.div
           animate={{
             width: activeCfg.width,
@@ -106,7 +174,7 @@ export default function DynamicPillExperiment() {
               >
                 <span className="h-2 w-2 rounded-full bg-[#30A46C]" />
                 <span className="text-[0.75rem] font-medium leading-none tracking-[-0.01em] text-white/90">
-                  Active
+                  Live · Ready
                 </span>
               </motion.div>
             )}
@@ -125,19 +193,17 @@ export default function DynamicPillExperiment() {
                 className="flex h-full w-full items-center justify-between gap-3 px-2.5"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className="h-6 w-6 shrink-0 rounded-[7px]"
-                    style={{
-                      background:
-                        "radial-gradient(120% 120% at 20% 20%, oklch(0.68 0.17 250) 0%, oklch(0.32 0.1 280) 65%, oklch(0.18 0.04 330) 100%)",
-                    }}
+                  <img
+                    src={track.cover}
+                    alt=""
+                    className="h-6 w-6 shrink-0 rounded-[7px] object-cover outline-1 -outline-offset-1 outline-white/15"
                   />
                   <span className="truncate text-[0.75rem] font-medium leading-none text-white/95">
-                    Midnight Study
+                    {track.title}
                   </span>
                 </div>
 
-                {/* Live animated waveform bars */}
+                {/* Live animated equalizer */}
                 <div
                   aria-hidden="true"
                   className="flex h-4 shrink-0 items-center gap-[2.5px] pe-1"
@@ -151,7 +217,8 @@ export default function DynamicPillExperiment() {
                         repeat: playing ? Infinity : 0,
                         ease: "easeInOut",
                       }}
-                      className="w-[2.5px] rounded-full bg-[#7DD3FC]"
+                      style={{ backgroundColor: track.accent }}
+                      className="w-[2.5px] rounded-full"
                     />
                   ))}
                 </div>
@@ -169,8 +236,43 @@ export default function DynamicPillExperiment() {
                   duration: 0.34 * timeScale,
                   bounce: 0,
                 }}
-                className="flex h-full w-full items-center justify-between gap-3 px-3.5"
+                className="flex h-full w-full items-center justify-between gap-3 px-3"
               >
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label={timerRunning ? "Pause timer" : "Resume timer"}
+                    onClick={() => setTimerRunning((r) => !r)}
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-white/12 text-[#FBBF24] transition-colors hover:bg-white/20"
+                  >
+                    {timerRunning ? (
+                      <Pause
+                        strokeWidth={2}
+                        aria-hidden="true"
+                        className="h-3 w-3 fill-current"
+                      />
+                    ) : (
+                      <Play
+                        strokeWidth={2}
+                        aria-hidden="true"
+                        className="ms-0.5 h-3 w-3 fill-current"
+                      />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Reset timer"
+                    onClick={() => setSecondsLeft(180)}
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    <RotateCcw
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                      className="h-3 w-3"
+                    />
+                  </button>
+                </div>
+
                 <div className="flex items-center gap-2">
                   <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0">
                     <circle
@@ -194,14 +296,10 @@ export default function DynamicPillExperiment() {
                       transform="rotate(-90 10 10)"
                     />
                   </svg>
-                  <span className="text-[0.75rem] font-medium leading-none text-white/75">
-                    Focus
+                  <span className="font-mono text-[0.9375rem] font-medium leading-none tabular-nums text-[#FBBF24]">
+                    {formatClock(secondsLeft)}
                   </span>
                 </div>
-
-                <span className="font-mono text-[0.9375rem] font-medium leading-none tabular-nums text-[#FBBF24]">
-                  {formatCountdown(secondsLeft)}
-                </span>
               </motion.div>
             )}
 
@@ -221,19 +319,17 @@ export default function DynamicPillExperiment() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span
-                      className="h-11 w-11 shrink-0 rounded-[12px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]"
-                      style={{
-                        background:
-                          "radial-gradient(120% 120% at 20% 20%, oklch(0.68 0.17 250) 0%, oklch(0.32 0.1 280) 65%, oklch(0.18 0.04 330) 100%)",
-                      }}
+                    <img
+                      src={track.cover}
+                      alt={track.title}
+                      className="h-11 w-11 shrink-0 rounded-[12px] object-cover outline-1 -outline-offset-1 outline-white/15"
                     />
                     <div className="min-w-0">
                       <p className="truncate text-[0.875rem] font-medium leading-[1.25] tracking-[-0.015em] text-white">
-                        Midnight Study
+                        {track.title}
                       </p>
                       <p className="mt-0.5 truncate text-[0.75rem] leading-[1.3] text-white/55">
-                        Mario Prasetyo · Ambient
+                        {track.artist}
                       </p>
                     </div>
                   </div>
@@ -252,27 +348,40 @@ export default function DynamicPillExperiment() {
                           repeat: playing ? Infinity : 0,
                           ease: "easeInOut",
                         }}
-                        className="w-[2.5px] rounded-full bg-[#7DD3FC]"
+                        style={{ backgroundColor: track.accent }}
+                        className="w-[2.5px] rounded-full"
                       />
                     ))}
                   </div>
                 </div>
 
-                {/* Progress bar */}
-                <div className="flex items-center gap-2.5 font-mono text-[0.625rem] leading-none tabular-nums text-white/50">
-                  <span>1:24</span>
-                  <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/15">
-                    <div className="h-full w-[42%] rounded-full bg-white" />
+                {/* Clickable scrubbable progress bar */}
+                <div className="flex items-center gap-2.5 font-mono text-[0.625rem] leading-none tabular-nums text-white/55">
+                  <span className="w-7">{formatClock(trackSec)}</span>
+                  <div
+                    ref={progressBarRef}
+                    onPointerDown={handleSeekProgress}
+                    className="flex h-4 flex-1 cursor-pointer items-center"
+                  >
+                    <div className="h-1 w-full overflow-hidden rounded-full bg-white/16">
+                      <div
+                        className="h-full rounded-full bg-white transition-[width] duration-150"
+                        style={{ width: trackPct }}
+                      />
+                    </div>
                   </div>
-                  <span>3:42</span>
+                  <span className="w-7 text-end">
+                    {formatClock(track.durationSec)}
+                  </span>
                 </div>
 
-                {/* Transport controls */}
+                {/* Working transport controls */}
                 <div className="flex items-center justify-center gap-6">
                   <button
                     type="button"
+                    onClick={() => switchTrack(-1)}
                     aria-label="Previous track"
-                    className="text-white/60 transition-colors duration-150 hover:text-white active:scale-95"
+                    className="text-white/65 transition-colors duration-150 hover:text-white active:scale-95"
                   >
                     <SkipBack
                       strokeWidth={1.75}
@@ -282,7 +391,7 @@ export default function DynamicPillExperiment() {
                   </button>
                   <button
                     type="button"
-                    aria-label={playing ? "Pause" : "Play"}
+                    aria-label={playing ? "Pause track" : "Play track"}
                     onClick={() => setPlaying((p) => !p)}
                     className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#121211] transition-transform duration-150 active:scale-95"
                   >
@@ -302,8 +411,9 @@ export default function DynamicPillExperiment() {
                   </button>
                   <button
                     type="button"
+                    onClick={() => switchTrack(1)}
                     aria-label="Next track"
-                    className="text-white/60 transition-colors duration-150 hover:text-white active:scale-95"
+                    className="text-white/65 transition-colors duration-150 hover:text-white active:scale-95"
                   >
                     <SkipForward
                       strokeWidth={1.75}

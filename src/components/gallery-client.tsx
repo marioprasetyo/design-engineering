@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { experiments } from "@/experiments/registry";
@@ -9,7 +9,24 @@ import {
   type ExperimentCategory,
 } from "@/experiments/types";
 
+function useIsDarkTheme() {
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setIsDark(root.classList.contains("dark"));
+    sync();
+
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  return isDark;
+}
+
 export function GalleryClient() {
+  const isDark = useIsDarkTheme();
   const [selectedCategory, setSelectedCategory] = useState<
     "all" | ExperimentCategory
   >("all");
@@ -80,9 +97,15 @@ export function GalleryClient() {
           </div>
         </div>
       ) : (
-        /* 2-column gallery — concentric double-bezel (interfaces.dev / Antigravity hairline borders, no shadow) */
+        /* 2-column gallery — concentric 18/5/13 double-bezel with real playing video thumbnails */
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {visibleExperiments.map(({ meta, Component, Thumbnail }) => {
+            const videoSrc = meta.video
+              ? isDark && meta.video.dark
+                ? meta.video.dark
+                : meta.video.light
+              : null;
+
             return (
               <Link
                 key={meta.slug}
@@ -90,17 +113,30 @@ export function GalleryClient() {
                 className="craft-bezel group flex min-w-0 flex-col active:scale-[0.99]"
               >
                 <div className="craft-bezel-inner flex min-w-0 flex-col overflow-hidden">
-                  {/* Seamless 16:9 cover thumbnail — no hard horizontal divider */}
+                  {/* Real playing 16:9 screen recording when available, else bespoke thumbnail */}
                   <div
                     aria-hidden="true"
                     inert={true}
                     className={`relative flex aspect-video w-full items-center justify-center overflow-hidden ${
-                      Thumbnail
-                        ? "bg-[var(--color-thumb-bg)]"
-                        : "bg-[var(--color-bg-stage)]"
+                      videoSrc
+                        ? "bg-[var(--color-bg-stage)]"
+                        : Thumbnail
+                          ? "bg-[var(--color-thumb-bg)]"
+                          : "bg-[var(--color-bg-stage)]"
                     }`}
                   >
-                    {Thumbnail ? (
+                    {videoSrc ? (
+                      <video
+                        key={videoSrc}
+                        src={videoSrc}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : Thumbnail ? (
                       <Thumbnail />
                     ) : (
                       <div className="pointer-events-none origin-center scale-[0.58] sm:scale-[0.68]">
@@ -110,7 +146,7 @@ export function GalleryClient() {
                   </div>
 
                   {/* Single quiet metadata row */}
-                  <div className="flex items-center justify-between gap-3 px-4 pb-3.5 pt-1">
+                  <div className="flex items-center justify-between gap-3 px-4 pb-3.5 pt-2">
                     <div className="flex min-w-0 items-baseline gap-2.5">
                       <span className="shrink-0 font-mono text-[0.75rem] leading-none tabular-nums text-[var(--color-text-muted)]">
                         {meta.day}

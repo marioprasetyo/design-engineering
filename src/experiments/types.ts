@@ -31,6 +31,11 @@ export interface ExperimentMeta {
     language: string;
     code: string;
   };
+  /** Optional recorded 16:9 loop video(s) for the gallery card thumbnail */
+  video?: {
+    light: string;
+    dark?: string;
+  };
   /** Optional link once posted on X */
   xPostUrl?: string;
 }
