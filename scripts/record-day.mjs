@@ -40,18 +40,204 @@ const MACOS_CURSOR_SVG = `
 </svg>
 `;
 
+async function choreographNestedRadius({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  clickHere,
+  syncCursor,
+}) {
+  const sameTab = await page.getByRole("tab", { name: "Same radius" }).boundingBox();
+  const concentricTab = await page.getByRole("tab", { name: "Concentric" }).boundingBox();
+  const cornerHandle = await page
+    .locator('button[title="Drag corner to adjust radius"]')
+    .boundingBox();
+  const paddingSlider = await page.locator('input[type="range"]').nth(1).boundingBox();
+
+  if (!sameTab || !concentricTab || !cornerHandle || !paddingSlider) {
+    throw new Error("Could not locate Day 001 interactive controls.");
+  }
+
+  const samePt = { x: sameTab.x + sameTab.width / 2, y: sameTab.y + sameTab.height / 2 };
+  const concentricPt = {
+    x: concentricTab.x + concentricTab.width / 2,
+    y: concentricTab.y + concentricTab.height / 2,
+  };
+  const cornerPt = {
+    x: cornerHandle.x + cornerHandle.width / 2,
+    y: cornerHandle.y + cornerHandle.height / 2,
+  };
+  const padY = paddingSlider.y + paddingSlider.height / 2;
+  const padXFor = (val) =>
+    paddingSlider.x + 7 + ((val - 6) / 16) * (paddingSlider.width - 14);
+
+  await hold(0.55);
+  await syncCursor(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.85, false, true);
+  await glideTo(samePt.x, samePt.y, 0.55);
+  await clickHere();
+  await hold(1.15);
+
+  await glideTo(concentricPt.x, concentricPt.y, 0.35);
+  await clickHere();
+  await hold(0.8);
+
+  await glideTo(cornerPt.x, cornerPt.y, 0.5);
+  await page.mouse.down();
+  await syncCursor(cornerPt.x, cornerPt.y, true, true);
+  await hold(0.06);
+  await glideTo(cornerPt.x + 15, cornerPt.y + 15, 0.65, true);
+  await hold(0.18);
+  await glideTo(cornerPt.x - 14, cornerPt.y - 14, 0.75, true);
+  await hold(0.18);
+  await glideTo(cornerPt.x, cornerPt.y, 0.55, true);
+  await page.mouse.up();
+  await syncCursor(cornerPt.x, cornerPt.y, false, true);
+  await hold(0.15);
+
+  await glideTo(padXFor(12), padY, 0.45);
+  await page.mouse.down();
+  await syncCursor(padXFor(12), padY, true, true);
+  await glideTo(padXFor(21), padY, 0.7, true);
+  await hold(0.25);
+  await glideTo(padXFor(12), padY, 0.65, true);
+  await page.mouse.up();
+  await syncCursor(padXFor(12), padY, false, true);
+
+  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.45);
+  await hold(0.45);
+}
+
+async function choreographOpticalPadding({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  clickHere,
+  syncCursor,
+}) {
+  const geoTab = await page.getByRole("tab", { name: "Geometric" }).boundingBox();
+  const optTab = await page.getByRole("tab", { name: "Optical" }).boundingBox();
+  const guidesBtn = await page.getByRole("button", { name: "Guides" }).boundingBox();
+  const slider = await page.locator('input[type="range"]').first().boundingBox();
+
+  if (!geoTab || !optTab || !guidesBtn || !slider) {
+    throw new Error("Could not locate Day 002 interactive controls.");
+  }
+
+  const geoPt = { x: geoTab.x + geoTab.width / 2, y: geoTab.y + geoTab.height / 2 };
+  const optPt = { x: optTab.x + optTab.width / 2, y: optTab.y + optTab.height / 2 };
+  const guidesPt = { x: guidesBtn.x + guidesBtn.width / 2, y: guidesBtn.y + guidesBtn.height / 2 };
+  const sliderY = slider.y + slider.height / 2;
+  const sliderXFor = (val) => slider.x + 7 + ((val - 1) / 5) * (slider.width - 14);
+
+  // 0.0 -> 0.6s: Rest on Optical with Guides ON
+  await hold(0.55);
+
+  // 0.55 -> 2.3s: Click Geometric (see 18/18 equal pad + Play shift left)
+  await syncCursor(stageBox.x + stageBox.width * 0.74, stageBox.y + stageBox.height * 0.86, false, true);
+  await glideTo(geoPt.x, geoPt.y, 0.5);
+  await clickHere();
+  await hold(1.1);
+
+  // 2.3 -> 3.6s: Click Optical (snap to 14/18 + Play optically centered)
+  await glideTo(optPt.x, optPt.y, 0.35);
+  await clickHere();
+  await hold(0.8);
+
+  // 3.6 -> 5.9s: Scrub Icon-side trim slider (4 -> 6 -> 2 -> 4)
+  await glideTo(sliderXFor(4), sliderY, 0.45);
+  await page.mouse.down();
+  await syncCursor(sliderXFor(4), sliderY, true, true);
+  await glideTo(sliderXFor(6), sliderY, 0.55, true);
+  await hold(0.2);
+  await glideTo(sliderXFor(2), sliderY, 0.65, true);
+  await hold(0.18);
+  await glideTo(sliderXFor(4), sliderY, 0.45, true);
+  await page.mouse.up();
+  await syncCursor(sliderXFor(4), sliderY, false, true);
+
+  // 5.9 -> 8.1s: Toggle Guides OFF to judge pure eye balance, flip Geometric -> Optical
+  await glideTo(guidesPt.x, guidesPt.y, 0.45);
+  await clickHere();
+  await hold(0.45);
+  await glideTo(geoPt.x, geoPt.y, 0.45);
+  await clickHere();
+  await hold(0.6);
+  await glideTo(optPt.x, optPt.y, 0.3);
+  await clickHere();
+
+  // 8.1 -> 9.0s: Rest cleanly
+  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.4);
+  await hold(0.45);
+}
+
+async function choreographTabularNums({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  clickHere,
+  syncCursor,
+}) {
+  const fastTab = await page.getByRole("tab", { name: "2×" }).boundingBox();
+  const normalTab = await page.getByRole("tab", { name: "1×" }).boundingBox();
+  const pauseBtn = await page.getByRole("button", { name: "Pause" }).boundingBox();
+
+  if (!fastTab || !normalTab || !pauseBtn) {
+    throw new Error("Could not locate Day 003 interactive controls.");
+  }
+
+  const fastPt = { x: fastTab.x + fastTab.width / 2, y: fastTab.y + fastTab.height / 2 };
+  const normalPt = { x: normalTab.x + normalTab.width / 2, y: normalTab.y + normalTab.height / 2 };
+  const pausePt = { x: pauseBtn.x + pauseBtn.width / 2, y: pauseBtn.y + pauseBtn.height / 2 };
+
+  // 0.0 -> 2.4s: Let 1x race run cleanly so viewer sees top row jitter vs bottom row locked
+  await hold(2.2);
+
+  // 2.2 -> 5.4s: Glide to 2x speed and click to amplify the proportional jitter
+  await syncCursor(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, false, true);
+  await glideTo(fastPt.x, fastPt.y, 0.5);
+  await clickHere();
+  await hold(2.5);
+
+  // 5.4 -> 7.2s: Pause briefly so viewer reads the measured ±px layout shift vs 0.0px shift
+  await glideTo(pausePt.x, pausePt.y, 0.45);
+  await clickHere();
+  await hold(1.1);
+  // Resume
+  await clickHere();
+
+  // 7.2 -> 9.0s: Switch back to 1x and glide cursor away cleanly
+  await glideTo(normalPt.x, normalPt.y, 0.4);
+  await clickHere();
+  await glideTo(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.86, 0.45);
+  await hold(0.9);
+}
+
+const CHOREOGRAPHIES = {
+  "nested-radius-lab": choreographNestedRadius,
+  "optical-button-padding": choreographOpticalPadding,
+  "tabular-nums-race": choreographTabularNums,
+};
+
 async function main() {
   const { slug, theme, out } = parseArgs(process.argv.slice(2));
+  const runChoreography = CHOREOGRAPHIES[slug];
+  if (!runChoreography) {
+    throw new Error(
+      `No choreography registered for "${slug}". Available: ${Object.keys(CHOREOGRAPHIES).join(", ")}`
+    );
+  }
+
   const recordingsDir = path.join(process.cwd(), "recordings");
   fs.mkdirSync(recordingsDir, { recursive: true });
 
-  const outPath =
-    out || path.join(recordingsDir, `${slug}-${theme}.mp4`);
+  const outPath = out || path.join(recordingsDir, `${slug}-${theme}.mp4`);
 
-  // Slow-mo 0.25x capture at 15fps wall-clock => exact 60fps real-time playback!
   const OUTPUT_FPS = 60;
   const SLOWMO_FACTOR = 4;
-  const WALL_FRAME_MS = (1000 / OUTPUT_FPS) * SLOWMO_FACTOR; // 66.67ms per frame
+  const WALL_FRAME_MS = (1000 / OUTPUT_FPS) * SLOWMO_FACTOR;
 
   const browser = await chromium.launch({
     executablePath: CHROME_PATH,
@@ -75,7 +261,6 @@ async function main() {
   await page.evaluate(async (desiredTheme) => {
     await document.fonts.ready;
     document.documentElement.classList.toggle("dark", desiredTheme === "dark");
-    // Hide Next.js dev badge and slow-mo indicator during capture
     const style = document.createElement("style");
     style.textContent = `
       nextjs-portal, [data-nextjs-toast], [data-capture-hide="true"] { display: none !important; }
@@ -89,7 +274,6 @@ async function main() {
   await page.keyboard.press("c");
   await page.waitForTimeout(300);
 
-  // Measure the exact 16:9 stage rectangle
   const stageBox = await page
     .locator('[aria-label="16:9 interactive recording stage"]')
     .boundingBox();
@@ -97,7 +281,6 @@ async function main() {
     throw new Error("Could not locate 16:9 recording stage.");
   }
 
-  // Inject crisp macOS cursor overlay inside the page
   await page.evaluate((svg) => {
     const el = document.createElement("div");
     el.id = "__studio_cursor";
@@ -118,13 +301,11 @@ async function main() {
   let cursorX = stageBox.x + stageBox.width * 0.72;
   let cursorY = stageBox.y + stageBox.height * 0.82;
   let cursorPressed = false;
-  let cursorVisible = false;
 
   async function syncCursor(x, y, pressed = cursorPressed, visible = true) {
     cursorX = x;
     cursorY = y;
     cursorPressed = pressed;
-    cursorVisible = visible;
     await page.mouse.move(x, y);
     await page.evaluate(
       ({ cx, cy, down, vis }) => {
@@ -137,7 +318,6 @@ async function main() {
     );
   }
 
-  // Spawn ffmpeg piping PNG frames straight into H.264 1920x1080 60fps MP4
   const ffmpeg = spawn(
     FFMPEG_PATH,
     [
@@ -212,7 +392,12 @@ async function main() {
     const frames = Math.max(1, Math.round(seconds * OUTPUT_FPS));
     for (let i = 1; i <= frames; i += 1) {
       const t = easeInOutCubic(i / frames);
-      await syncCursor(lerp(startX, targetX, t), lerp(startY, targetY, t), pressed, true);
+      await syncCursor(
+        lerp(startX, targetX, t),
+        lerp(startY, targetY, t),
+        pressed,
+        true
+      );
       await captureFrame();
     }
   }
@@ -226,85 +411,17 @@ async function main() {
     await hold(0.06);
   }
 
-  // Locate interactive controls for Day 001 (nested-radius-lab)
-  const sameTab = await page.getByRole("tab", { name: "Same radius" }).boundingBox();
-  const concentricTab = await page.getByRole("tab", { name: "Concentric" }).boundingBox();
-  const cornerHandle = await page
-    .locator('button[title="Drag corner to adjust radius"]')
-    .boundingBox();
-  const paddingSlider = await page
-    .locator('input[type="range"]')
-    .nth(1)
-    .boundingBox();
-
-  if (!sameTab || !concentricTab || !cornerHandle || !paddingSlider) {
-    throw new Error("Could not locate Day 001 interactive controls.");
-  }
-
-  const samePt = { x: sameTab.x + sameTab.width / 2, y: sameTab.y + sameTab.height / 2 };
-  const concentricPt = {
-    x: concentricTab.x + concentricTab.width / 2,
-    y: concentricTab.y + concentricTab.height / 2,
-  };
-  const cornerPt = {
-    x: cornerHandle.x + cornerHandle.width / 2,
-    y: cornerHandle.y + cornerHandle.height / 2,
-  };
-
-  // Padding slider math: min=6, max=22, initial=12 => t=(12-6)/16 = 0.375
-  const padY = paddingSlider.y + paddingSlider.height / 2;
-  const padXFor = (val) =>
-    paddingSlider.x + 7 + ((val - 6) / 16) * (paddingSlider.width - 14);
-
-  console.log(`Recording 9.6s @ 60fps (1920x1080, ${theme} mode)...`);
+  console.log(`Recording ${slug} @ 60fps (1920x1080, ${theme} mode)...`);
   nextFrameDeadline = performance.now();
 
-  // 0.0s -> 0.6s: Calm resting hero shot
-  await hold(0.55);
-
-  // 0.55s -> 1.15s: Cursor enters smoothly to "Same radius"
-  await syncCursor(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.85, false, true);
-  await glideTo(samePt.x, samePt.y, 0.55);
-
-  // 1.15s -> 2.45s: Click "Same radius" -> show +41% corner bulge clearly
-  await clickHere();
-  await hold(1.15);
-
-  // 2.45s -> 3.65s: Glide & click "Concentric" -> corners snap parallel (0% drift)
-  await glideTo(concentricPt.x, concentricPt.y, 0.35);
-  await clickHere();
-  await hold(0.8);
-
-  // 3.65s -> 6.55s: Glide to Figma corner handle & drag radius smoothly (30 -> 44 -> 16 -> 30)
-  await glideTo(cornerPt.x, cornerPt.y, 0.5);
-  await page.mouse.down();
-  await syncCursor(cornerPt.x, cornerPt.y, true, true);
-  await hold(0.06);
-  // Drag outward to 44 (+14px along diagonal)
-  await glideTo(cornerPt.x + 15, cornerPt.y + 15, 0.65, true);
-  await hold(0.18);
-  // Drag inward to 16 (-14px along diagonal)
-  await glideTo(cornerPt.x - 14, cornerPt.y - 14, 0.75, true);
-  await hold(0.18);
-  // Return cleanly to 30
-  await glideTo(cornerPt.x, cornerPt.y, 0.55, true);
-  await page.mouse.up();
-  await syncCursor(cornerPt.x, cornerPt.y, false, true);
-  await hold(0.15);
-
-  // 6.55s -> 8.85s: Glide to Padding slider & scrub (12 -> 21 -> 12)
-  await glideTo(padXFor(12), padY, 0.45);
-  await page.mouse.down();
-  await syncCursor(padXFor(12), padY, true, true);
-  await glideTo(padXFor(21), padY, 0.7, true);
-  await hold(0.25);
-  await glideTo(padXFor(12), padY, 0.65, true);
-  await page.mouse.up();
-  await syncCursor(padXFor(12), padY, false, true);
-
-  // 8.85s -> 9.6s: Glide cursor away calmly & settle for seamless loop
-  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.45);
-  await hold(0.45);
+  await runChoreography({
+    page,
+    stageBox,
+    hold,
+    glideTo,
+    clickHere,
+    syncCursor,
+  });
 
   ffmpeg.stdin.end();
   const exitCode = await new Promise((resolve) => ffmpeg.on("close", resolve));
