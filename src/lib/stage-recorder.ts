@@ -3,9 +3,7 @@ export interface RecorderOptions {
   stageEl: HTMLElement;
   /** Clip duration in milliseconds (default 10_000ms) */
   durationMs?: number;
-  /** Peak automatic zoom scale during clicks & drags (default 1.55) */
-  maxZoom?: number;
-  /** Output width in pixels (default 1920 for crisp 1080p 16:9 X video) */
+  /** Output width in pixels (default 1920) */
   outputWidth?: number;
   /** Output height in pixels (default 1080) */
   outputHeight?: number;
@@ -13,14 +11,13 @@ export interface RecorderOptions {
   onProgress?: (state: RecorderProgress) => void;
   /** Fires when recording finishes (auto at durationMs or manual stop) */
   onComplete?: (clip: RecordedClip) => void;
-  /** Fires if user cancels share picker or capture fails */
+  /** Fires if capture fails */
   onError?: (message: string) => void;
 }
 
 export interface RecorderProgress {
   elapsedMs: number;
   durationMs: number;
-  zoom: number;
 }
 
 export interface RecordedClip {
@@ -31,13 +28,6 @@ export interface RecordedClip {
   durationMs: number;
   width: number;
   height: number;
-}
-
-interface ClickRipple {
-  /** Normalized stage coordinates [0..1] */
-  nx: number;
-  ny: number;
-  startedAt: number;
 }
 
 interface CropTargetStatic {
@@ -78,16 +68,13 @@ function pickSupportedMimeType(): {
 }
 
 /**
- * 60fps 16:9 Stage Recording Engine with automatic Screen Studio-style zoom-in / zoom-out.
- *
- * Captures the live 16:9 stage via getDisplayMedia (using Region Capture CropTarget when available,
- * with exact DPR-aware viewport cropping fallback), composites onto a 1920x1080 canvas with
- * critically-damped automatic zoom tracking pointer clicks/drags, and auto-stops cleanly at 10s.
+ * Clean 60fps 16:9 Stage Recorder.
+ * Captures the exact stage frame (Region Capture CropTarget or DPR viewport crop fallback)
+ * at 1920x1080 and auto-stops cleanly at 10s.
  */
 export class StageRecorder {
   private readonly stageEl: HTMLElement;
   private readonly durationMs: number;
-  private readonly maxZoom: number;
   private readonly outW: number;
   private readonly outH: number;
   private readonly onProgress?: (state: RecorderProgress) => void;
@@ -104,28 +91,12 @@ export class StageRecorder {
 
   private croppedToElement = false;
   private startedAt = 0;
-  private lastFrameAt = 0;
   private stopped = false;
-
-  // Automatic camera state (normalized focal point [0..1] + zoom scale)
-  private pointerX = 0.5;
-  private pointerY = 0.5;
-  private pointerInside = false;
-  private pointerDown = false;
-  private lastActionAt = 0;
-
-  private camZoom = 1;
-  private camZoomVel = 0;
-  private camX = 0.5;
-  private camY = 0.5;
-  private ripples: ClickRipple[] = [];
-
   private mimeInfo = pickSupportedMimeType();
 
   constructor(options: RecorderOptions) {
     this.stageEl = options.stageEl;
     this.durationMs = options.durationMs ?? 10_000;
-    this.maxZoom = options.maxZoom ?? 1.55;
     this.outW = options.outputWidth ?? 1920;
     this.outH = options.outputHeight ?? 1080;
     this.onProgress = options.onProgress;
@@ -148,9 +119,7 @@ export class StageRecorder {
         selfBrowserSurface?: string;
         surfaceSwitching?: string;
       } = {
-        video: {
-          frameRate: { ideal: 60, max: 60 },
-        },
+        video: { frameRate: { ideal: 60, max: 60 } },
         audio: false,
         preferCurrentTab: true,
         selfBrowserSurface: "include",
@@ -170,14 +139,10 @@ export class StageRecorder {
         return false;
       }
 
-      // Stop cleanly if the user clicks Chrome's native "Stop sharing" banner
       videoTrack.addEventListener("ended", () => {
-        if (!this.stopped) {
-          this.stop();
-        }
+        if (!this.stopped) this.stop();
       });
 
-      // Use Region Capture API when available so the capture locks 100% to the 16:9 stage
       const CropTargetApi = (
         window as unknown as { CropTarget?: CropTargetStatic }
       ).CropTarget;
@@ -187,7 +152,6 @@ export class StageRecorder {
           await videoTrack.cropTo(target);
           this.croppedToElement = true;
         } catch {
-          // User selected a window/monitor instead of current tab; fall back to rect crop
           this.croppedToElement = false;
         }
       }
@@ -198,7 +162,6 @@ export class StageRecorder {
       video.playsInline = true;
       await video.play();
 
-      // Wait until real video frame dimensions are ready
       if (video.videoWidth === 0) {
         await new Promise<void>((resolve) => {
           const onReady = () => {
@@ -217,7 +180,7 @@ export class StageRecorder {
       const ctx = canvas.getContext("2d", { alpha: false });
       if (!ctx) {
         this.cleanup();
-        this.onError?.("Unable to initialize 2D canvas compositor.");
+        this.onError?.("Unable to initialize 2D canvas.");
         return false;
       }
       ctx.imageSmoothingEnabled = true;
@@ -260,21 +223,16 @@ export class StageRecorder {
       };
 
       this.mediaRecorder = recorder;
-      this.attachPointerListeners();
-
-      const now = performance.now();
-      this.startedAt = now;
-      this.lastFrameAt = now;
+      this.startedAt = performance.now();
       this.stopped = false;
 
       recorder.start(100);
-      this.renderFrame(now);
+      this.renderFrame(this.startedAt);
       return true;
     } catch (err) {
       this.cleanup();
       const name = err instanceof Error ? err.name : "";
       if (name === "NotAllowedError" || name === "AbortError") {
-        // User dismissed the tab-picker quietly
         return false;
       }
       this.onError?.(
@@ -293,8 +251,6 @@ export class StageRecorder {
       this.rafId = null;
     }
 
-    this.detachPointerListeners();
-
     if (this.mediaRecorder && this.mediaRecorder.state !== "inactive") {
       try {
         this.mediaRecorder.stop();
@@ -306,140 +262,10 @@ export class StageRecorder {
     }
   }
 
-  private updatePointerFromEvent(clientX: number, clientY: number) {
-    const rect = this.stageEl.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    this.pointerX = clamp((clientX - rect.left) / rect.width, 0, 1);
-    this.pointerY = clamp((clientY - rect.top) / rect.height, 0, 1);
-    this.pointerInside =
-      clientX >= rect.left &&
-      clientX <= rect.right &&
-      clientY >= rect.top &&
-      clientY <= rect.bottom;
-  }
-
-  private handlePointerMove = (e: PointerEvent) => {
-    this.updatePointerFromEvent(e.clientX, e.clientY);
-    if (this.pointerDown) {
-      this.lastActionAt = performance.now();
-    }
-  };
-
-  private handlePointerDown = (e: PointerEvent) => {
-    this.updatePointerFromEvent(e.clientX, e.clientY);
-    if (!this.pointerInside) return;
-    const now = performance.now();
-    this.pointerDown = true;
-    this.lastActionAt = now;
-    this.ripples.push({ nx: this.pointerX, ny: this.pointerY, startedAt: now });
-  };
-
-  private handlePointerUp = () => {
-    if (this.pointerDown) {
-      this.pointerDown = false;
-      this.lastActionAt = performance.now();
-    }
-  };
-
-  private handleStageInput = () => {
-    this.lastActionAt = performance.now();
-  };
-
-  private attachPointerListeners() {
-    window.addEventListener("pointermove", this.handlePointerMove, {
-      passive: true,
-    });
-    window.addEventListener("pointerdown", this.handlePointerDown, {
-      passive: true,
-    });
-    window.addEventListener("pointerup", this.handlePointerUp, {
-      passive: true,
-    });
-    window.addEventListener("pointercancel", this.handlePointerUp, {
-      passive: true,
-    });
-    this.stageEl.addEventListener("input", this.handleStageInput, {
-      passive: true,
-    });
-  }
-
-  private detachPointerListeners() {
-    window.removeEventListener("pointermove", this.handlePointerMove);
-    window.removeEventListener("pointerdown", this.handlePointerDown);
-    window.removeEventListener("pointerup", this.handlePointerUp);
-    window.removeEventListener("pointercancel", this.handlePointerUp);
-    this.stageEl.removeEventListener("input", this.handleStageInput);
-  }
-
-  private computeTargetCamera(now: number, elapsedMs: number): {
-    targetZoom: number;
-    targetX: number;
-    targetY: number;
-  } {
-    if (this.maxZoom <= 1.01) {
-      return { targetZoom: 1, targetX: 0.5, targetY: 0.5 };
-    }
-
-    const timeLeft = this.durationMs - elapsedMs;
-    const inIntro = elapsedMs < 650;
-    const inOutro = timeLeft < 1200;
-
-    if (inOutro) {
-      // Smooth establishing zoom-out at the end for a clean X loop
-      return { targetZoom: 1, targetX: 0.5, targetY: 0.5 };
-    }
-
-    const sinceAction = now - this.lastActionAt;
-    const activeInteraction =
-      this.pointerDown || (this.lastActionAt > 0 && sinceAction < 1150);
-
-    if (activeInteraction) {
-      return {
-        targetZoom: this.maxZoom,
-        targetX: this.pointerX,
-        targetY: this.pointerY,
-      };
-    }
-
-    // Gentle subtle breathing zoom on hover after intro if user hasn't clicked yet
-    if (!inIntro && this.pointerInside && this.lastActionAt > 0 && sinceAction < 1700) {
-      return {
-        targetZoom: 1 + (this.maxZoom - 1) * 0.32,
-        targetX: this.pointerX,
-        targetY: this.pointerY,
-      };
-    }
-
-    return { targetZoom: 1, targetX: 0.5, targetY: 0.5 };
-  }
-
   private renderFrame = (now: number) => {
     if (this.stopped || !this.videoEl || !this.ctx) return;
 
     const elapsedMs = now - this.startedAt;
-    const dt = clamp((now - this.lastFrameAt) / 1000, 0.001, 0.05);
-    this.lastFrameAt = now;
-
-    // 1. Critically-damped spring for silky auto-zoom scale
-    const { targetZoom, targetX, targetY } = this.computeTargetCamera(
-      now,
-      elapsedMs
-    );
-
-    const stiffness = targetZoom > this.camZoom ? 34 : 20;
-    const damping = 2 * Math.sqrt(stiffness); // critical damping (bounce: 0)
-    const accel =
-      stiffness * (targetZoom - this.camZoom) - damping * this.camZoomVel;
-    this.camZoomVel += accel * dt;
-    this.camZoom = clamp(this.camZoom + this.camZoomVel * dt, 1, this.maxZoom + 0.15);
-
-    // 2. Smooth inertial camera pan
-    const panRate = this.pointerDown ? 8.5 : 5.5;
-    const panAlpha = 1 - Math.exp(-panRate * dt);
-    this.camX += (targetX - this.camX) * panAlpha;
-    this.camY += (targetY - this.camY) * panAlpha;
-
-    // 3. Determine source rectangle of the 16:9 stage inside the captured video
     const vw = this.videoEl.videoWidth;
     const vh = this.videoEl.videoHeight;
 
@@ -458,52 +284,21 @@ export class StageRecorder {
       srcH = clamp(rect.height * scaleY, 1, vh - srcY);
     }
 
-    // 4. Compute zoomed sub-crop clamped strictly inside stage bounds (zero black edges)
-    const cropW = srcW / this.camZoom;
-    const cropH = srcH / this.camZoom;
-    const rawCropX = srcX + this.camX * srcW - cropW / 2;
-    const rawCropY = srcY + this.camY * srcH - cropH / 2;
-    const cropX = clamp(rawCropX, srcX, srcX + srcW - cropW);
-    const cropY = clamp(rawCropY, srcY, srcY + srcH - cropH);
-
-    // 5. Composite zoomed stage onto 1920×1080 output canvas
     this.ctx.drawImage(
       this.videoEl,
-      cropX,
-      cropY,
-      cropW,
-      cropH,
+      srcX,
+      srcY,
+      srcW,
+      srcH,
       0,
       0,
       this.outW,
       this.outH
     );
 
-    // 6. Draw subtle click pulse rings projected accurately into zoomed output space
-    if (this.ripples.length > 0) {
-      this.ripples = this.ripples.filter((r) => now - r.startedAt < 420);
-      for (const r of this.ripples) {
-        const progress = clamp((now - r.startedAt) / 420, 0, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const videoPxX = srcX + r.nx * srcW;
-        const videoPxY = srcY + r.ny * srcH;
-        const outX = ((videoPxX - cropX) / cropW) * this.outW;
-        const outY = ((videoPxY - cropY) / cropH) * this.outH;
-
-        this.ctx.save();
-        this.ctx.beginPath();
-        this.ctx.arc(outX, outY, 10 + eased * 28, 0, Math.PI * 2);
-        this.ctx.strokeStyle = `rgba(236, 72, 153, ${(1 - progress) * 0.55})`;
-        this.ctx.lineWidth = 3;
-        this.ctx.stroke();
-        this.ctx.restore();
-      }
-    }
-
     this.onProgress?.({
       elapsedMs: Math.min(elapsedMs, this.durationMs),
       durationMs: this.durationMs,
-      zoom: this.camZoom,
     });
 
     if (elapsedMs >= this.durationMs) {
@@ -515,7 +310,6 @@ export class StageRecorder {
   };
 
   private cleanup() {
-    this.detachPointerListeners();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;

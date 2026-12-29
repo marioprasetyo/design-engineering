@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   EyeOff,
   Grid2x2,
+  Maximize2,
   Square,
   Terminal,
 } from "lucide-react";
@@ -64,12 +65,10 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
   const [showGrid, setShowGrid] = useState(meta.defaultBackdrop === "grid");
   const [cleanMode, setCleanMode] = useState(false);
   const [slowMo, setSlowMo] = useState(false);
-  const [autoZoom, setAutoZoom] = useState(true);
   const [isRecording, setIsRecording] = useState(false);
   const [progress, setProgress] = useState<RecorderProgress>({
     elapsedMs: 0,
     durationMs: CLIP_DURATION_MS,
-    zoom: 1,
   });
   const [recordedClip, setRecordedClip] = useState<RecordedClip | null>(null);
   const [recordError, setRecordError] = useState<string | null>(null);
@@ -144,7 +143,6 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
     const recorder = new StageRecorder({
       stageEl: stageRef.current,
       durationMs: CLIP_DURATION_MS,
-      maxZoom: autoZoom ? 1.55 : 1,
       onProgress: (next) => setProgress(next),
       onComplete: (clip) => {
         setIsRecording(false);
@@ -297,27 +295,21 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 {slowMo ? "0.25×" : "1×"}
               </button>
 
+              <ThemeToggle />
+
               <button
                 type="button"
-                aria-pressed={autoZoom}
-                disabled={isRecording}
-                onClick={() => setAutoZoom((v) => !v)}
-                aria-label={
-                  autoZoom
-                    ? "Auto zoom on for recording"
-                    : "Auto zoom off for recording"
-                }
-                title="Toggle automatic click/drag zoom during recording"
-                className={`craft-ghost hit-expand inline-flex h-7 items-center rounded-[7px] px-2 text-[0.75rem] font-medium leading-none whitespace-nowrap ${
-                  autoZoom
-                    ? "text-[var(--color-text-primary)]"
-                    : "text-[var(--color-text-muted)]"
-                }`}
+                onClick={() => setCleanMode(true)}
+                aria-label="Enter clean capture view"
+                title="Clean capture view"
+                className="craft-ghost hit-expand inline-flex h-7 w-7 items-center justify-center rounded-[7px]"
               >
-                {autoZoom ? "Zoom" : "Static"}
+                <Maximize2
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0"
+                />
               </button>
-
-              <ThemeToggle />
 
               <span
                 aria-hidden="true"
@@ -328,47 +320,36 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 <button
                   type="button"
                   onClick={stopRecording}
-                  className="craft-btn hit-expand inline-flex h-7 items-center gap-2 rounded-[7px] ps-2 pe-2.5 text-[0.75rem] font-medium leading-none whitespace-nowrap"
+                  aria-label="Stop recording"
+                  className="craft-btn hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] ps-2 pe-2.5 text-[0.75rem] font-medium leading-none whitespace-nowrap"
                 >
                   <span
                     aria-hidden="true"
-                    className="h-2 w-2 rounded-full bg-[var(--color-status-danger-dot)]"
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--color-status-danger-dot)]"
                   />
                   <span className="font-mono tabular-nums">
                     {(progress.elapsedMs / 1000).toFixed(1)}s
                   </span>
-                  <span className="font-mono text-[0.6875rem] tabular-nums text-[var(--color-text-muted)]">
-                    {progress.zoom.toFixed(2)}×
-                  </span>
                   <Square
                     strokeWidth={2}
                     aria-hidden="true"
-                    className="h-3 w-3 fill-current text-[var(--color-text-primary)]"
+                    className="h-2.5 w-2.5 fill-current text-[var(--color-text-primary)]"
                   />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={startRecording}
-                  title="Record a 10s 16:9 clip with automatic zoom-in / zoom-out"
-                  className="craft-btn hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] ps-2 pe-2.5 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
+                  title="Record 10s 16:9 clip"
+                  className="craft-ghost hit-expand inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap text-[var(--color-text-primary)]"
                 >
                   <span
                     aria-hidden="true"
-                    className="h-2 w-2 rounded-full bg-[var(--color-status-danger-dot)]"
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--color-status-danger-dot)]"
                   />
-                  <span>Rec 10s</span>
+                  <span>Rec</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => setCleanMode(true)}
-                title="Enter clean 16:9 capture mode"
-                className="craft-ghost hit-expand inline-flex h-7 items-center rounded-[7px] px-2 text-[0.75rem] font-medium leading-none tracking-[-0.01em] whitespace-nowrap"
-              >
-                Capture
-              </button>
             </div>
           </header>
         )}
@@ -468,9 +449,9 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 >
                   <span
                     aria-hidden="true"
-                    className="h-2 w-2 rounded-full bg-[var(--color-status-danger-dot)]"
+                    className="h-1.5 w-1.5 rounded-full bg-[var(--color-status-danger-dot)]"
                   />
-                  <span>Rec 10s</span>
+                  <span>Rec</span>
                 </button>
               )}
 
