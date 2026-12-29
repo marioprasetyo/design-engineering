@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { MotionConfig } from "motion/react";
 import {
   ArrowLeft,
   ArrowUpRight,
   Eye,
   EyeOff,
+  Gauge,
   RotateCcw,
   Ruler,
 } from "lucide-react";
@@ -17,6 +19,7 @@ import {
 } from "@/experiments/types";
 import { getExperimentBySlug } from "@/experiments/registry";
 import { CopyButton } from "./copy-button";
+import { StudioContext } from "./studio-context";
 
 const BACKDROPS: { id: StudioBackdrop; label: string; className: string }[] = [
   { id: "light", label: "Light", className: "bg-[#F4F4F2]" },
@@ -38,9 +41,12 @@ export function RecordingStage({ meta }: RecordingStageProps) {
   );
   const [cleanMode, setCleanMode] = useState(false);
   const [showSpec, setShowSpec] = useState(false);
+  const [slowMo, setSlowMo] = useState(false);
   const [takeKey, setTakeKey] = useState(0);
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
   const stageRef = useRef<HTMLDivElement>(null);
+
+  const timeScale = slowMo ? 4 : 1;
 
   useEffect(() => {
     const el = stageRef.current;
@@ -83,6 +89,8 @@ export function RecordingStage({ meta }: RecordingStageProps) {
         setTakeKey((k) => k + 1);
       } else if (key === "s") {
         setShowSpec((v) => !v);
+      } else if (key === "m") {
+        setSlowMo((v) => !v);
       } else if (key === "b") {
         setBackdrop((current) => {
           const idx = BACKDROPS.findIndex((b) => b.id === current);
@@ -103,6 +111,10 @@ export function RecordingStage({ meta }: RecordingStageProps) {
     return null;
   }
 
+  const stageStyle = {
+    "--time-scale": timeScale,
+  } as CSSProperties;
+
   return (
     <div
       className={`min-h-screen transition-colors duration-200 [transition-timing-function:var(--ease-out)] ${
@@ -113,7 +125,11 @@ export function RecordingStage({ meta }: RecordingStageProps) {
           : "px-5 pb-20 pt-6 sm:px-8"
       }`}
     >
-      <div className={cleanMode ? "w-full max-w-[1120px]" : "mx-auto max-w-[1040px]"}>
+      <div
+        className={
+          cleanMode ? "w-full max-w-[1120px]" : "mx-auto max-w-[1040px]"
+        }
+      >
         {!cleanMode && (
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -162,6 +178,20 @@ export function RecordingStage({ meta }: RecordingStageProps) {
 
               <button
                 type="button"
+                onClick={() => setSlowMo((v) => !v)}
+                className={`tactile-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[12px] tabular-nums ${
+                  slowMo
+                    ? "text-[var(--ink-12)] ring-1 ring-[var(--ink-12)]/20"
+                    : "text-[var(--ink-10)]"
+                }`}
+                title="Toggle 0.25x slow-motion QA mode (M)"
+              >
+                <Gauge className="h-3.5 w-3.5" />
+                <span>{slowMo ? "0.25×" : "1×"}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setShowSpec((v) => !v)}
                 className={`tactile-btn inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium tracking-[-0.01em] ${
                   showSpec ? "text-[var(--ink-12)]" : "text-[var(--ink-10)]"
@@ -198,6 +228,8 @@ export function RecordingStage({ meta }: RecordingStageProps) {
         {/* Exact 16:9 X Recording Stage */}
         <section
           ref={stageRef}
+          style={stageStyle}
+          data-slow-mo={slowMo ? "true" : undefined}
           aria-label="16:9 interactive recording stage"
           className={`relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[14px] transition-colors duration-200 [transition-timing-function:var(--ease-out)] ${
             activeBackdrop.className
@@ -207,24 +239,43 @@ export function RecordingStage({ meta }: RecordingStageProps) {
               : "shadow-[var(--shadow-card)]"
           }`}
         >
-          {showSpec && stageSize.width > 0 && (
-            <div
-              className={`pointer-events-none absolute right-4 top-4 rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums ${
-                isDarkStage
-                  ? "bg-white/10 text-white/80 ring-1 ring-white/15"
-                  : "bg-[#1C1B19] text-white"
-              }`}
-            >
-              16:9 · {stageSize.width}×{stageSize.height}px
+          {(showSpec || slowMo) && stageSize.width > 0 && (
+            <div className="pointer-events-none absolute right-4 top-4 flex items-center gap-1.5">
+              {slowMo && (
+                <div
+                  className={`rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums ${
+                    isDarkStage
+                      ? "bg-[#00A6F4]/20 text-[#7DD3FC] ring-1 ring-[#00A6F4]/40"
+                      : "bg-[#1C1B19] text-white"
+                  }`}
+                >
+                  0.25× slow-mo
+                </div>
+              )}
+              {showSpec && (
+                <div
+                  className={`rounded-full px-2.5 py-1 font-mono text-[11px] tabular-nums ${
+                    isDarkStage
+                      ? "bg-white/10 text-white/80 ring-1 ring-white/15"
+                      : "bg-[#1C1B19] text-white"
+                  }`}
+                >
+                  16:9 · {stageSize.width}×{stageSize.height}px
+                </div>
+              )}
             </div>
           )}
 
-          <div
-            key={takeKey}
-            className="flex h-full w-full items-center justify-center p-6 sm:p-10"
-          >
-            <ExperimentComponent />
-          </div>
+          <StudioContext.Provider value={{ timeScale, slowMo }}>
+            <MotionConfig reducedMotion="user">
+              <div
+                key={takeKey}
+                className="flex h-full w-full items-center justify-center p-6 sm:p-10"
+              >
+                <ExperimentComponent />
+              </div>
+            </MotionConfig>
+          </StudioContext.Provider>
         </section>
 
         {cleanMode ? (
@@ -280,6 +331,12 @@ export function RecordingStage({ meta }: RecordingStageProps) {
                     C
                   </kbd>
                   <span>Capture</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--ink-3)] px-1 font-mono text-[11px] text-[var(--ink-12)]">
+                    M
+                  </kbd>
+                  <span>0.25× slow-mo</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <kbd className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[4px] bg-[var(--ink-3)] px-1 font-mono text-[11px] text-[var(--ink-12)]">

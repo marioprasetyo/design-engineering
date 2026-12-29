@@ -159,8 +159,10 @@ fs.writeFileSync(
   `"use client";
 
 import { useState } from "react";
+import { useStudioTimeScale } from "@/components/studio-context";
 
 export default function ${componentName}() {
+  const { timeScale } = useStudioTimeScale();
   const [active, setActive] = useState(false);
 
   return (
@@ -183,7 +185,12 @@ export default function ${componentName}() {
         </button>
       </div>
 
-      <div className="mt-4 flex h-36 items-center justify-center rounded-[10px] bg-[var(--ink-2)] text-[12px] text-[var(--ink-10)]">
+      <div
+        className="mt-4 flex h-36 items-center justify-center rounded-[10px] bg-[var(--ink-2)] text-[12px] text-[var(--ink-10)]"
+        style={{
+          transition: \`background-color \${200 * timeScale}ms var(--ease-out)\`,
+        }}
+      >
         {active ? "Crafted state active" : "Build your interaction here"}
       </div>
     </div>
@@ -203,13 +210,14 @@ fs.writeFileSync(
 
 ---
 
-## Recording Checklist
+## Recording & Craft Gate Checklist
 
+- [ ] Press \`M\` to inspect animation at \`0.25×\` slow-mo (check easing, flicker, alignment)
+- [ ] Subtraction check: remove any unnecessary border, label, or extra motion
 - [ ] Open \`/lab/${slug}\` and pick backdrop (\`B\`)
 - [ ] Press \`C\` for Clean Capture Mode
 - [ ] Press \`R\` before take to reset state
 - [ ] Hold 0.7s resting frame -> perform 1–2 deliberate actions -> settle 1.2s
-- [ ] Verify cursor motion is smooth and unhurried
 
 ---
 

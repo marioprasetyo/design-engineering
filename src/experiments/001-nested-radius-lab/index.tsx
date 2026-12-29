@@ -2,11 +2,13 @@
 
 import { useId, useState } from "react";
 import { motion } from "motion/react";
+import { useStudioTimeScale } from "@/components/studio-context";
 
 type RadiusMode = "naive" | "optical";
 
 export default function NestedRadiusLabExperiment() {
   const uid = useId();
+  const { timeScale } = useStudioTimeScale();
   const gridPatternId = `corner-grid-${uid}`;
   const [mode, setMode] = useState<RadiusMode>("optical");
   const [outerRadius, setOuterRadius] = useState(28);
@@ -53,7 +55,11 @@ export default function NestedRadiusLabExperiment() {
                 {active && (
                   <motion.span
                     layoutId={`radius-mode-pill-${uid}`}
-                    transition={{ type: "spring", duration: 0.4, bounce: 0.12 }}
+                    transition={{
+                      type: "spring",
+                      duration: 0.4 * timeScale,
+                      bounce: 0.12,
+                    }}
                     className="absolute inset-0 -z-10 rounded-[6px] bg-white shadow-[var(--shadow-button)]"
                   />
                 )}
@@ -91,9 +97,10 @@ export default function NestedRadiusLabExperiment() {
             }}
           >
             <div
-              className="flex h-[116px] flex-col justify-between bg-[#1C1B19] p-3.5 text-[#FAF9F7] transition-[border-radius] duration-200 [transition-timing-function:var(--ease-out)]"
+              className="flex h-[116px] flex-col justify-between bg-[#1C1B19] p-3.5 text-[#FAF9F7]"
               style={{
                 borderRadius: `${innerRadius}px`,
+                transition: `border-radius ${200 * timeScale}ms cubic-bezier(0.23, 1, 0.32, 1)`,
               }}
             >
               <div className="flex items-center justify-between">
@@ -180,7 +187,7 @@ export default function NestedRadiusLabExperiment() {
                 fill="#1C1B19"
                 fillOpacity="0.92"
                 style={{
-                  transition: "rx 200ms cubic-bezier(0.23, 1, 0.32, 1), ry 200ms cubic-bezier(0.23, 1, 0.32, 1)",
+                  transition: `rx ${200 * timeScale}ms cubic-bezier(0.23, 1, 0.32, 1), ry ${200 * timeScale}ms cubic-bezier(0.23, 1, 0.32, 1)`,
                 }}
               />
 

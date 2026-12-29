@@ -34,13 +34,14 @@ This automatically:
 | Key | Action |
 | :--- | :--- |
 | `C` | Toggle **Clean Capture Mode** (hides toolbar for crisp 16:9 screen recording) |
+| `M` | Toggle **0.25× Slow-Mo QA Mode** (inspired by `interfaces.dev` Issue 10) |
 | `R` | Reset / remount the experiment for a clean take |
 | `B` | Cycle studio backdrop (`Light` / `Paper` / `Dark` / `Grid`) |
 | `S` | Toggle live stage dimension badge (`16:9 · W×H`) |
 
 ## Structure
 
-- [PLAN.md](./PLAN.md) — Research teardown (`@batukrskl`, `@andreaskruszaki`, `@MarioPrstyo`), positioning, weekly rhythm, 30-day roadmap, and recording SOP.
+- [PLAN.md](./PLAN.md) — Research teardown (`@batukrskl`, `@andreaskruszaki`, `interfaces.dev` Issues 01–21, `@MarioPrstyo`), positioning, weekly rhythm, 30-day curriculum, and recording SOP.
 - `src/app/page.tsx` — 2-column craft gallery with live previews and category filters.
 - `src/app/lab/[slug]/page.tsx` — Dedicated 16:9 recording stage & snippet viewer.
 - `src/experiments/` — Numbered daily experiments (`001-...`, `002-...`).
