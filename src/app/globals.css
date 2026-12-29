@@ -45,22 +45,29 @@
   --pink-light: oklch(0.58 0.21 350);
   --pink-dark: oklch(0.66 0.2 350);
 
-  /* Tier 2 — Semantic Role Tokens (Light) */
+  /* Tier 2 — Semantic Role Tokens (Light — warm stone) */
   --color-bg-page: var(--gray-2);
-  --color-bg-bezel: oklch(0.955 0.003 85);
+  --color-bg-bezel: var(--gray-2);
   --color-bg-surface: oklch(1 0 0);
   --color-bg-subtle: var(--gray-2);
   --color-bg-control: var(--gray-3);
   --color-bg-control-hover: var(--gray-4);
-  --color-bg-stage: oklch(0.985 0.002 85);
-  --color-stage-dot: oklch(0.205 0.005 85 / 0.12);
+  --color-bg-stage: oklch(0.988 0.002 85);
+  --color-stage-dot: oklch(0.205 0.005 85 / 0.11);
   --color-bg-capture: var(--gray-3);
   --color-bg-specimen-dark: var(--gray-12);
 
   --color-border-outer: oklch(0.205 0.005 85 / 0.055);
-  --color-border-subtle: oklch(0.205 0.005 85 / 0.09);
-  --color-border-inner: oklch(0.205 0.005 85 / 0.14);
-  --color-border-control: oklch(0.205 0.005 85 / 0.18);
+  --color-border-subtle: oklch(0.205 0.005 85 / 0.08);
+  --color-border-inner: oklch(0.205 0.005 85 / 0.1);
+  --color-border-control: oklch(0.205 0.005 85 / 0.16);
+
+  /* Crisp 0 0 0 1px rings (no drop shadow blur) */
+  --ring-outer: 0 0 0 1px var(--color-border-outer);
+  --ring-inner: 0 0 0 1px var(--color-border-inner);
+  --ring-inner-hover: 0 0 0 1px var(--color-border-control);
+  --ring-control: 0 0 0 1px var(--color-border-inner);
+  --ring-control-hover: 0 0 0 1px var(--color-border-control);
 
   --color-text-primary: var(--gray-12);
   --color-text-secondary: var(--gray-11);
@@ -86,17 +93,17 @@
 
   --color-guide-line: var(--pink-light);
 
-  /* Thumbnail semantic tokens (Light) */
-  --color-thumb-bg: oklch(0.958 0.003 85);
-  --color-thumb-grid: oklch(0.205 0.005 85 / 0.055);
-  --color-thumb-outer-fill: oklch(1 0 0);
-  --color-thumb-outer-stroke: oklch(0.205 0.005 85 / 0.14);
-  --color-thumb-inner-fill: oklch(0.968 0.003 85);
-  --color-thumb-inner-stroke: oklch(0.205 0.005 85 / 0.12);
+  /* Thumbnail semantic tokens (Light — seamless with card surface) */
+  --color-thumb-bg: oklch(1 0 0);
+  --color-thumb-grid: oklch(0.205 0.005 85 / 0.05);
+  --color-thumb-outer-fill: oklch(0.982 0.002 85);
+  --color-thumb-outer-stroke: oklch(0.205 0.005 85 / 0.12);
+  --color-thumb-inner-fill: oklch(0.955 0.003 85);
+  --color-thumb-inner-stroke: oklch(0.205 0.005 85 / 0.11);
   --color-thumb-pill-bg: oklch(1 0 0);
   --color-thumb-pill-stroke: oklch(0.205 0.005 85 / 0.12);
   --color-thumb-accent: var(--blue-light);
-  --color-thumb-accent-ring: oklch(0.52 0.16 245 / 0.15);
+  --color-thumb-accent-ring: oklch(0.52 0.16 245 / 0.14);
   --color-thumb-text: var(--gray-12);
   --color-thumb-muted: var(--gray-10);
   --color-thumb-eq-bg: oklch(1 0 0);
@@ -132,25 +139,31 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Dedicated Dark Mode Palette (single .dark switching mechanism per better-colors) */
+/* Dedicated Dark Mode Palette — warm matte charcoal (hue 70deg, distinct from cold #101010) */
 .dark {
   color-scheme: dark;
 
-  --color-bg-page: oklch(0.135 0.003 260);
-  --color-bg-bezel: oklch(0.155 0.003 260);
-  --color-bg-surface: oklch(0.178 0.004 260);
-  --color-bg-subtle: oklch(0.152 0.003 260);
-  --color-bg-control: oklch(0.22 0.004 260);
-  --color-bg-control-hover: oklch(0.26 0.005 260);
-  --color-bg-stage: oklch(0.165 0.003 260);
-  --color-stage-dot: oklch(1 0 0 / 0.09);
-  --color-bg-capture: oklch(0.11 0.003 260);
-  --color-bg-specimen-dark: oklch(0.13 0.003 260);
+  --color-bg-page: oklch(0.14 0.004 70);
+  --color-bg-bezel: oklch(0.14 0.004 70);
+  --color-bg-surface: oklch(0.172 0.005 70);
+  --color-bg-subtle: oklch(0.154 0.004 70);
+  --color-bg-control: oklch(0.215 0.005 70);
+  --color-bg-control-hover: oklch(0.255 0.006 70);
+  --color-bg-stage: oklch(0.168 0.005 70);
+  --color-stage-dot: oklch(1 0 0 / 0.08);
+  --color-bg-capture: oklch(0.115 0.003 70);
+  --color-bg-specimen-dark: oklch(0.132 0.004 70);
 
   --color-border-outer: oklch(1 0 0 / 0.05);
-  --color-border-subtle: oklch(1 0 0 / 0.085);
-  --color-border-inner: oklch(1 0 0 / 0.135);
-  --color-border-control: oklch(1 0 0 / 0.18);
+  --color-border-subtle: oklch(1 0 0 / 0.075);
+  --color-border-inner: oklch(1 0 0 / 0.095);
+  --color-border-control: oklch(1 0 0 / 0.16);
+
+  --ring-outer: 0 0 0 1px var(--color-border-outer);
+  --ring-inner: 0 0 0 1px var(--color-border-inner);
+  --ring-inner-hover: 0 0 0 1px var(--color-border-control);
+  --ring-control: 0 0 0 1px var(--color-border-inner);
+  --ring-control-hover: 0 0 0 1px var(--color-border-control);
 
   --color-text-primary: oklch(0.955 0.003 85);
   --color-text-secondary: oklch(0.78 0.005 85);
@@ -170,20 +183,20 @@
 
   --color-guide-line: var(--pink-dark);
 
-  /* Thumbnail semantic tokens (Dark) */
-  --color-thumb-bg: var(--obsidian-2);
+  /* Thumbnail semantic tokens (Dark — seamless with warm-obsidian card) */
+  --color-thumb-bg: oklch(0.172 0.005 70);
   --color-thumb-grid: oklch(1 0 0 / 0.045);
-  --color-thumb-outer-fill: oklch(0.22 0.004 260);
-  --color-thumb-outer-stroke: oklch(1 0 0 / 0.14);
-  --color-thumb-inner-fill: oklch(0.155 0.004 260);
-  --color-thumb-inner-stroke: oklch(1 0 0 / 0.12);
-  --color-thumb-pill-bg: oklch(0.24 0.005 260);
-  --color-thumb-pill-stroke: oklch(1 0 0 / 0.12);
+  --color-thumb-outer-fill: oklch(0.21 0.005 70);
+  --color-thumb-outer-stroke: oklch(1 0 0 / 0.12);
+  --color-thumb-inner-fill: oklch(0.148 0.004 70);
+  --color-thumb-inner-stroke: oklch(1 0 0 / 0.1);
+  --color-thumb-pill-bg: oklch(0.225 0.005 70);
+  --color-thumb-pill-stroke: oklch(1 0 0 / 0.11);
   --color-thumb-accent: var(--blue-dark);
   --color-thumb-accent-ring: oklch(0.67 0.165 235 / 0.18);
   --color-thumb-text: oklch(0.95 0.003 85);
   --color-thumb-muted: oklch(0.68 0.006 85);
-  --color-thumb-eq-bg: oklch(0.21 0.004 260);
+  --color-thumb-eq-bg: oklch(0.2 0.005 70);
   --color-thumb-eq-stroke: oklch(1 0 0 / 0.08);
   --color-thumb-eq-fg: oklch(0.78 0.005 85);
 
@@ -256,21 +269,21 @@ body {
   transform: translateY(0);
 }
 
-/* Flat hairline controls & double-bezel surfaces (interfaces.dev / Antigravity style — no drop shadows) */
+/* Zero-seam 0 0 0 1px ring controls & concentric double-bezel (18px outer / 5px groove / 13px inner) */
 .craft-btn {
   position: relative;
   background-color: var(--color-bg-surface);
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--ring-control);
   -webkit-tap-highlight-color: transparent;
-  transition-property: transform, border-color, background-color, color;
+  transition-property: transform, box-shadow, background-color, color;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .craft-btn:not(:disabled):hover {
-    border-color: var(--color-border-control);
+    box-shadow: var(--ring-control-hover);
   }
 }
 
@@ -287,7 +300,6 @@ body {
   position: relative;
   background-color: var(--color-accent-solid);
   color: var(--color-accent-contrast);
-  border: 1px solid transparent;
   -webkit-tap-highlight-color: transparent;
   transition-property: transform, background-color;
   transition-duration: 150ms;
@@ -313,7 +325,6 @@ body {
   position: relative;
   background-color: transparent;
   color: var(--color-text-muted);
-  border: 1px solid transparent;
   -webkit-tap-highlight-color: transparent;
   transition-property: transform, background-color, color;
   transition-duration: 150ms;
@@ -340,39 +351,48 @@ body {
   }
 }
 
-/* Single hairline card */
+/* Single zero-seam hairline ring card */
 .craft-card {
   background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--ring-inner);
 }
 
-/* Concentric double-bezel frame: whisper-faint outer halo, crisp defined inner border */
+/* Signature concentric double-bezel: 18px outer = 13px inner + 5px page-matched groove */
 .craft-bezel {
   background-color: var(--color-bg-bezel);
-  border: 1px solid var(--color-border-outer);
-  border-radius: 17px;
-  padding: 6px;
-  transition-property: border-color, transform;
+  box-shadow: var(--ring-outer);
+  border-radius: 18px;
+  padding: 5px;
+  transition-property: box-shadow, transform;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
 }
 
 .craft-bezel-inner {
   background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border-inner);
-  border-radius: 10px;
-  transition-property: border-color;
+  box-shadow: var(--ring-inner);
+  border-radius: 13px;
+  transition-property: box-shadow;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   a.craft-bezel:hover {
-    border-color: var(--color-border-subtle);
+    box-shadow: var(--ring-inner);
   }
 
   a.craft-bezel:hover .craft-bezel-inner {
-    border-color: var(--color-border-control);
+    box-shadow: var(--ring-inner-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  .craft-btn,
+  .craft-card,
+  .craft-bezel,
+  .craft-bezel-inner {
+    border: 1px solid CanvasText;
   }
 }
 

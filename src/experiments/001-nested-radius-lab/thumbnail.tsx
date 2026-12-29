@@ -3,28 +3,30 @@
 import { useId } from "react";
 
 /**
- * Adaptive Light/Dark 16:9 editorial cover thumbnail for Day 001 (Optical nested radius).
- * Mathematically exact concentric geometry: outer R = 44, padding = 20, inner R = 24.
+ * Adaptive Light/Dark 16:9 cover thumbnail for Day 001 (Optical nested radius).
+ * Centered with generous margins and exact concentric geometry: R_out = 40, pad = 18, R_in = 22.
  */
 export default function NestedRadiusThumbnail() {
   const uid = useId();
   const gridId = `thumb-grid-${uid}`;
+  const fadeId = `thumb-fade-${uid}`;
+  const maskId = `thumb-mask-${uid}`;
 
-  const outerX = 76;
-  const outerY = 44;
-  const outerW = 328;
-  const outerH = 260;
-  const outerR = 44;
+  const outerX = 88;
+  const outerY = 42;
+  const outerW = 304;
+  const outerH = 192;
+  const outerR = 40;
 
-  const pad = 20;
+  const pad = 18;
   const innerX = outerX + pad;
   const innerY = outerY + pad;
   const innerW = outerW - pad * 2;
   const innerH = outerH - pad * 2;
-  const innerR = outerR - pad; // 24
+  const innerR = outerR - pad; // 22
 
-  const cx = outerX + outerR; // 120
-  const cy = outerY + outerR; // 88
+  const cx = outerX + outerR; // 128
+  const cy = outerY + outerR; // 82
 
   const diag = Math.SQRT1_2;
   const outerArcX = cx - outerR * diag;
@@ -49,12 +51,24 @@ export default function NestedRadiusThumbnail() {
               strokeWidth="1"
             />
           </pattern>
+          <radialGradient id={fadeId} cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="white" stopOpacity="1" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
+          </radialGradient>
+          <mask id={maskId}>
+            <rect width="480" height="270" fill={`url(#${fadeId})`} />
+          </mask>
         </defs>
 
-        {/* Adaptive drafting grid */}
-        <rect width="480" height="270" fill={`url(#${gridId})`} />
+        {/* Softly vignetted drafting grid so edges stay quiet */}
+        <rect
+          width="480"
+          height="270"
+          fill={`url(#${gridId})`}
+          mask={`url(#${maskId})`}
+        />
 
-        {/* Outer rounded surface (R = 44) */}
+        {/* Outer rounded surface (R = 40) */}
         <rect
           x={outerX}
           y={outerY}
@@ -64,10 +78,10 @@ export default function NestedRadiusThumbnail() {
           ry={outerR}
           fill="var(--color-thumb-outer-fill)"
           stroke="var(--color-thumb-outer-stroke)"
-          strokeWidth="1.25"
+          strokeWidth="1"
         />
 
-        {/* Inner concentric surface (R = 24 = 44 - 20) */}
+        {/* Inner concentric surface (R = 22 = 40 - 18) */}
         <rect
           x={innerX}
           y={innerY}
@@ -77,20 +91,7 @@ export default function NestedRadiusThumbnail() {
           ry={innerR}
           fill="var(--color-thumb-inner-fill)"
           stroke="var(--color-thumb-inner-stroke)"
-          strokeWidth="1.25"
-        />
-
-        {/* Subtle corner tangent bounding box */}
-        <rect
-          x={outerX}
-          y={outerY}
-          width={outerR}
-          height={outerR}
-          fill="none"
-          stroke="var(--color-guide-line)"
-          strokeOpacity="0.4"
           strokeWidth="1"
-          strokeDasharray="3 3"
         />
 
         {/* Concentric quarter-arc highlights */}
@@ -109,14 +110,14 @@ export default function NestedRadiusThumbnail() {
           strokeLinecap="round"
         />
 
-        {/* Radial vector from shared center through both arcs */}
+        {/* Radial guide & exact constant gap segment */}
         <line
           x1={cx}
           y1={cy}
           x2={outerArcX}
           y2={outerArcY}
           stroke="var(--color-guide-line)"
-          strokeOpacity="0.65"
+          strokeOpacity="0.55"
           strokeWidth="1"
           strokeDasharray="2.5 2.5"
         />
@@ -126,7 +127,7 @@ export default function NestedRadiusThumbnail() {
           x2={innerArcX}
           y2={innerArcY}
           stroke="var(--color-guide-line)"
-          strokeWidth="2"
+          strokeWidth="1.75"
           strokeLinecap="round"
         />
 
@@ -134,39 +135,13 @@ export default function NestedRadiusThumbnail() {
         <circle
           cx={cx}
           cy={cy}
-          r="9"
+          r="8.5"
           fill="var(--color-thumb-accent-ring)"
           className="transition-transform duration-200 [transform-box:fill-box] [transform-origin:center] [transition-timing-function:var(--ease-out)] group-hover:scale-125"
         />
-        <circle cx={cx} cy={cy} r="3.25" fill="var(--color-thumb-accent)" />
+        <circle cx={cx} cy={cy} r="3" fill="var(--color-thumb-accent)" />
 
-        {/* Left horizontal padding caliper (20px) */}
-        <line
-          x1={outerX + 1}
-          y1={154}
-          x2={innerX - 1}
-          y2={154}
-          stroke="var(--color-guide-line)"
-          strokeWidth="1.25"
-        />
-        <line
-          x1={outerX + 1}
-          y1={149}
-          x2={outerX + 1}
-          y2={159}
-          stroke="var(--color-guide-line)"
-          strokeWidth="1.25"
-        />
-        <line
-          x1={innerX - 1}
-          y1={149}
-          x2={innerX - 1}
-          y2={159}
-          stroke="var(--color-guide-line)"
-          strokeWidth="1.25"
-        />
-
-        {/* Top vertical padding caliper (20px) */}
+        {/* Top padding caliper (18px) */}
         <line
           x1={240}
           y1={outerY + 1}
@@ -176,24 +151,24 @@ export default function NestedRadiusThumbnail() {
           strokeWidth="1.25"
         />
         <line
-          x1={235}
+          x1={236}
           y1={outerY + 1}
-          x2={245}
+          x2={244}
           y2={outerY + 1}
           stroke="var(--color-guide-line)"
           strokeWidth="1.25"
         />
         <line
-          x1={235}
+          x1={236}
           y1={innerY - 1}
-          x2={245}
+          x2={244}
           y2={innerY - 1}
           stroke="var(--color-guide-line)"
           strokeWidth="1.25"
         />
 
         {/* Padding dimension pill */}
-        <g transform="translate(226, 20)">
+        <g transform="translate(226, 17)">
           <rect
             width="28"
             height="18"
@@ -209,12 +184,12 @@ export default function NestedRadiusThumbnail() {
             fontWeight="500"
             fontFamily="var(--font-mono)"
           >
-            20
+            18
           </text>
         </g>
 
         {/* Outer radius pill */}
-        <g transform="translate(22, 66)">
+        <g transform="translate(34, 64)">
           <rect
             width="42"
             height="20"
@@ -232,12 +207,12 @@ export default function NestedRadiusThumbnail() {
             fontWeight="500"
             fontFamily="var(--font-mono)"
           >
-            R 44
+            R 40
           </text>
         </g>
 
         {/* Inner radius pill */}
-        <g transform="translate(136, 80)">
+        <g transform="translate(144, 72)">
           <rect
             width="42"
             height="20"
@@ -255,16 +230,16 @@ export default function NestedRadiusThumbnail() {
             fontWeight="500"
             fontFamily="var(--font-mono)"
           >
-            R 24
+            R 22
           </text>
         </g>
 
-        {/* Typographic specimen inside inner card */}
+        {/* Quiet typographic specimen inside inner card */}
         <text
-          x="120"
-          y="168"
+          x="130"
+          y="152"
           fill="var(--color-thumb-text)"
-          fontSize="14"
+          fontSize="13.5"
           fontWeight="500"
           letterSpacing="-0.015em"
           fontFamily="var(--font-sans)"
@@ -272,36 +247,14 @@ export default function NestedRadiusThumbnail() {
           Concentric corners
         </text>
         <text
-          x="120"
-          y="190"
+          x="130"
+          y="173"
           fill="var(--color-thumb-muted)"
-          fontSize="11.5"
+          fontSize="11"
           fontFamily="var(--font-mono)"
         >
-          inner = outer − padding
+          40 − 18 = 22px
         </text>
-
-        {/* Equation tag */}
-        <g transform="translate(278, 212)">
-          <rect
-            width="86"
-            height="22"
-            rx="6"
-            fill="var(--color-thumb-eq-bg)"
-            stroke="var(--color-thumb-eq-stroke)"
-            strokeWidth="1"
-          />
-          <text
-            x="43"
-            y="14.5"
-            textAnchor="middle"
-            fill="var(--color-thumb-eq-fg)"
-            fontSize="10"
-            fontFamily="var(--font-mono)"
-          >
-            44 − 20 = 24
-          </text>
-        </g>
       </svg>
     </div>
   );

@@ -88,11 +88,11 @@ export function GalleryClient() {
                 className="craft-bezel group flex min-w-0 flex-col active:scale-[0.99]"
               >
                 <div className="craft-bezel-inner flex min-w-0 flex-col overflow-hidden">
-                  {/* Dedicated 16:9 cover thumbnail */}
+                  {/* Seamless 16:9 cover thumbnail — no hard horizontal divider */}
                   <div
                     aria-hidden="true"
                     inert={true}
-                    className={`relative flex aspect-video w-full items-center justify-center overflow-hidden border-b border-[var(--color-border-subtle)] ${
+                    className={`relative flex aspect-video w-full items-center justify-center overflow-hidden ${
                       Thumbnail
                         ? "bg-[var(--color-thumb-bg)]"
                         : "bg-[var(--color-bg-stage)]"
@@ -108,7 +108,7 @@ export function GalleryClient() {
                   </div>
 
                   {/* Single quiet metadata row */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+                  <div className="flex items-center justify-between gap-3 px-4 pb-3.5 pt-1">
                     <div className="flex min-w-0 items-baseline gap-2.5">
                       <span className="shrink-0 font-mono text-[0.75rem] leading-none tabular-nums text-[var(--color-text-muted)]">
                         {meta.day}
