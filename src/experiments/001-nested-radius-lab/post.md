@@ -3,7 +3,7 @@
 - **Slug:** `nested-radius-lab`
 - **Lab URL:** `http://localhost:3000/lab/nested-radius-lab`
 - **Skill:** `skills/nested-radius-lab/SKILL.md`
-- **Install:** `npx skills add marioprasetyo/design-engineering --skill nested-radius-lab`
+- **Install:** `npx skills add marioprasetyo/skills --skill nested-radius-lab`
 - **Clip:** 16:9 · 8s · 60fps · visible cursor
 
 ---
@@ -27,7 +27,7 @@ Subtract padding from outer radius so both arcs share one center:
 `border-radius: max(0px, calc(var(--r-outer) - var(--pad)))`
 
 Install this rule for your agent:
-`npx skills add marioprasetyo/design-engineering --skill nested-radius-lab`
+`npx skills add marioprasetyo/skills --skill nested-radius-lab`
 
 ---
 

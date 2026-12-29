@@ -2,10 +2,10 @@ export const SITE = {
   author: "Mario Prasetyo",
   xHandle: "@MarioPrstyo",
   xUrl: "https://x.com/MarioPrstyo",
-  /** Update this single slug once you push to GitHub */
   githubRepo: "marioprasetyo/design-engineering",
+  skillsRepo: "marioprasetyo/skills",
 } as const;
 
 export function getSkillInstallCommand(slug: string) {
-  return `npx skills add ${SITE.githubRepo} --skill ${slug}`;
+  return `npx skills add ${SITE.skillsRepo} --skill ${slug}`;
 }

@@ -25,10 +25,14 @@ This generates:
 1. `src/experiments/00X-<slug>/index.tsx` — interactive component
 2. `src/experiments/00X-<slug>/meta.ts` — metadata + snippet
 3. `src/experiments/00X-<slug>/post.md` — X draft with `npx skills` install line
-4. `skills/<slug>/SKILL.md` — installable agent skill (`npx skills add marioprasetyo/design-engineering --skill <slug>`)
+4. `skills/<slug>/SKILL.md` — installable agent skill (`npx skills add marioprasetyo/skills --skill <slug>`)
 5. Updates `src/experiments/registry.ts`
 
-> Update `githubRepo` in `src/lib/site.ts` (and `GITHUB_REPO` in `scripts/new-day.mjs`) if you push under a different GitHub repo slug.
+Sync all skills to [`marioprasetyo/skills`](https://github.com/marioprasetyo/skills):
+
+```bash
+pnpm sync-skills
+```
 
 ## Studio Shortcuts (`/lab/[slug]`)
 

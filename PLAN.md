@@ -167,7 +167,7 @@ Before exporting any daily clip, pass these 4 checks in 60 seconds:
 Every daily experiment auto-generates `skills/<slug>/SKILL.md` so anyone designing with Claude, Cursor, Codex, or Antigravity can install your craft rule in one command:
 
 ```bash
-npx skills add marioprasetyo/design-engineering --skill <slug>
+npx skills add marioprasetyo/skills --skill <slug>
 ```
 
 Keep gallery & post copy razor-short (max 1 line, zero eyebrow filler, zero AI fluff).
@@ -181,7 +181,7 @@ day 001 / <slug>
 `<exact CSS/code>`
 
 Install for your agent:
-`npx skills add marioprasetyo/design-engineering --skill <slug>`
+`npx skills add marioprasetyo/skills --skill <slug>`
 ```
 
 ### Template B — Andreas Style (Punchy CSS / Craft Tip)
@@ -190,7 +190,7 @@ Design engineering tip: <what breaks in most UIs>
 
 <1-line explanation of the fix> `<exact CSS/property>`
 
-Skill: `npx skills add marioprasetyo/design-engineering --skill <slug>`
+Skill: `npx skills add marioprasetyo/skills --skill <slug>`
 ```
 
 ### Template C — Interfaces / Taste Comparison
@@ -201,5 +201,5 @@ Left: <naive implementation>
 Right: <crafted implementation>
 
 <1-line principle>. Install as an agent skill:
-`npx skills add marioprasetyo/design-engineering --skill <slug>`
+`npx skills add marioprasetyo/skills --skill <slug>`
 ```

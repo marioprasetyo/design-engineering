@@ -6,7 +6,7 @@ const ROOT = process.cwd();
 const EXPERIMENTS_DIR = path.join(ROOT, "src", "experiments");
 const SKILLS_DIR = path.join(ROOT, "skills");
 const REGISTRY_FILE = path.join(EXPERIMENTS_DIR, "registry.ts");
-const GITHUB_REPO = "marioprasetyo/design-engineering";
+const SKILLS_REPO = "marioprasetyo/skills";
 
 const VALID_CATEGORIES = [
   "tip",
@@ -144,7 +144,7 @@ fs.mkdirSync(targetDir, { recursive: true });
 
 const skillDir = path.join(SKILLS_DIR, slug);
 fs.mkdirSync(skillDir, { recursive: true });
-const installCmd = `npx skills add ${GITHUB_REPO} --skill ${slug}`;
+const installCmd = `npx skills add ${SKILLS_REPO} --skill ${slug}`;
 
 const componentName = `${toPascal(slug)}Experiment`;
 
