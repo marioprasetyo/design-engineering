@@ -9,6 +9,10 @@ export const meta: ExperimentMeta = {
   category: "system",
   date: "2026-12-29",
   defaultBackdrop: "light",
+  video: {
+    light: "/videos/optical-button-padding-light.mp4",
+    dark: "/videos/optical-button-padding-dark.mp4",
+  },
   snippet: {
     label: "Optical padding CSS",
     language: "css",
