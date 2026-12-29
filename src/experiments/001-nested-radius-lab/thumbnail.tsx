@@ -234,10 +234,10 @@ export default function NestedRadiusThumbnail() {
           </text>
         </g>
 
-        {/* Quiet typographic specimen inside inner card */}
+        {/* Bottom-left typographic specimen inside inner card */}
         <text
-          x="130"
-          y="152"
+          x={innerX + 18}
+          y={innerY + innerH - 34}
           fill="var(--color-thumb-text)"
           fontSize="13.5"
           fontWeight="500"
@@ -247,8 +247,8 @@ export default function NestedRadiusThumbnail() {
           Concentric corners
         </text>
         <text
-          x="130"
-          y="173"
+          x={innerX + 18}
+          y={innerY + innerH - 16}
           fill="var(--color-thumb-muted)"
           fontSize="11"
           fontFamily="var(--font-mono)"
