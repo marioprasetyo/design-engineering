@@ -389,7 +389,10 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
               } ${showGrid ? "studio-dot-grid" : "bg-[var(--color-bg-stage)]"}`}
             >
               {slowMo && (
-                <div className="pointer-events-none absolute end-3 top-3 z-10 sm:end-4 sm:top-4">
+                <div
+                  data-capture-hide="true"
+                  className="pointer-events-none absolute end-3 top-3 z-10 sm:end-4 sm:top-4"
+                >
                   <div className="rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-2.5 py-1 font-mono text-[0.6875rem] leading-none tabular-nums whitespace-nowrap text-[var(--color-text-primary)]">
                     0.25× slow motion
                   </div>
