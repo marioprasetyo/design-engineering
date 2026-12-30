@@ -8,7 +8,12 @@ import {
   type FormEvent,
   type MouseEvent,
 } from "react";
-import { ArrowUp, Check, Mic, Paperclip, Plus } from "lucide-react";
+import {
+  MicrophoneIcon,
+  PaperClipIcon,
+  PlusIcon,
+} from "@heroicons/react/24/outline";
+import { ArrowUpIcon, CheckIcon } from "@heroicons/react/20/solid";
 import { useStudioTimeScale } from "@/components/studio-context";
 
 type HanabiKind = "kamuro" | "botan" | "senrin" | "ring" | "palm" | "message";
@@ -1434,7 +1439,7 @@ export default function HanabiComposerExperiment() {
                     : "hover:bg-black/[0.06] hover:text-black"
                 }`}
               >
-                <Plus
+                <PlusIcon
                   strokeWidth={1.75}
                   aria-hidden="true"
                   className="h-4 w-4"
@@ -1455,10 +1460,10 @@ export default function HanabiComposerExperiment() {
                     : "hover:bg-black/[0.06] hover:text-black"
                 }`}
               >
-                <Paperclip
+                <PaperClipIcon
                   strokeWidth={1.75}
                   aria-hidden="true"
-                  className="h-3.5 w-3.5"
+                  className="h-4 w-4"
                 />
               </button>
             </div>
@@ -1479,10 +1484,10 @@ export default function HanabiComposerExperiment() {
                     : "hover:bg-black/[0.06] hover:text-black"
                 }`}
               >
-                <Mic
+                <MicrophoneIcon
                   strokeWidth={1.75}
                   aria-hidden="true"
-                  className="h-3.5 w-3.5"
+                  className="h-4 w-4"
                 />
               </button>
 
@@ -1504,8 +1509,7 @@ export default function HanabiComposerExperiment() {
                     sent ? "icon-swap-hidden" : "icon-swap-visible"
                   }`}
                 >
-                  <ArrowUp
-                    strokeWidth={2}
+                  <ArrowUpIcon
                     aria-hidden="true"
                     className="h-4 w-4"
                   />
@@ -1515,8 +1519,7 @@ export default function HanabiComposerExperiment() {
                     sent ? "icon-swap-visible" : "icon-swap-hidden"
                   }`}
                 >
-                  <Check
-                    strokeWidth={2.25}
+                  <CheckIcon
                     aria-hidden="true"
                     className="h-4 w-4"
                   />
