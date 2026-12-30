@@ -169,37 +169,11 @@ function sampleStops(
   return [last[0], last[1], last[2]];
 }
 
-// Atmospheric sky stops (Daylight → Golden Hour → Dusk → Warm Obsidian Night)
-const ZENITH_STOPS = [
-  [0.0, [250, 249, 246]],
-  [0.28, [238, 224, 208]],
-  [0.54, [96, 102, 134]],
-  [0.78, [30, 30, 42]],
-  [1.0, [20, 19, 18]],
-] as const;
-
-const HORIZON_STOPS = [
-  [0.0, [250, 249, 246]],
-  [0.26, [252, 214, 158]],
-  [0.52, [230, 126, 86]],
-  [0.74, [72, 42, 52]],
-  [0.92, [26, 22, 22]],
-  [1.0, [20, 19, 18]],
-] as const;
-
-const GROUND_STOPS = [
-  [0.0, [250, 249, 246]],
-  [0.32, [242, 234, 224]],
-  [0.58, [94, 82, 78]],
-  [0.82, [26, 24, 23]],
-  [1.0, [20, 19, 18]],
-] as const;
-
+// Clean monochrome-to-warm-ivory solar palette (zero orange sky wash)
 const SUN_DISC_STOPS = [
-  [0.0, [255, 244, 196]],
-  [0.36, [252, 204, 102]],
-  [0.68, [249, 118, 68]],
-  [0.95, [225, 76, 72]],
+  [0.0, [246, 232, 190]],
+  [0.5, [248, 238, 206]],
+  [1.0, [242, 224, 178]],
 ] as const;
 
 const DAY_HOLD_MS = 550;
@@ -804,7 +778,6 @@ export default function HanabiComposerExperiment() {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       const { horizonY, leftX, rightX } = composerBoundsRef.current;
-      const horizonFrac = clamp01(horizonY / Math.max(1, h));
 
       // Advance Light-mode New Year's story: Daylight → Sunset → Hanabi "Happy New Year 2027" → Sunrise → Daylight
       if (!siteIsDarkRef.current) {
@@ -867,34 +840,17 @@ export default function HanabiComposerExperiment() {
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, w, h);
 
-      // 2. Render canvas sky atmosphere when in Light mode (Sunset → Night → Sunrise)
+      // 2. Clean Light → Black canvas transition (zero orange wash, zero horizon seam)
       if (!siteIsDarkRef.current) {
-        const skyAlpha = clamp01((p - 0.04) / 0.36);
-        if (skyAlpha > 0.005) {
-          const zenith = sampleStops(ZENITH_STOPS, p);
-          const horizon = sampleStops(HORIZON_STOPS, p);
-          const ground = sampleStops(GROUND_STOPS, p);
-
-          const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-          skyGrad.addColorStop(
-            0,
-            `rgba(${zenith[0]}, ${zenith[1]}, ${zenith[2]}, ${skyAlpha.toFixed(3)})`
-          );
-          skyGrad.addColorStop(
-            clamp01(horizonFrac + 0.04),
-            `rgba(${horizon[0]}, ${horizon[1]}, ${horizon[2]}, ${skyAlpha.toFixed(3)})`
-          );
-          skyGrad.addColorStop(
-            1,
-            `rgba(${ground[0]}, ${ground[1]}, ${ground[2]}, ${skyAlpha.toFixed(3)})`
-          );
-          ctx.fillStyle = skyGrad;
+        const darkAlpha = easeInOutCubic(clamp01(p));
+        if (darkAlpha > 0.003) {
+          ctx.fillStyle = `rgba(20, 19, 18, ${darkAlpha.toFixed(4)})`;
           ctx.fillRect(0, 0, w, h);
         }
 
-        // 3. Render Sun on a clean semicircle arc hugging the composer (no track line):
-        //    - Sunset ("Matahari Terbenam"): rises from behind LEFT edge of composer → arches over top → sets behind RIGHT edge
-        //    - Sunrise ("Matahari Terbit" — exact reverse): emerges from RIGHT edge → arches back over top → vanishes behind LEFT edge
+        // 3. Render minimal luminous Sun on the exact corner-to-corner dome arc hugging the composer:
+        //    - Sunset: top-left corner → low arch over center → top-right corner
+        //    - Sunrise (reverse): top-right corner → arch back → top-left corner, then disappears cleanly
         if (
           (skyPhaseRef.current === "sunset" ||
             skyPhaseRef.current === "sunrise") &&
@@ -905,62 +861,33 @@ export default function HanabiComposerExperiment() {
           const rx = Math.max(120, (rightX - leftX) * 0.49);
           const ry = Math.min(rx * 0.52, Math.max(84, horizonY - 52));
 
-          // Pure dome arc hugging the composer corner-to-corner (matches exact sketched path):
-          // Sunset: t 0→1 (θ: π → 0, top-left corner → arch over center → top-right corner)
-          // Sunrise: t 1→0 (θ: 0 → π, top-right corner → arch back → top-left corner)
           const t = easeInOutCubic(clamp01(p / 0.92));
           const theta = Math.PI * (1 - t);
           const sunX = centerX + Math.cos(theta) * rx;
           const sunY = horizonY + 18 - Math.sin(theta) * ry;
-          const sunRadius = lerp(20, 25, t);
+          const sunRadius = lerp(19, 22, Math.sin(theta));
 
           const discRgb = sampleStops(SUN_DISC_STOPS, p);
-          // Smooth envelope: sun rises from behind composer edge, stays bright across the arch, vanishes cleanly at both ends
           const edgeSin = Math.sin(clamp01(p / 0.96) * Math.PI);
           const sunVisibility = Math.pow(Math.max(0, edgeSin), 0.38);
 
-          // Wide seamless atmospheric sunset/sunrise glow (unclipped so there is zero hard horizon seam)
-          const horizonBloomAlpha =
-            Math.sin(clamp01(p / 0.95) * Math.PI) * 0.52;
-          if (horizonBloomAlpha > 0.01) {
-            const bloom = ctx.createRadialGradient(
-              sunX,
-              horizonY + 4,
-              12,
-              sunX,
-              horizonY + 4,
-              w * 0.44
-            );
-            bloom.addColorStop(
-              0,
-              `rgba(${discRgb[0]}, ${Math.max(70, discRgb[1] - 18)}, ${Math.max(45, discRgb[2] - 20)}, ${horizonBloomAlpha.toFixed(3)})`
-            );
-            bloom.addColorStop(
-              0.48,
-              `rgba(235, 118, 86, ${(horizonBloomAlpha * 0.34).toFixed(3)})`
-            );
-            bloom.addColorStop(1, "rgba(235, 118, 86, 0)");
-            ctx.fillStyle = bloom;
-            ctx.fillRect(0, 0, w, h);
-          }
-
           if (sunVisibility > 0.01) {
-            // Soft solar corona (unclipped for seamless atmospheric light)
+            // Subtle neutral-champagne solar halo (no orange cast)
             const corona = ctx.createRadialGradient(
               sunX,
               sunY,
               sunRadius * 0.4,
               sunX,
               sunY,
-              sunRadius * 4.4
+              sunRadius * 3.8
             );
             corona.addColorStop(
               0,
-              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.42 * sunVisibility).toFixed(3)})`
+              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.34 * sunVisibility).toFixed(3)})`
             );
             corona.addColorStop(
-              0.45,
-              `rgba(${discRgb[0]}, ${Math.max(90, discRgb[1] - 14)}, ${Math.max(50, discRgb[2] - 16)}, ${(0.16 * sunVisibility).toFixed(3)})`
+              0.5,
+              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.1 * sunVisibility).toFixed(3)})`
             );
             corona.addColorStop(
               1,
@@ -968,10 +895,10 @@ export default function HanabiComposerExperiment() {
             );
             ctx.fillStyle = corona;
             ctx.beginPath();
-            ctx.arc(sunX, sunY, sunRadius * 4.4, 0, Math.PI * 2);
+            ctx.arc(sunX, sunY, sunRadius * 3.8, 0, Math.PI * 2);
             ctx.fill();
 
-            // Crisp luminous solar disc clipped cleanly behind composer horizon
+            // Crisp luminous solar disc clipped cleanly behind composer's top edge
             ctx.save();
             ctx.beginPath();
             ctx.rect(0, 0, w, horizonY + 8);
@@ -987,15 +914,15 @@ export default function HanabiComposerExperiment() {
             );
             discGrad.addColorStop(
               0,
-              `rgba(255, 253, 240, ${(0.96 * sunVisibility).toFixed(3)})`
+              `rgba(255, 254, 248, ${(0.96 * sunVisibility).toFixed(3)})`
             );
             discGrad.addColorStop(
-              0.72,
-              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.92 * sunVisibility).toFixed(3)})`
+              0.78,
+              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.9 * sunVisibility).toFixed(3)})`
             );
             discGrad.addColorStop(
               1,
-              `rgba(${discRgb[0]}, ${Math.max(68, discRgb[1] - 26)}, ${Math.max(40, discRgb[2] - 20)}, ${(0.72 * sunVisibility).toFixed(3)})`
+              `rgba(232, 214, 168, ${(0.72 * sunVisibility).toFixed(3)})`
             );
             ctx.fillStyle = discGrad;
             ctx.beginPath();
@@ -1276,25 +1203,22 @@ export default function HanabiComposerExperiment() {
         rimEnergyRef.current = Math.min(1, rimEnergyRef.current + 0.25);
       }
 
-      // Reflected top-edge horizon glint (sunset coral during dusk/dawn, champagne gold during Hanabi)
+      // Reflected top-edge champagne rim glint (active during night Hanabi bursts only, zero orange during day)
       rimEnergyRef.current = Math.max(
         msgPresence * 0.42,
         rimEnergyRef.current - 0.022 * step
       );
-      const sunRimBoost =
-        !siteIsDarkRef.current && p < 0.95
-          ? Math.sin(clamp01(p / 0.92) * Math.PI) * 0.72
-          : 0;
-      const totalRim = Math.min(1, rimEnergyRef.current + sunRimBoost);
+      const nightFactor = clamp01((p - 0.56) / 0.35);
+      const totalRim = rimEnergyRef.current * nightFactor;
 
       if (rimGlowRef.current) {
         rimGlowRef.current.style.opacity = String(
-          (0.18 + totalRim * 0.82).toFixed(3)
+          (nightFactor * 0.18 + totalRim * 0.82).toFixed(3)
         );
       }
       if (auraRef.current) {
         auraRef.current.style.opacity = String(
-          (0.1 + totalRim * 0.5).toFixed(3)
+          (nightFactor * 0.1 + totalRim * 0.5).toFixed(3)
         );
       }
 
@@ -1400,15 +1324,14 @@ export default function HanabiComposerExperiment() {
         ref={composerWrapRef}
         className="relative z-10 w-[480px] max-w-full shrink-0 select-none"
       >
-        {/* Soft reflected horizon aura kissing the top of the centered composer */}
+        {/* Soft reflected champagne aura kissing the top of the centered composer (night only) */}
         <div
           ref={auraRef}
           aria-hidden="true"
           style={{
-            opacity: 0.14,
-            background: isNight
-              ? "radial-gradient(ellipse 68% 100% at 50% 100%, oklch(0.84 0.14 82 / 0.55) 0%, transparent 72%)"
-              : "radial-gradient(ellipse 68% 100% at 50% 100%, oklch(0.78 0.16 55 / 0.48) 0%, transparent 72%)",
+            opacity: isNight ? 0.14 : 0,
+            background:
+              "radial-gradient(ellipse 68% 100% at 50% 100%, oklch(0.84 0.14 82 / 0.55) 0%, transparent 72%)",
           }}
           className="pointer-events-none absolute inset-x-10 -top-6 h-10 blur-xl transition-opacity duration-500"
         />
@@ -1423,15 +1346,14 @@ export default function HanabiComposerExperiment() {
           }}
           className="relative overflow-hidden rounded-[22px] px-4 pb-3 pt-4 transition-[background-color,box-shadow] duration-700 [transition-timing-function:var(--ease-out)]"
         >
-          {/* Reflected specular glint along the top edge of the composer */}
+          {/* Reflected specular glint along the top edge of the composer (night Hanabi only) */}
           <div
             ref={rimGlowRef}
             aria-hidden="true"
             style={{
-              opacity: 0.22,
-              background: isNight
-                ? "linear-gradient(90deg, transparent 8%, rgba(246, 214, 134, 0.85) 50%, transparent 92%)"
-                : "linear-gradient(90deg, transparent 8%, rgba(249, 152, 76, 0.82) 50%, transparent 92%)",
+              opacity: isNight ? 0.22 : 0,
+              background:
+                "linear-gradient(90deg, transparent 8%, rgba(246, 214, 134, 0.85) 50%, transparent 92%)",
             }}
             className="pointer-events-none absolute inset-x-0 top-0 h-px"
           />
