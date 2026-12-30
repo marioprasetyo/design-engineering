@@ -10,7 +10,7 @@ const FFMPEG_PATH = "/opt/homebrew/bin/ffmpeg";
 const BASE_URL = process.env.LAB_URL || "http://localhost:3000";
 
 function parseArgs(argv) {
-  const args = { slug: "nested-radius-lab", theme: "light", out: "" };
+  const args = { slug: "nested-radius-lab", theme: "light", out: "", zoom: 1 };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === "--theme" && argv[i + 1]) {
@@ -18,6 +18,12 @@ function parseArgs(argv) {
       i += 1;
     } else if (token === "--out" && argv[i + 1]) {
       args.out = argv[i + 1];
+      i += 1;
+    } else if (token === "--zoom" && argv[i + 1]) {
+      const parsed = Number(argv[i + 1]);
+      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 2) {
+        args.zoom = parsed;
+      }
       i += 1;
     } else if (!token.startsWith("--")) {
       args.slug = token;
@@ -247,8 +253,8 @@ async function choreographOpticalRag({
 
   // Click Optical -> watch the jagged red contour & Widow vanish into Calm rag
   await syncCursor(
-    stageBox.x + stageBox.width * 0.76,
-    stageBox.y + stageBox.height * 0.86,
+    stageBox.x + stageBox.width * 0.7,
+    stageBox.y + stageBox.height * 0.78,
     false,
     true
   );
@@ -276,8 +282,8 @@ async function choreographOpticalRag({
   await clickHere();
 
   await glideTo(
-    stageBox.x + stageBox.width * 0.8,
-    stageBox.y + stageBox.height * 0.86,
+    stageBox.x + stageBox.width * 0.72,
+    stageBox.y + stageBox.height * 0.78,
     0.45
   );
   await hold(0.7);
@@ -291,7 +297,7 @@ const CHOREOGRAPHIES = {
 };
 
 async function main() {
-  const { slug, theme, out } = parseArgs(process.argv.slice(2));
+  const { slug, theme, out, zoom } = parseArgs(process.argv.slice(2));
   const runChoreography = CHOREOGRAPHIES[slug];
   if (!runChoreography) {
     throw new Error(
@@ -349,6 +355,17 @@ async function main() {
   if (!stageBox) {
     throw new Error("Could not locate 16:9 recording stage.");
   }
+
+  // Tight centered 16:9 crop when zoom > 1, rasterized at native 1920px+ Retina scale
+  const cropW = stageBox.width / zoom;
+  const cropH = stageBox.height / zoom;
+  const captureClip = {
+    x: stageBox.x + (stageBox.width - cropW) / 2,
+    y: stageBox.y + (stageBox.height - cropH) / 2,
+    width: cropW,
+    height: cropH,
+    scale: Math.max(2, Math.ceil((1920 / cropW) * 10) / 10),
+  };
 
   await page.evaluate((svg) => {
     const el = document.createElement("div");
@@ -432,13 +449,7 @@ async function main() {
     }
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
-      clip: {
-        x: stageBox.x,
-        y: stageBox.y,
-        width: stageBox.width,
-        height: stageBox.height,
-        scale: 2,
-      },
+      clip: captureClip,
     });
     const buf = Buffer.from(data, "base64");
     if (!ffmpeg.stdin.write(buf)) {
