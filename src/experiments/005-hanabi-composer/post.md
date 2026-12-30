@@ -11,13 +11,13 @@
 
 005 /hanabi-composer
 
-New Year 2027 UI exploration: a clean, minimal composer crowned with Japanese hanabi physics.
+New Year 2027 UI composer exploration—champagne-gold Japanese hanabi blooming directly above the input with a reflected top-border glint on every burst.
 
-Champagne-gold kamuro trails (drag 0.964, gravity 0.032), zero React re-renders inside rAF, and a reflected specular glint along the composer's top seam on every bloom.
+Zero wrapper chrome, zero React re-renders inside rAF, adaptive for Dark and Light mode.
 
 Happy New Year 2027. Give this pattern to your agent:
 npx skills add marioprasetyo/skills --skill hanabi-composer
 
 ## Reply (Live Lab)
 
-Click the sky or hit Send (press M for 0.25× slow-mo): https://marioprstyo.pro/lab/hanabi-composer
+Hit Send or press M for 0.25× slow-mo: https://marioprstyo.pro/lab/hanabi-composer
