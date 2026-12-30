@@ -306,7 +306,7 @@ export default function HanabiComposerExperiment() {
       const minTargetY = Math.max(36, h * 0.11);
       const targetY =
         kind === "message"
-          ? Math.max(78, horizonY - 64)
+          ? Math.max(74, horizonY - 84)
           : lerp(minTargetY, maxTargetY, clamp01(targetYNorm));
 
       const travel = Math.max(56, startY - targetY);
@@ -1199,7 +1199,7 @@ export default function HanabiComposerExperiment() {
 
       // Soft ambient golden halo behind the shimmering "Happy New Year 2027" sparks
       if (msgPresence > 0.01) {
-        const msgY = Math.max(78, horizonY - 64);
+        const msgY = Math.max(74, horizonY - 84);
         const halo = ctx.createRadialGradient(
           w * 0.5,
           msgY,
