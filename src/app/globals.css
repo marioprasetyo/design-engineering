@@ -221,11 +221,26 @@
     0 14px 28px -12px oklch(0 0 0 / 0.65);
 }
 
-/* Suppress all transitions during theme toggle so colors never smear */
+/* Suppress all transitions during manual theme toggle so colors never smear */
 .disable-transitions *,
 .disable-transitions *::before,
 .disable-transitions *::after {
   transition: none !important;
+}
+
+/* Smooth cinematic site-wide Light <-> Dark cross-fade during automatic sunset/sunrise */
+.theme-glide body,
+.theme-glide .craft-bezel,
+.theme-glide .craft-bezel-inner,
+.theme-glide .craft-btn,
+.theme-glide .craft-ghost,
+.theme-glide section,
+.theme-glide pre {
+  transition:
+    background-color 650ms var(--ease-out),
+    color 650ms var(--ease-out),
+    box-shadow 650ms var(--ease-out),
+    border-color 650ms var(--ease-out);
 }
 
 html {

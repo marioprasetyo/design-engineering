@@ -267,6 +267,9 @@ export default function HanabiComposerExperiment() {
 
   // Full-stage sky timeline refs (60fps zero-rerender)
   const siteIsDarkRef = useRef(false);
+  const internalThemeSwitchRef = useRef(false);
+  const autoDarkAppliedRef = useRef(false);
+  const themeGlideTimerRef = useRef<number | null>(null);
   const skyPhaseRef = useRef<SkyPhase>("night");
   const phaseElapsedRef = useRef(0);
   const sunsetProgressRef = useRef(1); // 0 = daylight, 1 = full night
@@ -292,6 +295,34 @@ export default function HanabiComposerExperiment() {
   const schedule = useCallback((fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms * timeScaleRef.current);
     timeoutsRef.current.push(id);
+  }, []);
+
+  // Smoothly transition the whole site between Light and Dark during automatic sunset/sunrise
+  const setAutoSiteTheme = useCallback((nextDark: boolean) => {
+    const root = document.documentElement;
+    if (root.classList.contains("dark") === nextDark) return;
+
+    internalThemeSwitchRef.current = true;
+    autoDarkAppliedRef.current = nextDark;
+    root.classList.add("theme-glide");
+    root.classList.toggle("dark", nextDark);
+
+    if (themeGlideTimerRef.current !== null) {
+      window.clearTimeout(themeGlideTimerRef.current);
+    }
+    themeGlideTimerRef.current = window.setTimeout(() => {
+      internalThemeSwitchRef.current = true;
+      root.classList.remove("theme-glide");
+      themeGlideTimerRef.current = null;
+      queueMicrotask(() => {
+        internalThemeSwitchRef.current = false;
+      });
+    }, 760);
+
+    // Release observer guard on next microtask after MutationObserver batch
+    queueMicrotask(() => {
+      internalThemeSwitchRef.current = false;
+    });
   }, []);
 
   const launchShell = useCallback(
@@ -427,9 +458,14 @@ export default function HanabiComposerExperiment() {
     resetForTheme(initialDark);
 
     const obs = new MutationObserver(() => {
+      // Ignore our own automatic sunset/sunrise site-wide theme flips and glide class cleanup
+      if (internalThemeSwitchRef.current) return;
+
       const dark = root.classList.contains("dark");
-      if (dark !== siteIsDarkRef.current) {
+      const expectedDark = siteIsDarkRef.current || autoDarkAppliedRef.current;
+      if (dark !== expectedDark) {
         siteIsDarkRef.current = dark;
+        autoDarkAppliedRef.current = false;
         resetForTheme(dark);
       }
     });
@@ -444,6 +480,15 @@ export default function HanabiComposerExperiment() {
       obs.disconnect();
       mq.removeEventListener("change", syncMotion);
       clearScheduled();
+      if (themeGlideTimerRef.current !== null) {
+        window.clearTimeout(themeGlideTimerRef.current);
+      }
+      root.classList.remove("theme-glide");
+      // If user navigated away mid-night after an auto-sunset from Light mode, restore Light mode cleanly
+      if (autoDarkAppliedRef.current && !siteIsDarkRef.current) {
+        root.classList.remove("dark");
+        autoDarkAppliedRef.current = false;
+      }
     };
   }, [clearScheduled, launchNewYearShow, schedule]);
 
@@ -823,9 +868,10 @@ export default function HanabiComposerExperiment() {
           const next = Math.min(1, prev + dtScaled / SUNSET_DURATION_MS);
           sunsetProgressRef.current = next;
 
-          // Flip composer card smoothly to dark surface as sun descends past afternoon into right horizon
+          // Flip both composer and entire site smoothly to Dark mode as sun sets into right horizon
           if (prev < 0.64 && next >= 0.64) {
             setIsNight(true);
+            setAutoSiteTheme(true);
           }
 
           if (next >= 1) {
@@ -853,9 +899,10 @@ export default function HanabiComposerExperiment() {
           const next = Math.max(0, prev - dtScaled / SUNRISE_DURATION_MS);
           sunsetProgressRef.current = next;
 
-          // Smoothly restore centered composer back to crisp Light mode as morning sun rises from the East (left)
+          // Smoothly restore both composer and entire site back to Light mode as morning sun rises from East (left)
           if (prev > 0.5 && next <= 0.5) {
             setIsNight(false);
+            setAutoSiteTheme(false);
           }
 
           if (next <= 0) {
@@ -1279,7 +1326,7 @@ export default function HanabiComposerExperiment() {
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [launchNewYearShow, launchShell, reducedMotion, schedule]);
+  }, [launchNewYearShow, launchShell, reducedMotion, schedule, setAutoSiteTheme]);
 
   function triggerOrReplay() {
     if (reducedMotion) return;
