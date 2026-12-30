@@ -289,11 +289,71 @@ async function choreographOpticalRag({
   await hold(0.7);
 }
 
+async function choreographHanabiComposer({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  clickHere,
+  syncCursor,
+}) {
+  const sky = await page
+    .getByRole("button", { name: "Launch 2027 hanabi firework" })
+    .boundingBox();
+  const sendBtn = await page
+    .getByRole("button", { name: /Send and launch hanabi/i })
+    .boundingBox();
+  const finaleBtn = await page
+    .getByRole("button", { name: "Finale" })
+    .boundingBox();
+
+  if (!sky || !sendBtn || !finaleBtn) {
+    throw new Error("Could not locate Day 005 Hanabi controls.");
+  }
+
+  const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+
+  // 0.0 -> 1.1s: Let initial welcoming hanabi shell bloom cleanly
+  await hold(1.1);
+
+  // Glide to Send button and launch synchronized New Year 2027 triple finale
+  await syncCursor(
+    stageBox.x + stageBox.width * 0.7,
+    stageBox.y + stageBox.height * 0.78,
+    false,
+    true
+  );
+  const sendPt = center(sendBtn);
+  await glideTo(sendPt.x, sendPt.y, 0.5);
+  await clickHere();
+  await hold(2.1);
+
+  // Click two custom points directly in the midnight hanabi sky
+  await glideTo(sky.x + sky.width * 0.3, sky.y + sky.height * 0.38, 0.55);
+  await clickHere();
+  await hold(0.45);
+  await glideTo(sky.x + sky.width * 0.72, sky.y + sky.height * 0.34, 0.45);
+  await clickHere();
+  await hold(1.4);
+
+  // Trigger Finale pill once more and glide cursor away cleanly
+  const finPt = center(finaleBtn);
+  await glideTo(finPt.x, finPt.y, 0.5);
+  await clickHere();
+  await glideTo(
+    stageBox.x + stageBox.width * 0.72,
+    stageBox.y + stageBox.height * 0.78,
+    0.5
+  );
+  await hold(1.9);
+}
+
 const CHOREOGRAPHIES = {
   "nested-radius-lab": choreographNestedRadius,
   "optical-button-padding": choreographOpticalPadding,
   "tabular-nums-race": choreographTabularNums,
   "optical-rag": choreographOpticalRag,
+  "hanabi-composer": choreographHanabiComposer,
 };
 
 async function main() {

@@ -1,5 +1,8 @@
 // Auto-maintained by scripts/new-day.mjs
 import type { ExperimentEntry } from "./types";
+import Day005HanabiComposer from "./005-hanabi-composer";
+import Day005HanabiComposerThumbnail from "./005-hanabi-composer/thumbnail";
+import { meta as Day005HanabiComposerMeta } from "./005-hanabi-composer/meta";
 import Day004OpticalRag from "./004-optical-rag";
 import Day004OpticalRagThumbnail from "./004-optical-rag/thumbnail";
 import { meta as Day004OpticalRagMeta } from "./004-optical-rag/meta";
@@ -14,6 +17,11 @@ import Day001NestedRadiusLabThumbnail from "./001-nested-radius-lab/thumbnail";
 import { meta as Day001NestedRadiusLabMeta } from "./001-nested-radius-lab/meta";
 
 export const experiments: ExperimentEntry[] = [
+  {
+    meta: Day005HanabiComposerMeta,
+    Component: Day005HanabiComposer,
+    Thumbnail: Day005HanabiComposerThumbnail,
+  },
   {
     meta: Day004OpticalRagMeta,
     Component: Day004OpticalRag,
