@@ -258,12 +258,15 @@ export default function HanabiComposerExperiment() {
   const composerWrapRef = useRef<HTMLDivElement>(null);
   const rimGlowRef = useRef<HTMLDivElement>(null);
   const auraRef = useRef<HTMLDivElement>(null);
+  const innerGlowRef = useRef<HTMLDivElement>(null);
 
   const rocketsRef = useRef<Rocket[]>([]);
   const sparksRef = useRef<Spark[]>([]);
   const messageSparksRef = useRef<MessageSpark[]>([]);
   const flashesRef = useRef<BurstFlash[]>([]);
   const rimEnergyRef = useRef(0);
+  const glowRgbRef = useRef<[number, number, number]>([248, 212, 132]);
+  const targetGlowRgbRef = useRef<[number, number, number]>([248, 212, 132]);
   const seqIdxRef = useRef(0);
   const timeoutsRef = useRef<number[]>([]);
 
@@ -586,6 +589,7 @@ export default function HanabiComposerExperiment() {
       const w = canvas.clientWidth;
       const pts = sampleMessagePoints(x, y, Math.min(430, w * 0.78));
       rimEnergyRef.current = 1;
+      targetGlowRgbRef.current = [255, 216, 120];
       flashesRef.current.push({
         x,
         y,
@@ -664,14 +668,19 @@ export default function HanabiComposerExperiment() {
         HANABI_PALETTES[(rocket.paletteIndex + 2) % HANABI_PALETTES.length];
       const headColor = palette[0];
 
-      rimEnergyRef.current = Math.min(1, rimEnergyRef.current + 0.9);
+      rimEnergyRef.current = Math.min(1, rimEnergyRef.current + 0.95);
+      const flashStr = FLASH_RGBS[rocket.paletteIndex % FLASH_RGBS.length];
+      const parts = flashStr.split(",").map((v) => Number(v.trim()));
+      if (parts.length === 3) {
+        targetGlowRgbRef.current = [parts[0], parts[1], parts[2]];
+      }
       flashesRef.current.push({
         x: rocket.x,
         y: rocket.y,
         age: 0,
         life: 14,
         radius: rocket.kind === "kamuro" || rocket.kind === "palm" ? 88 : 70,
-        color: FLASH_RGBS[rocket.paletteIndex % FLASH_RGBS.length],
+        color: flashStr,
       });
 
       if (rocket.kind === "kamuro") {
@@ -1358,33 +1367,60 @@ export default function HanabiComposerExperiment() {
         rimEnergyRef.current = Math.min(1, rimEnergyRef.current + 0.25);
       }
 
-      // Reflected top-edge specular highlight:
-      // - Tracks the sun horizontally along the top bevel during Sunset & Sunrise
-      // - Glows centered champagne gold during Midnight Hanabi bursts
+      // 3-layer reactive top-composer glow during Hanabi sessions:
+      // 1) Exterior horizon bloom above top edge
+      // 2) Bright color-tinted specular bevel hairline along the top edge
+      // 3) Subtle interior light spill across the upper surface of the dark composer
       rimEnergyRef.current = Math.max(
-        msgPresence * 0.48,
-        rimEnergyRef.current - 0.02 * step
+        msgPresence * 0.78,
+        rimEnergyRef.current - 0.014 * step
       );
       const nightFactor = clamp01((p - 0.56) / 0.35);
-      const hanabiRim = rimEnergyRef.current * nightFactor;
-      const sunRim = activeSunPresence * 0.68;
+      const activeShowBoost =
+        rocketsRef.current.length > 0 ||
+        sparksRef.current.length > 0 ||
+        messageSparksRef.current.length > 0
+          ? 0.28
+          : 0;
+      const hanabiRim = Math.min(
+        1,
+        (rimEnergyRef.current + activeShowBoost) * nightFactor
+      );
+      const sunRim = activeSunPresence * 0.72;
+
+      // Smoothly interpolate reactive glow tint toward the latest blooming Hanabi palette
+      const gCur = glowRgbRef.current;
+      const gTgt = targetGlowRgbRef.current;
+      const colorEase = Math.min(1, 0.08 * step);
+      gCur[0] += (gTgt[0] - gCur[0]) * colorEase;
+      gCur[1] += (gTgt[1] - gCur[1]) * colorEase;
+      gCur[2] += (gTgt[2] - gCur[2]) * colorEase;
+      const gr = Math.round(gCur[0]);
+      const gg = Math.round(gCur[1]);
+      const gb = Math.round(gCur[2]);
 
       if (rimGlowRef.current) {
         if (activeSunNormX !== null && activeSunPresence > 0.04) {
           const pct = Math.round(activeSunNormX * 100);
-          rimGlowRef.current.style.background = `linear-gradient(90deg, transparent ${Math.max(0, pct - 36)}%, rgba(255, 244, 210, 0.9) ${pct}%, transparent ${Math.min(100, pct + 36)}%)`;
+          rimGlowRef.current.style.background = `linear-gradient(90deg, transparent ${Math.max(0, pct - 36)}%, rgba(255, 246, 214, 0.95) ${pct}%, transparent ${Math.min(100, pct + 36)}%)`;
           rimGlowRef.current.style.opacity = String(sunRim.toFixed(3));
         } else {
-          rimGlowRef.current.style.background =
-            "linear-gradient(90deg, transparent 8%, rgba(246, 214, 134, 0.88) 50%, transparent 92%)";
+          rimGlowRef.current.style.background = `linear-gradient(90deg, transparent 4%, rgba(${gr}, ${gg}, ${gb}, 0.78) 26%, rgba(255, 246, 218, 0.98) 50%, rgba(${gr}, ${gg}, ${gb}, 0.78) 74%, transparent 96%)`;
           rimGlowRef.current.style.opacity = String(
-            (nightFactor * 0.16 + hanabiRim * 0.84).toFixed(3)
+            (nightFactor * 0.28 + hanabiRim * 0.72).toFixed(3)
           );
         }
       }
       if (auraRef.current) {
+        auraRef.current.style.background = `radial-gradient(ellipse 76% 100% at 50% 100%, rgba(${gr}, ${gg}, ${gb}, 0.62) 0%, rgba(248, 214, 132, 0.28) 42%, transparent 76%)`;
         auraRef.current.style.opacity = String(
-          (nightFactor * 0.1 + hanabiRim * 0.52).toFixed(3)
+          (nightFactor * 0.2 + hanabiRim * 0.78).toFixed(3)
+        );
+      }
+      if (innerGlowRef.current) {
+        innerGlowRef.current.style.background = `radial-gradient(ellipse 72% 100% at 50% 0%, rgba(${gr}, ${gg}, ${gb}, 0.22) 0%, rgba(255, 232, 168, 0.08) 45%, transparent 80%)`;
+        innerGlowRef.current.style.opacity = String(
+          (nightFactor * 0.14 + hanabiRim * 0.86).toFixed(3)
         );
       }
 
@@ -1494,16 +1530,16 @@ export default function HanabiComposerExperiment() {
         ref={composerWrapRef}
         className="relative z-10 w-[480px] max-w-full shrink-0 select-none"
       >
-        {/* Soft reflected champagne aura kissing the top of the centered composer (night only) */}
+        {/* Exterior reactive horizon bloom hugging the top of the composer during Hanabi */}
         <div
           ref={auraRef}
           aria-hidden="true"
           style={{
-            opacity: isNight ? 0.14 : 0,
+            opacity: isNight ? 0.24 : 0,
             background:
-              "radial-gradient(ellipse 68% 100% at 50% 100%, oklch(0.84 0.14 82 / 0.55) 0%, transparent 72%)",
+              "radial-gradient(ellipse 76% 100% at 50% 100%, rgba(248, 212, 132, 0.58) 0%, transparent 76%)",
           }}
-          className="pointer-events-none absolute inset-x-10 -top-6 h-10 blur-xl transition-opacity duration-500"
+          className="pointer-events-none absolute inset-x-4 -top-10 h-16 blur-2xl"
         />
 
         <form
@@ -1517,16 +1553,28 @@ export default function HanabiComposerExperiment() {
           }}
           className="relative overflow-hidden rounded-[22px] px-4 pb-3 pt-4 transition-[background-color,box-shadow,transform] duration-500 [transition-timing-function:var(--ease-out)]"
         >
-          {/* Reflected specular glint along the top edge of the composer (night Hanabi only) */}
+          {/* Interior reflected firework light spilling gently onto the upper composer surface */}
+          <div
+            ref={innerGlowRef}
+            aria-hidden="true"
+            style={{
+              opacity: isNight ? 0.2 : 0,
+              background:
+                "radial-gradient(ellipse 72% 100% at 50% 0%, rgba(248, 212, 132, 0.22) 0%, transparent 80%)",
+            }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-14"
+          />
+
+          {/* Crisp luminous specular bevel catching Hanabi flashes along the top edge */}
           <div
             ref={rimGlowRef}
             aria-hidden="true"
             style={{
-              opacity: isNight ? 0.22 : 0,
+              opacity: isNight ? 0.28 : 0,
               background:
-                "linear-gradient(90deg, transparent 8%, rgba(246, 214, 134, 0.85) 50%, transparent 92%)",
+                "linear-gradient(90deg, transparent 4%, rgba(246, 214, 134, 0.92) 50%, transparent 96%)",
             }}
-            className="pointer-events-none absolute inset-x-0 top-0 h-px"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px]"
           />
 
           <input
