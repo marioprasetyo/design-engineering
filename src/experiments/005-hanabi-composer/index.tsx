@@ -81,21 +81,32 @@ interface BurstFlash {
   color: string;
 }
 
-// 5 restrained luxury Hanabi palettes for the night canvas
+// 6 vivid Japanese Hanabi Taikai jewel palettes (rich saturated festival colors against pure black)
 const HANABI_PALETTES = [
-  ["#fff8e6", "#f8dc94", "#ebb658", "#d99b40"], // Champagne Gold
-  ["#fff3f6", "#f8bfd0", "#ec8da8", "#f8dfa6"], // Sakura Rose & Gold
-  ["#f5faff", "#b8ddff", "#7cb6f5", "#f8e4b0"], // Glacier Ice & Silver
-  ["#f2fff9", "#9beed0", "#5fd6ac", "#f8e2a6"], // Jade Mint & Pearl
-  ["#faf5ff", "#d8b4fe", "#f0a6ca", "#f8df9c"], // Amethyst & Rose Gold
+  ["#ff4d79", "#ff2a6d", "#ff85a2", "#ffd166"], // Crimson Sakura & Rose
+  ["#38e8ff", "#00b4ff", "#60a5fa", "#a8f5ff"], // Electric Cyan & Sapphire
+  ["#2ef29b", "#00d68f", "#9ef01a", "#c8ffe5"], // Neon Jade & Lime Spark
+  ["#c06bff", "#ff52d9", "#9d4edd", "#f2b8ff"], // Vivid Violet & Magenta
+  ["#ffd13b", "#ff9e2c", "#ff6b35", "#fff2a8"], // Festival Gold & Amber
+  ["#ff4d79", "#ffd13b", "#2ef29b", "#38e8ff"], // Goshiki (Multi-Color Starmine)
+] as const;
+
+const FLASH_RGBS = [
+  "255, 77, 121",
+  "56, 232, 255",
+  "46, 242, 155",
+  "192, 107, 255",
+  "255, 209, 59",
+  "255, 130, 190",
 ] as const;
 
 const MESSAGE_EMBER_COLORS = [
-  "#fffaf0",
-  "#fce6a8",
-  "#f5cc74",
-  "#fae0c8",
-  "#f9d686",
+  "#fff7d6",
+  "#ffd86b",
+  "#ffbe45",
+  "#ff8fb1",
+  "#7ceeff",
+  "#ffd86b",
 ] as const;
 
 const KIND_SEQUENCE: Exclude<HanabiKind, "message">[] = [
@@ -176,10 +187,10 @@ const SUN_DISC_STOPS = [
   [1.0, [242, 224, 178]],
 ] as const;
 
-const DAY_HOLD_MS = 550;
-const SUNSET_DURATION_MS = 1750;
-const CELEBRATION_DURATION_MS = 5000;
-const SUNRISE_DURATION_MS = 1850;
+const DAY_HOLD_MS = 750;
+const SUNSET_DURATION_MS = 1850;
+const CELEBRATION_DURATION_MS = 9600;
+const SUNRISE_DURATION_MS = 2000;
 
 /**
  * Sample crisp typography pixels onto an offscreen canvas so Hanabi sparks
@@ -328,12 +339,12 @@ export default function HanabiComposerExperiment() {
     []
   );
 
-  // 5-second Midnight 00:00 Starmine Barrage → Grand Finale "Happy New Year 2027"
+  // ~9.7-second Midnight 00:00 Starmine Barrage (4 lush waves) → Grand Finale "Happy New Year 2027"
   const launchNewYearShow = useCallback(() => {
     if (reducedMotion) return;
     clearScheduled();
 
-    // 0.0s–0.35s: Wave 1 — 00:00 rapid multi-rocket salvo climbing simultaneously across the sky
+    // 0.00s–0.32s: Wave 1 — 00:00 rapid multi-rocket salvo climbing simultaneously across the full sky
     launchShell(0.1, 0.34, "kamuro");
     schedule(() => launchShell(0.9, 0.3, "kamuro"), 45);
     schedule(() => launchShell(0.24, 0.2, "ring"), 90);
@@ -342,18 +353,38 @@ export default function HanabiComposerExperiment() {
     schedule(() => launchShell(0.62, 0.38, "senrin"), 230);
     schedule(() => launchShell(0.5, 0.16, "botan"), 285);
 
-    // 0.95s–1.40s: Wave 2 — Second festive 00:00 starmine volley filling the night sky
-    schedule(() => launchShell(0.08, 0.46, "senrin"), 950);
-    schedule(() => launchShell(0.92, 0.44, "senrin"), 1005);
-    schedule(() => launchShell(0.2, 0.14, "palm"), 1080);
-    schedule(() => launchShell(0.8, 0.15, "ring"), 1140);
-    schedule(() => launchShell(0.36, 0.26, "kamuro"), 1220);
-    schedule(() => launchShell(0.64, 0.24, "botan"), 1280);
+    // 1.15s–1.60s: Wave 2 — Second festive 00:00 starmine volley
+    schedule(() => launchShell(0.08, 0.44, "senrin"), 1150);
+    schedule(() => launchShell(0.92, 0.42, "senrin"), 1210);
+    schedule(() => launchShell(0.2, 0.14, "palm"), 1280);
+    schedule(() => launchShell(0.8, 0.16, "ring"), 1340);
+    schedule(() => launchShell(0.36, 0.26, "kamuro"), 1420);
+    schedule(() => launchShell(0.64, 0.24, "botan"), 1490);
 
-    // 2.15s–5.0s: GRAND FINALE (Last) — "Happy New Year 2027" in golden sparks + outer golden willows
-    schedule(() => launchShell(0.5, 0.34, "message"), 2150);
-    schedule(() => launchShell(0.1, 0.26, "kamuro"), 2220);
-    schedule(() => launchShell(0.9, 0.26, "kamuro"), 2280);
+    // 2.45s–3.05s: Wave 3 — Synchronized midnight crossing barrage (7 rockets together)
+    schedule(() => launchShell(0.14, 0.22, "ring"), 2450);
+    schedule(() => launchShell(0.86, 0.22, "ring"), 2500);
+    schedule(() => launchShell(0.3, 0.38, "senrin"), 2580);
+    schedule(() => launchShell(0.7, 0.36, "senrin"), 2640);
+    schedule(() => launchShell(0.5, 0.18, "kamuro"), 2720);
+    schedule(() => launchShell(0.06, 0.36, "palm"), 2820);
+    schedule(() => launchShell(0.94, 0.34, "palm"), 2880);
+
+    // 3.90s–4.50s: Wave 4 — Pre-finale crescendo sweeping left → center → right
+    schedule(() => launchShell(0.12, 0.3, "botan"), 3900);
+    schedule(() => launchShell(0.28, 0.18, "kamuro"), 3980);
+    schedule(() => launchShell(0.5, 0.24, "ring"), 4060);
+    schedule(() => launchShell(0.72, 0.18, "kamuro"), 4140);
+    schedule(() => launchShell(0.88, 0.3, "botan"), 4220);
+    schedule(() => launchShell(0.18, 0.44, "senrin"), 4320);
+    schedule(() => launchShell(0.82, 0.44, "senrin"), 4380);
+
+    // 5.40s–9.60s: Wave 5 GRAND FINALE (Last) — Lingering golden "Happy New Year 2027" + dual willow frames
+    schedule(() => launchShell(0.5, 0.34, "message"), 5400);
+    schedule(() => launchShell(0.1, 0.26, "kamuro"), 5460);
+    schedule(() => launchShell(0.9, 0.26, "kamuro"), 5520);
+    schedule(() => launchShell(0.14, 0.4, "senrin"), 6650);
+    schedule(() => launchShell(0.86, 0.4, "senrin"), 6720);
   }, [clearScheduled, launchShell, reducedMotion, schedule]);
 
   // Sync with site theme:
@@ -541,9 +572,9 @@ export default function HanabiComposerExperiment() {
           vx: (Math.random() - 0.5) * 0.38,
           vy: 0.05 + Math.random() * 0.22,
           age: 0,
-          expandFrames: 22 + Math.random() * 8,
-          holdFrames: 92 + Math.random() * 16,
-          fadeFrames: 38 + Math.random() * 12,
+          expandFrames: 24 + Math.random() * 8,
+          holdFrames: 148 + Math.random() * 18,
+          fadeFrames: 52 + Math.random() * 14,
           color: MESSAGE_EMBER_COLORS[i % MESSAGE_EMBER_COLORS.length],
           size: 0.95 + Math.random() * 0.85,
           twinklePhase: Math.random() * Math.PI * 2,
@@ -560,7 +591,9 @@ export default function HanabiComposerExperiment() {
 
       const palette =
         HANABI_PALETTES[rocket.paletteIndex % HANABI_PALETTES.length];
-      const headColor = "#fffaf0";
+      const contrastPalette =
+        HANABI_PALETTES[(rocket.paletteIndex + 2) % HANABI_PALETTES.length];
+      const headColor = palette[0];
 
       rimEnergyRef.current = Math.min(1, rimEnergyRef.current + 0.9);
       flashesRef.current.push({
@@ -568,17 +601,8 @@ export default function HanabiComposerExperiment() {
         y: rocket.y,
         age: 0,
         life: 14,
-        radius: rocket.kind === "kamuro" || rocket.kind === "palm" ? 84 : 66,
-        color:
-          rocket.paletteIndex === 1
-            ? "248, 178, 200"
-            : rocket.paletteIndex === 2
-              ? "178, 214, 255"
-              : rocket.paletteIndex === 3
-                ? "154, 238, 206"
-                : rocket.paletteIndex === 4
-                  ? "218, 180, 254"
-                  : "248, 216, 136",
+        radius: rocket.kind === "kamuro" || rocket.kind === "palm" ? 88 : 70,
+        color: FLASH_RGBS[rocket.paletteIndex % FLASH_RGBS.length],
       });
 
       if (rocket.kind === "kamuro") {
@@ -648,9 +672,9 @@ export default function HanabiComposerExperiment() {
             vy: Math.sin(a) * s,
             age: 0,
             life: 40 + Math.random() * 10,
-            color: palette[2],
-            headColor,
-            size: 1.2,
+            color: contrastPalette[i % 2],
+            headColor: contrastPalette[0],
+            size: 1.25,
             drag: 0.945,
             gravity: 0.016,
             trail: [{ x: rocket.x, y: rocket.y }],
@@ -748,9 +772,9 @@ export default function HanabiComposerExperiment() {
             vy: Math.sin(angle) * speed,
             age: 0,
             life: 42 + Math.random() * 12,
-            color: palette[2],
-            headColor,
-            size: 1.28,
+            color: contrastPalette[i % 2],
+            headColor: contrastPalette[0],
+            size: 1.3,
             drag: 0.946,
             gravity: 0.02,
             trail: [{ x: rocket.x, y: rocket.y }],

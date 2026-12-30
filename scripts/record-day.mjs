@@ -296,6 +296,7 @@ async function choreographHanabiComposer({
   glideTo,
   clickHere,
   syncCursor,
+  theme,
 }) {
   const sendBtn = await page
     .getByRole("button", { name: /Send message/i })
@@ -310,28 +311,55 @@ async function choreographHanabiComposer({
     y: sendBtn.y + sendBtn.height / 2,
   };
 
-  // 0.0 -> 1.3s: Let initial ambient hanabi bloom above the minimal composer
-  await hold(1.3);
-
-  // Glide smoothly to the Send button and click to launch the triple hanabi celebration
-  await syncCursor(
-    stageBox.x + stageBox.width * 0.7,
-    stageBox.y + stageBox.height * 0.78,
-    false,
-    true
-  );
-  await glideTo(sendPt.x, sendPt.y, 0.55);
-  await clickHere();
-  await hold(2.6);
-
-  // Click Send a second time for a lush overlapping champagne burst, then exit cursor cleanly
-  await clickHere();
-  await glideTo(
-    stageBox.x + stageBox.width * 0.74,
-    stageBox.y + stageBox.height * 0.78,
-    0.55
-  );
-  await hold(2.9);
+  if (theme === "light") {
+    // 15-second New Year's Eve arc:
+    // 0.0 -> 0.55s: cursor glides onto Send and triggers Sunset
+    await syncCursor(
+      stageBox.x + stageBox.width * 0.68,
+      stageBox.y + stageBox.height * 0.72,
+      false,
+      true
+    );
+    await glideTo(sendPt.x, sendPt.y, 0.45);
+    await clickHere();
+    // Move cursor cleanly off to the lower-right resting spot
+    await glideTo(
+      stageBox.x + stageBox.width * 0.74,
+      stageBox.y + stageBox.height * 0.82,
+      0.55
+    );
+    // Hide cursor smoothly while the full 15s Sunset → ~9.7s 00:00 Hanabi + Finale → Sunrise unfolds
+    await syncCursor(
+      stageBox.x + stageBox.width * 0.74,
+      stageBox.y + stageBox.height * 0.82,
+      false,
+      false
+    );
+    await hold(13.9);
+  } else {
+    // Dark mode 15-second 00:00 Hanabi showcase:
+    await syncCursor(
+      stageBox.x + stageBox.width * 0.68,
+      stageBox.y + stageBox.height * 0.72,
+      false,
+      true
+    );
+    await glideTo(sendPt.x, sendPt.y, 0.45);
+    await clickHere();
+    await glideTo(
+      stageBox.x + stageBox.width * 0.74,
+      stageBox.y + stageBox.height * 0.82,
+      0.55
+    );
+    await syncCursor(
+      stageBox.x + stageBox.width * 0.74,
+      stageBox.y + stageBox.height * 0.82,
+      false,
+      false
+    );
+    // Hold across all 4 waves + lingering "Happy New Year 2027" finale + encore ambient salvos
+    await hold(13.9);
+  }
 }
 
 const CHOREOGRAPHIES = {
@@ -547,6 +575,7 @@ async function main() {
     glideTo,
     clickHere,
     syncCursor,
+    theme,
   });
 
   ffmpeg.stdin.end();
