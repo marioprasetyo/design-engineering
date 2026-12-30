@@ -306,7 +306,7 @@ export default function HanabiComposerExperiment() {
       const minTargetY = Math.max(36, h * 0.11);
       const targetY =
         kind === "message"
-          ? Math.max(68, horizonY * 0.49)
+          ? Math.max(78, horizonY - 64)
           : lerp(minTargetY, maxTargetY, clamp01(targetYNorm));
 
       const travel = Math.max(56, startY - targetY);
@@ -793,7 +793,8 @@ export default function HanabiComposerExperiment() {
           const next = Math.min(1, prev + dtScaled / SUNSET_DURATION_MS);
           sunsetProgressRef.current = next;
 
-          if (prev < 0.56 && next >= 0.56) {
+          // Flip composer card smoothly to dark surface as sun descends past afternoon into right horizon
+          if (prev < 0.64 && next >= 0.64) {
             setIsNight(true);
           }
 
@@ -822,8 +823,8 @@ export default function HanabiComposerExperiment() {
           const next = Math.max(0, prev - dtScaled / SUNRISE_DURATION_MS);
           sunsetProgressRef.current = next;
 
-          // Smoothly restore centered composer back to crisp Light mode at dawn crossover
-          if (prev > 0.44 && next <= 0.44) {
+          // Smoothly restore centered composer back to crisp Light mode as morning sun rises from the East (left)
+          if (prev > 0.5 && next <= 0.5) {
             setIsNight(false);
           }
 
@@ -840,17 +841,24 @@ export default function HanabiComposerExperiment() {
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, w, h);
 
-      // 2. Clean Light → Black canvas transition (zero orange wash, zero horizon seam)
+      // 2. Clean Light → Black → Light canvas transition (zero orange wash, zero horizon seam)
       if (!siteIsDarkRef.current) {
-        const darkAlpha = easeInOutCubic(clamp01(p));
+        // During sunset, stay bright while sun climbs left→noon, then darken smoothly as it sets right;
+        // during sunrise, lighten smoothly as the new morning sun climbs from the left (East)
+        const darkAlpha =
+          skyPhaseRef.current === "sunset"
+            ? easeInOutCubic(clamp01((p - 0.24) / 0.74))
+            : skyPhaseRef.current === "sunrise"
+              ? 1 - easeInOutCubic(clamp01(1 - p))
+              : easeInOutCubic(clamp01(p));
         if (darkAlpha > 0.003) {
           ctx.fillStyle = `rgba(20, 19, 18, ${darkAlpha.toFixed(4)})`;
           ctx.fillRect(0, 0, w, h);
         }
 
-        // 3. Render minimal luminous Sun on the exact corner-to-corner dome arc hugging the composer:
-        //    - Sunset: top-left corner → low arch over center → top-right corner
-        //    - Sunrise (reverse): top-right corner → arch back → top-left corner, then disappears cleanly
+        // 3. Real East → West celestial mechanics along the composer dome arc:
+        //    - Sunset ("Matahari Terbenam"): rises Left (East) → arches over center → sets behind Right (West) edge
+        //    - Sunrise ("Matahari Terbit"): rises AGAIN from Left (East) → climbs into crisp morning sky → fades out (ilang)
         if (
           (skyPhaseRef.current === "sunset" ||
             skyPhaseRef.current === "sunrise") &&
@@ -860,19 +868,33 @@ export default function HanabiComposerExperiment() {
           const centerX = (leftX + rightX) * 0.5;
           const halfW = (rightX - leftX) * 0.5;
           // Keep the entire 20px sun disc inside the composer's flat top edge (past the 22px corner radius)
-          // so the real z-10 composer card naturally occludes it with zero floating flat cut-off!
+          // so the real z-10 composer card naturally occludes it with zero floating flat cut-off
           const rx = Math.max(90, halfW - 46);
           const ry = Math.min(rx * 0.62, Math.max(84, horizonY - 52));
 
-          const t = easeInOutCubic(clamp01(p / 0.92));
-          const theta = Math.PI * (1 - t);
+          let theta: number;
+          let sunVisibility: number;
+
+          if (skyPhaseRef.current === "sunset") {
+            // Left (East, π) → Noon (π/2) → Right (West, 0)
+            const t = easeInOutCubic(clamp01(p / 0.94));
+            theta = Math.PI * (1 - t);
+            const edgeSin = Math.sin(clamp01(p / 0.96) * Math.PI);
+            sunVisibility = Math.pow(Math.max(0, edgeSin), 0.36);
+          } else {
+            // Sunrise: rises from Left (East, π) up the left dome arc into morning sky, then fades cleanly out
+            const riseProgress = clamp01(1 - p);
+            const tRise = easeInOutCubic(clamp01(riseProgress / 0.94));
+            theta = Math.PI - tRise * (Math.PI * 0.46);
+            const riseFadeIn = clamp01(riseProgress / 0.14);
+            const morningFadeOut = 1 - clamp01((riseProgress - 0.66) / 0.34);
+            sunVisibility = riseFadeIn * morningFadeOut;
+          }
+
           const sunX = centerX + Math.cos(theta) * rx;
           const sunY = horizonY + 32 - Math.sin(theta) * ry;
           const sunRadius = lerp(19, 21, Math.sin(theta));
-
           const discRgb = sampleStops(SUN_DISC_STOPS, p);
-          const edgeSin = Math.sin(clamp01(p / 0.96) * Math.PI);
-          const sunVisibility = Math.pow(Math.max(0, edgeSin), 0.38);
 
           if (sunVisibility > 0.01) {
             // Subtle neutral-champagne solar halo (no orange cast, no hard clip seam)
@@ -1177,7 +1199,7 @@ export default function HanabiComposerExperiment() {
 
       // Soft ambient golden halo behind the shimmering "Happy New Year 2027" sparks
       if (msgPresence > 0.01) {
-        const msgY = Math.max(66, horizonY * 0.48);
+        const msgY = Math.max(78, horizonY - 64);
         const halo = ctx.createRadialGradient(
           w * 0.5,
           msgY,
