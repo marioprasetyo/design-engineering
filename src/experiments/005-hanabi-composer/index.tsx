@@ -105,12 +105,10 @@ const FLASH_RGBS = [
 ] as const;
 
 const MESSAGE_EMBER_COLORS = [
-  "#fff4cc",
-  "#ffd970",
-  "#ffbe45",
-  "#ff8fb1",
-  "#70ecff",
-  "#ffd970",
+  "#fff9e6",
+  "#ffe28a",
+  "#ffd15c",
+  "#fff2c2",
 ] as const;
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -121,9 +119,9 @@ function hexToRgb(hex: string): [number, number, number] {
 
 /**
  * Pre-render a 64x64 optical inverse-square light sprite for a given hex color.
- * Replaces hard-edged canvas arcs with photorealistic OLED pyrotechnic bloom at 10x speed.
+ * `tight = true` produces a razor-crisp pinpoint spark sprite for legible Moji-Hanabi lettering.
  */
-function createGlowSprite(hex: string): HTMLCanvasElement {
+function createGlowSprite(hex: string, tight = false): HTMLCanvasElement {
   const size = 64;
   const half = size / 2;
   const off = document.createElement("canvas");
@@ -134,12 +132,20 @@ function createGlowSprite(hex: string): HTMLCanvasElement {
 
   const [r, g, b] = hexToRgb(hex);
   const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
-  grad.addColorStop(0, "rgba(255, 255, 255, 1)");
-  grad.addColorStop(0.14, "rgba(255, 255, 252, 0.94)");
-  grad.addColorStop(0.3, `rgba(${r}, ${g}, ${b}, 0.72)`);
-  grad.addColorStop(0.56, `rgba(${r}, ${g}, ${b}, 0.18)`);
-  grad.addColorStop(0.82, `rgba(${r}, ${g}, ${b}, 0.04)`);
-  grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+  if (tight) {
+    grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    grad.addColorStop(0.24, "rgba(255, 252, 240, 0.96)");
+    grad.addColorStop(0.42, `rgba(${r}, ${g}, ${b}, 0.72)`);
+    grad.addColorStop(0.68, `rgba(${r}, ${g}, ${b}, 0.12)`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+  } else {
+    grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    grad.addColorStop(0.14, "rgba(255, 255, 252, 0.94)");
+    grad.addColorStop(0.3, `rgba(${r}, ${g}, ${b}, 0.72)`);
+    grad.addColorStop(0.56, `rgba(${r}, ${g}, ${b}, 0.18)`);
+    grad.addColorStop(0.82, `rgba(${r}, ${g}, ${b}, 0.04)`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+  }
 
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
@@ -250,8 +256,8 @@ const CELEBRATION_DURATION_MS = 9500;
 const SUNRISE_DURATION_MS = 2100;
 
 /**
- * Sample crisp, airy single-stroke-feel typography onto an offscreen canvas so each
- * Hanabi ember has breathing room and reads like real sky-suspended firework stars.
+ * Sample crisp, unmistakable typography onto an offscreen canvas so every letter
+ * of "Happy New Year" and "2027" stays razor-sharp when lit by pinpoint Hanabi sparks.
  */
 function sampleMessagePoints(
   centerX: number,
@@ -260,7 +266,7 @@ function sampleMessagePoints(
 ): { x: number; y: number }[] {
   const off = document.createElement("canvas");
   const w = Math.min(500, Math.max(300, Math.round(maxWidth)));
-  const h = 116;
+  const h = 118;
   off.width = w;
   off.height = h;
   const octx = off.getContext("2d");
@@ -271,27 +277,31 @@ function sampleMessagePoints(
   octx.textBaseline = "middle";
 
   const scale = w / 440;
-  const line1Size = Math.round(28 * scale);
-  const line2Size = Math.round(44 * scale);
+  const line1Size = Math.round(30 * scale);
+  const line2Size = Math.round(46 * scale);
 
-  // Airy regular/medium weights + wide tracking prevent muddy dot-clumping
-  octx.font = `400 ${line1Size}px "Inter", -apple-system, BlinkMacSystemFont, sans-serif`;
-  drawSpacedText(octx, "Happy New Year", w / 2, h * 0.3, 2.2 * scale);
+  // Semibold/bold strokes with clean tracking keep every stem intact at 2.5px sampling
+  octx.font = `600 ${line1Size}px "Inter", -apple-system, BlinkMacSystemFont, sans-serif`;
+  drawSpacedText(octx, "Happy New Year", w / 2, h * 0.29, 1.8 * scale);
 
-  octx.font = `500 ${line2Size}px "Inter", -apple-system, BlinkMacSystemFont, sans-serif`;
-  drawSpacedText(octx, "2027", w / 2, h * 0.72, 4.5 * scale);
+  octx.font = `700 ${line2Size}px "Inter", -apple-system, BlinkMacSystemFont, sans-serif`;
+  drawSpacedText(octx, "2027", w / 2, h * 0.72, 3.6 * scale);
 
   const img = octx.getImageData(0, 0, w, h).data;
   const points: { x: number; y: number }[] = [];
-  const step = 4;
+  const step = 2.5;
 
   for (let y = 0; y < h; y += step) {
+    const iy = Math.round(y);
+    if (iy >= h) continue;
     for (let x = 0; x < w; x += step) {
-      const alpha = img[(y * w + x) * 4 + 3];
-      if (alpha > 120) {
+      const ix = Math.round(x);
+      if (ix >= w) continue;
+      const alpha = img[(iy * w + ix) * 4 + 3];
+      if (alpha > 135) {
         points.push({
-          x: centerX - w / 2 + x + (Math.random() - 0.5) * 1.15,
-          y: centerY - h / 2 + y + (Math.random() - 0.5) * 1.15,
+          x: centerX - w / 2 + x + (Math.random() - 0.5) * 0.45,
+          y: centerY - h / 2 + y + (Math.random() - 0.5) * 0.45,
         });
       }
     }
@@ -593,18 +603,19 @@ export default function HanabiComposerExperiment() {
     ro.observe(canvas);
     if (composerWrapRef.current) ro.observe(composerWrapRef.current);
 
-    // Pre-build inverse-square optical glow sprite cache (10x faster + photorealistic OLED bloom)
+    // Pre-build inverse-square optical glow sprite cache (wide for fireworks, tight pinpoint for sharp text)
     const spriteCache = new Map<string, HTMLCanvasElement>();
-    const getSprite = (hex: string) => {
-      let sp = spriteCache.get(hex);
+    const getSprite = (hex: string, tight = false) => {
+      const key = tight ? `${hex}:tight` : hex;
+      let sp = spriteCache.get(key);
       if (!sp) {
-        sp = createGlowSprite(hex);
-        spriteCache.set(hex, sp);
+        sp = createGlowSprite(hex, tight);
+        spriteCache.set(key, sp);
       }
       return sp;
     };
     const rocketSprite = getSprite("#ffd978");
-    const amberBurnoutSprite = getSprite("#ffae42");
+    const amberBurnoutSprite = getSprite("#ffae42", true);
 
     if (reducedMotion) {
       const w = canvas.clientWidth;
@@ -719,14 +730,14 @@ export default function HanabiComposerExperiment() {
           burnVy: (dy / dist) * (0.014 + Math.random() * 0.01) + 0.012,
           age: 0,
           igniteFrame: starIgnite,
-          // Staggered lifetimes so stars wink out organically one by one instead of vanishing together
-          burnFrames: 118 + Math.random() * 44,
-          fadeFrames: 42 + Math.random() * 26,
+          // Tight uniform champagne-gold pinpoint stars keep every letterform sharp and legible
+          burnFrames: 124 + Math.random() * 34,
+          fadeFrames: 42 + Math.random() * 24,
           color: MESSAGE_EMBER_COLORS[i % MESSAGE_EMBER_COLORS.length],
-          size: 1.05 + Math.random() * 0.65,
+          size: 0.92 + Math.random() * 0.35,
           twinklePhase: Math.random() * Math.PI * 2,
           crackleOffset: Math.random() * 10,
-          glint: i % 8 === 0,
+          glint: i % 16 === 0,
         });
       }
     };
@@ -1388,10 +1399,11 @@ export default function HanabiComposerExperiment() {
             ctx.stroke();
           }
 
-          // Single continuous sprite scale (zero jump between burn and burnout!)
-          const sprite = fadeT > 0.55 ? amberBurnoutSprite : getSprite(m.color);
-          const baseSize = m.size * (7.8 + warmSwell * 6 + glintBurst * 3.8);
-          const spriteSize = baseSize * lerp(1, 0.48, fadeT);
+          // Single tight pinpoint sprite scale — razor-sharp legible letters, zero blurry mush!
+          const sprite =
+            fadeT > 0.6 ? amberBurnoutSprite : getSprite(m.color, true);
+          const baseSize = m.size * (4.1 + warmSwell * 2.2 + glintBurst * 2.1);
+          const spriteSize = baseSize * lerp(1, 0.52, fadeT);
           ctx.globalAlpha = alpha;
           ctx.drawImage(
             sprite,
@@ -1401,13 +1413,13 @@ export default function HanabiComposerExperiment() {
             spriteSize
           );
 
-          // Delicate 4-point optical camera star-cross glint on diamond sparkles
-          const crossIntensity = Math.max(warmSwell * 1.4, glintBurst * 0.95) * fadeEnvelope;
-          if (crossIntensity > 0.24) {
-            const arm = m.size * (3.4 + crossIntensity * 4.2);
+          // Subtle delicate 4-point star glint only on sparse highlight stars (keeps lettering crisp)
+          const crossIntensity = glintBurst * 0.85 * fadeEnvelope;
+          if (crossIntensity > 0.32) {
+            const arm = m.size * (2.6 + crossIntensity * 3.0);
             ctx.strokeStyle = "#fffdf6";
-            ctx.globalAlpha = crossIntensity * 0.5;
-            ctx.lineWidth = 0.65;
+            ctx.globalAlpha = crossIntensity * 0.52;
+            ctx.lineWidth = 0.6;
             ctx.beginPath();
             ctx.moveTo(m.x - arm, m.y);
             ctx.lineTo(m.x + arm, m.y);
@@ -1427,31 +1439,39 @@ export default function HanabiComposerExperiment() {
         rimEnergyRef.current = Math.min(1, rimEnergyRef.current + 0.25);
       }
 
-      // 3-layer reactive top-composer glow during Hanabi sessions:
-      // 1) Exterior horizon bloom above top edge
-      // 2) Bright color-tinted specular bevel hairline along the top edge
-      // 3) Subtle interior light spill across the upper surface of the dark composer
-      rimEnergyRef.current = Math.max(
-        msgPresence * 0.78,
-        rimEnergyRef.current - 0.014 * step
-      );
-      const nightFactor = clamp01((p - 0.56) / 0.35);
-      const activeShowBoost =
+      // 3-layer reactive ambient light area on top of the composer during Hanabi sessions:
+      // Smoothly holds a rich steady floor while fireworks are active (never suddenly dimming!)
+      const hasActiveHanabi =
         rocketsRef.current.length > 0 ||
         sparksRef.current.length > 0 ||
-        messageSparksRef.current.length > 0
-          ? 0.28
-          : 0;
-      const hanabiRim = Math.min(
-        1,
-        (rimEnergyRef.current + activeShowBoost) * nightFactor
-      );
+        messageSparksRef.current.length > 0;
+      const inCelebration =
+        skyPhaseRef.current === "celebration" ||
+        (siteIsDarkRef.current && hasActiveHanabi);
+
+      const targetFloor = inCelebration
+        ? Math.max(0.64, msgPresence * 0.88)
+        : 0;
+      if (rimEnergyRef.current < targetFloor) {
+        rimEnergyRef.current = Math.min(
+          targetFloor,
+          rimEnergyRef.current + 0.03 * step
+        );
+      } else {
+        rimEnergyRef.current = Math.max(
+          targetFloor,
+          rimEnergyRef.current - 0.008 * step
+        );
+      }
+
+      const nightFactor = clamp01((p - 0.56) / 0.35);
+      const hanabiRim = Math.min(1, rimEnergyRef.current * nightFactor);
       const sunRim = activeSunPresence * 0.72;
 
       // Smoothly interpolate reactive glow tint toward the latest blooming Hanabi palette
       const gCur = glowRgbRef.current;
       const gTgt = targetGlowRgbRef.current;
-      const colorEase = Math.min(1, 0.08 * step);
+      const colorEase = Math.min(1, 0.055 * step);
       gCur[0] += (gTgt[0] - gCur[0]) * colorEase;
       gCur[1] += (gTgt[1] - gCur[1]) * colorEase;
       gCur[2] += (gTgt[2] - gCur[2]) * colorEase;
@@ -1465,20 +1485,20 @@ export default function HanabiComposerExperiment() {
           rimGlowRef.current.style.background = `linear-gradient(90deg, transparent ${Math.max(0, pct - 36)}%, rgba(255, 246, 214, 0.95) ${pct}%, transparent ${Math.min(100, pct + 36)}%)`;
           rimGlowRef.current.style.opacity = String(sunRim.toFixed(3));
         } else {
-          rimGlowRef.current.style.background = `linear-gradient(90deg, transparent 4%, rgba(${gr}, ${gg}, ${gb}, 0.78) 26%, rgba(255, 246, 218, 0.98) 50%, rgba(${gr}, ${gg}, ${gb}, 0.78) 74%, transparent 96%)`;
+          rimGlowRef.current.style.background = `linear-gradient(90deg, transparent 2%, rgba(${gr}, ${gg}, ${gb}, 0.82) 24%, rgba(255, 248, 224, 1) 50%, rgba(${gr}, ${gg}, ${gb}, 0.82) 76%, transparent 98%)`;
           rimGlowRef.current.style.opacity = String(
-            (nightFactor * 0.28 + hanabiRim * 0.72).toFixed(3)
+            (nightFactor * 0.24 + hanabiRim * 0.76).toFixed(3)
           );
         }
       }
       if (auraRef.current) {
-        auraRef.current.style.background = `radial-gradient(ellipse 76% 100% at 50% 100%, rgba(${gr}, ${gg}, ${gb}, 0.62) 0%, rgba(248, 214, 132, 0.28) 42%, transparent 76%)`;
+        auraRef.current.style.background = `radial-gradient(ellipse 82% 100% at 50% 100%, rgba(${gr}, ${gg}, ${gb}, 0.68) 0%, rgba(252, 220, 146, 0.34) 44%, transparent 78%)`;
         auraRef.current.style.opacity = String(
-          (nightFactor * 0.2 + hanabiRim * 0.78).toFixed(3)
+          (nightFactor * 0.18 + hanabiRim * 0.82).toFixed(3)
         );
       }
       if (innerGlowRef.current) {
-        innerGlowRef.current.style.background = `radial-gradient(ellipse 72% 100% at 50% 0%, rgba(${gr}, ${gg}, ${gb}, 0.22) 0%, rgba(255, 232, 168, 0.08) 45%, transparent 80%)`;
+        innerGlowRef.current.style.background = `radial-gradient(ellipse 76% 100% at 50% 0%, rgba(${gr}, ${gg}, ${gb}, 0.26) 0%, rgba(255, 236, 178, 0.1) 48%, transparent 82%)`;
         innerGlowRef.current.style.opacity = String(
           (nightFactor * 0.14 + hanabiRim * 0.86).toFixed(3)
         );
