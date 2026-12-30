@@ -9,6 +9,10 @@ export const meta: ExperimentMeta = {
   category: "tip",
   date: "2026-12-30",
   defaultBackdrop: "light",
+  video: {
+    light: "/videos/optical-rag-light.mp4",
+    dark: "/videos/optical-rag-dark.mp4",
+  },
   snippet: {
     label: "Optical rag CSS",
     language: "css",
