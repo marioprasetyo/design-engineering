@@ -20,8 +20,9 @@ const MODES: { id: RagMode; label: string }[] = [
   { id: "optical", label: "Optical" },
 ];
 
-const MIN_WIDTH = 264;
-const MAX_WIDTH = 388;
+const MIN_COL = 244;
+const MAX_COL = 344;
+const DEFAULT_COL = 294;
 
 const PARAGRAPH_WORDS = [
   "Good",
@@ -368,13 +369,13 @@ export default function OpticalRagExperiment() {
 
   const [mode, setMode] = useState<RagMode>("optical");
   const [showGuides, setShowGuides] = useState(true);
-  const [cardWidth, setCardWidth] = useState(334);
+  const [colWidth, setColWidth] = useState(DEFAULT_COL);
   const [maxTrack, setMaxTrack] = useState(18);
   const [dragging, setDragging] = useState(false);
   const [fontTick, setFontTick] = useState(0);
 
   const dragStartXRef = useRef(0);
-  const dragStartWidthRef = useRef(334);
+  const dragStartWidthRef = useRef(DEFAULT_COL);
 
   const [solution, setSolution] = useState<RagSolution>({
     lines: [],
@@ -403,19 +404,18 @@ export default function OpticalRagExperiment() {
     const style = window.getComputedStyle(el);
     const fontSize = parseFloat(style.fontSize) || 14.5;
     const fontCss = `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
-    const innerWidth = Math.max(160, cardWidth - 40);
 
     setSolution(
       solveParagraphRag(
         PARAGRAPH_WORDS,
-        innerWidth,
+        colWidth,
         fontCss,
         fontSize,
         mode,
         maxTrack
       )
     );
-  }, [cardWidth, mode, maxTrack, fontTick]);
+  }, [colWidth, mode, maxTrack, fontTick]);
 
   // Measure exact rendered right edge of each solved line for the SVG rag contour
   useLayoutEffect(() => {
@@ -441,23 +441,24 @@ export default function OpticalRagExperiment() {
   }, [solution]);
 
   const isBadRag = solution.hasWidow || solution.spreadPct > 9;
-  const widthPct = `${((cardWidth - MIN_WIDTH) / (MAX_WIDTH - MIN_WIDTH)) * 100}%`;
+  const widthPct = `${((colWidth - MIN_COL) / (MAX_COL - MIN_COL)) * 100}%`;
   const trackPct = `${(maxTrack / 20) * 100}%`;
 
   function handlePointerDown(e: PointerEvent<HTMLButtonElement>) {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     dragStartXRef.current = e.clientX;
-    dragStartWidthRef.current = cardWidth;
+    dragStartWidthRef.current = colWidth;
     document.body.style.userSelect = "none";
     setDragging(true);
   }
 
   function handlePointerMove(e: PointerEvent<HTMLButtonElement>) {
     if (!dragging) return;
-    const delta = (e.clientX - dragStartXRef.current) * 2;
-    setCardWidth(
-      clamp(Math.round(dragStartWidthRef.current + delta), MIN_WIDTH, MAX_WIDTH)
+    // Left-anchored column inside fixed sheet: 1:1 pixel tracking
+    const delta = e.clientX - dragStartXRef.current;
+    setColWidth(
+      clamp(Math.round(dragStartWidthRef.current + delta), MIN_COL, MAX_COL)
     );
   }
 
@@ -485,12 +486,12 @@ export default function OpticalRagExperiment() {
   }
 
   return (
-    <div className="craft-bezel w-full max-w-[460px] select-none">
+    <div className="craft-bezel w-[460px] max-w-full shrink-0 select-none">
       <div className="craft-bezel-inner overflow-hidden">
-        {/* Top specimen stage */}
-        <div className="flex flex-col items-center bg-[var(--color-bg-subtle)] px-6 pb-6 pt-5">
+        {/* Top specimen stage — fixed height so outer card never shifts */}
+        <div className="flex flex-col bg-[var(--color-bg-subtle)] px-6 pb-6 pt-5">
           {/* Minimal live rag telemetry */}
-          <div className="mb-5 flex w-full items-center justify-between font-mono text-[0.6875rem] leading-none tabular-nums">
+          <div className="mb-4 flex w-full items-center justify-between font-mono text-[0.6875rem] leading-none tabular-nums">
             <span className="text-[var(--color-text-muted)]">
               Spread{" "}
               <span
@@ -526,21 +527,49 @@ export default function OpticalRagExperiment() {
             </span>
           </div>
 
-          {/* Resizable editorial specimen card */}
-          <div className="relative flex w-full justify-center py-1">
+          {/* Fixed-size editorial sheet — only the internal column measure moves */}
+          <div className="relative h-[182px] w-full overflow-hidden rounded-[12px] bg-[var(--color-bg-surface)] px-5 py-4 shadow-[var(--ring-inner)]">
+            {/* Subtle column boundary rail + 1:1 drag handle */}
             <div
               style={{
-                width: `${cardWidth}px`,
+                left: `${colWidth + 20}px`,
                 transition: dragging
                   ? "none"
-                  : `width ${200 * timeScale}ms var(--ease-out)`,
+                  : `left ${180 * timeScale}ms var(--ease-out)`,
               }}
-              className="relative rounded-[12px] bg-[var(--color-bg-surface)] px-5 py-4 shadow-[var(--ring-inner)]"
+              className="pointer-events-none absolute inset-y-3 z-20"
             >
-              <div
-                ref={containerRef}
-                className="relative text-[0.90625rem] font-normal leading-[1.58] tracking-[-0.008em] text-[var(--color-text-primary)]"
+              {showGuides && (
+                <span
+                  aria-hidden="true"
+                  className="block h-full w-px border-e border-dashed border-[var(--color-border-control)]/70"
+                />
+              )}
+              <button
+                type="button"
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                aria-label={`Drag column edge to resize measure, currently ${colWidth} pixels`}
+                title="Drag to resize column measure"
+                className="group/edge pointer-events-auto absolute -start-2 top-1/2 flex h-14 w-4 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full focus-visible:outline-2"
               >
+                <span
+                  className={`w-[3.5px] rounded-full transition-all duration-150 [transition-timing-function:var(--ease-out)] ${
+                    dragging
+                      ? "h-10 bg-[var(--color-guide-line)]"
+                      : "h-7 bg-[var(--color-border-control)] group-hover/edge:h-9 group-hover/edge:bg-[var(--color-text-primary)]"
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div
+              ref={containerRef}
+              style={{ width: `${colWidth}px` }}
+              className="relative text-[0.90625rem] font-normal leading-[1.56] tracking-[-0.008em] text-[var(--color-text-primary)]"
+            >
                 {/* Live continuous right-edge SVG rag contour */}
                 {showGuides && boxes.length > 0 && (
                   <svg
@@ -627,27 +656,6 @@ export default function OpticalRagExperiment() {
                   )}
                 </p>
               </div>
-
-              {/* Right-edge tactile resize handle */}
-              <button
-                type="button"
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerCancel={handlePointerUp}
-                aria-label={`Drag edge to resize column width, currently ${cardWidth} pixels`}
-                title="Drag edge to resize"
-                className="group/edge absolute -end-4 top-1/2 flex h-14 w-4 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full focus-visible:outline-2"
-              >
-                <span
-                  className={`w-[4px] rounded-full transition-all duration-150 [transition-timing-function:var(--ease-out)] ${
-                    dragging
-                      ? "h-10 bg-[var(--color-guide-line)]"
-                      : "h-7 bg-[var(--color-border-control)] group-hover/edge:h-9 group-hover/edge:bg-[var(--color-text-primary)]"
-                  }`}
-                />
-              </button>
-            </div>
           </div>
         </div>
 
@@ -713,16 +721,16 @@ export default function OpticalRagExperiment() {
               <div className="mb-1 flex items-center justify-between text-[0.75rem] leading-none">
                 <span className="text-[var(--color-text-muted)]">Column</span>
                 <span className="font-mono tabular-nums text-[var(--color-text-primary)]">
-                  {cardWidth}px
+                  {colWidth}px
                 </span>
               </div>
               <input
                 type="range"
-                min={MIN_WIDTH}
-                max={MAX_WIDTH}
+                min={MIN_COL}
+                max={MAX_COL}
                 step={2}
-                value={cardWidth}
-                onChange={(e) => setCardWidth(Number(e.target.value))}
+                value={colWidth}
+                onChange={(e) => setColWidth(Number(e.target.value))}
                 style={{ "--slider-pct": widthPct } as CSSProperties}
                 className="craft-slider w-full"
               />

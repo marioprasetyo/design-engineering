@@ -237,7 +237,7 @@ async function choreographOpticalRag({
   const optPt = center(opticalTab);
   const colY = colSlider.y + colSlider.height / 2;
   const colXFor = (val) =>
-    colSlider.x + 7 + ((val - 264) / (388 - 264)) * (colSlider.width - 14);
+    colSlider.x + 7 + ((val - 244) / (344 - 244)) * (colSlider.width - 14);
   const trkY = trackSlider.y + trackSlider.height / 2;
   const trkXFor = (val) =>
     trackSlider.x + 7 + (val / 20) * (trackSlider.width - 14);
@@ -262,16 +262,16 @@ async function choreographOpticalRag({
   await hold(0.8);
 
   // Resize column width live while Optical solver re-typesets every line
-  await glideTo(colXFor(334), colY, 0.45);
+  await glideTo(colXFor(294), colY, 0.45);
   await page.mouse.down();
-  await syncCursor(colXFor(334), colY, true, true);
-  await glideTo(colXFor(284), colY, 0.75, true);
+  await syncCursor(colXFor(294), colY, true, true);
+  await glideTo(colXFor(254), colY, 0.75, true);
   await hold(0.22);
-  await glideTo(colXFor(374), colY, 0.85, true);
+  await glideTo(colXFor(334), colY, 0.85, true);
   await hold(0.22);
-  await glideTo(colXFor(334), colY, 0.6, true);
+  await glideTo(colXFor(294), colY, 0.6, true);
   await page.mouse.up();
-  await syncCursor(colXFor(334), colY, false, true);
+  await syncCursor(colXFor(294), colY, false, true);
 
   // Scrub tracking bound 18 -> 0 -> 18 to show micro-tracking tightening the edge
   await glideTo(trkXFor(18), trkY, 0.42);
