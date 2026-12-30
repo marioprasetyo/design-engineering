@@ -66,6 +66,7 @@ interface MessageSpark {
   vx: number;
   vy: number;
   age: number;
+  delayFrames: number;
   expandFrames: number;
   holdFrames: number;
   fadeFrames: number;
@@ -73,6 +74,7 @@ interface MessageSpark {
   size: number;
   twinklePhase: number;
   swayPhase: number;
+  glint: boolean;
   prevX: number;
   prevY: number;
 }
@@ -192,10 +194,10 @@ const SUN_DISC_STOPS = [
   [1.0, [242, 224, 178]],
 ] as const;
 
-const DAY_HOLD_MS = 750;
-const SUNSET_DURATION_MS = 1850;
-const CELEBRATION_DURATION_MS = 9600;
-const SUNRISE_DURATION_MS = 2000;
+const DAY_HOLD_MS = 700;
+const SUNSET_DURATION_MS = 2050;
+const CELEBRATION_DURATION_MS = 9500;
+const SUNRISE_DURATION_MS = 2100;
 
 /**
  * Sample crisp typography pixels onto an offscreen canvas so Hanabi sparks
@@ -283,6 +285,7 @@ export default function HanabiComposerExperiment() {
   const [isNight, setIsNight] = useState(false);
   const [prompt, setPrompt] = useState("Happy New Year 2027");
   const [sent, setSent] = useState(false);
+  const [recoil, setRecoil] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const clearScheduled = useCallback(() => {
@@ -376,52 +379,60 @@ export default function HanabiComposerExperiment() {
     []
   );
 
-  // ~9.7-second Midnight 00:00 Starmine Barrage (4 lush waves) → Grand Finale "Happy New Year 2027"
+  // Seamless 5-wave 00:00 Starmine Barrage (zero dead gaps) → Luminous Grand Finale "Happy New Year 2027"
   const launchNewYearShow = useCallback(() => {
     if (reducedMotion) return;
     clearScheduled();
 
-    // 0.00s–0.32s: Wave 1 — 00:00 rapid multi-rocket salvo climbing simultaneously across the full sky
+    // 0.00s–0.30s: Wave 1 — 00:00 rapid 7-rocket salvo climbing together across the sky
     launchShell(0.1, 0.34, "kamuro");
-    schedule(() => launchShell(0.9, 0.3, "kamuro"), 45);
-    schedule(() => launchShell(0.24, 0.2, "ring"), 90);
-    schedule(() => launchShell(0.76, 0.22, "botan"), 135);
-    schedule(() => launchShell(0.38, 0.4, "palm"), 185);
-    schedule(() => launchShell(0.62, 0.38, "senrin"), 230);
-    schedule(() => launchShell(0.5, 0.16, "botan"), 285);
+    schedule(() => launchShell(0.9, 0.3, "kamuro"), 40);
+    schedule(() => launchShell(0.24, 0.22, "ring"), 85);
+    schedule(() => launchShell(0.76, 0.24, "botan"), 125);
+    schedule(() => launchShell(0.38, 0.42, "palm"), 175);
+    schedule(() => launchShell(0.62, 0.4, "senrin"), 215);
+    schedule(() => launchShell(0.5, 0.2, "botan"), 270);
 
-    // 1.15s–1.60s: Wave 2 — Second festive 00:00 starmine volley
-    schedule(() => launchShell(0.08, 0.44, "senrin"), 1150);
-    schedule(() => launchShell(0.92, 0.42, "senrin"), 1210);
-    schedule(() => launchShell(0.2, 0.14, "palm"), 1280);
-    schedule(() => launchShell(0.8, 0.16, "ring"), 1340);
-    schedule(() => launchShell(0.36, 0.26, "kamuro"), 1420);
-    schedule(() => launchShell(0.64, 0.24, "botan"), 1490);
+    // 0.95s–1.40s: Wave 2 — Overlapping vibrant Starmine volley (zero quiet lull)
+    schedule(() => launchShell(0.08, 0.46, "senrin"), 950);
+    schedule(() => launchShell(0.92, 0.44, "senrin"), 1005);
+    schedule(() => launchShell(0.2, 0.16, "palm"), 1070);
+    schedule(() => launchShell(0.8, 0.18, "ring"), 1130);
+    schedule(() => launchShell(0.36, 0.3, "kamuro"), 1210);
+    schedule(() => launchShell(0.64, 0.28, "botan"), 1275);
 
-    // 2.45s–3.05s: Wave 3 — Synchronized midnight crossing barrage (7 rockets together)
-    schedule(() => launchShell(0.14, 0.22, "ring"), 2450);
-    schedule(() => launchShell(0.86, 0.22, "ring"), 2500);
-    schedule(() => launchShell(0.3, 0.38, "senrin"), 2580);
-    schedule(() => launchShell(0.7, 0.36, "senrin"), 2640);
-    schedule(() => launchShell(0.5, 0.18, "kamuro"), 2720);
-    schedule(() => launchShell(0.06, 0.36, "palm"), 2820);
-    schedule(() => launchShell(0.94, 0.34, "palm"), 2880);
+    // 2.05s–2.65s: Wave 3 — Synchronized midnight crossing barrage
+    schedule(() => launchShell(0.14, 0.24, "ring"), 2050);
+    schedule(() => launchShell(0.86, 0.24, "ring"), 2100);
+    schedule(() => launchShell(0.3, 0.42, "senrin"), 2175);
+    schedule(() => launchShell(0.7, 0.4, "senrin"), 2230);
+    schedule(() => launchShell(0.5, 0.22, "kamuro"), 2310);
+    schedule(() => launchShell(0.06, 0.38, "palm"), 2410);
+    schedule(() => launchShell(0.94, 0.36, "palm"), 2470);
 
-    // 3.90s–4.50s: Wave 4 — Pre-finale crescendo sweeping left → center → right
-    schedule(() => launchShell(0.12, 0.3, "botan"), 3900);
-    schedule(() => launchShell(0.28, 0.18, "kamuro"), 3980);
-    schedule(() => launchShell(0.5, 0.24, "ring"), 4060);
-    schedule(() => launchShell(0.72, 0.18, "kamuro"), 4140);
-    schedule(() => launchShell(0.88, 0.3, "botan"), 4220);
-    schedule(() => launchShell(0.18, 0.44, "senrin"), 4320);
-    schedule(() => launchShell(0.82, 0.44, "senrin"), 4380);
+    // 3.25s–3.85s: Wave 4 — Jewel sweep left → center → right
+    schedule(() => launchShell(0.12, 0.32, "botan"), 3250);
+    schedule(() => launchShell(0.28, 0.2, "kamuro"), 3320);
+    schedule(() => launchShell(0.5, 0.28, "ring"), 3395);
+    schedule(() => launchShell(0.72, 0.2, "kamuro"), 3470);
+    schedule(() => launchShell(0.88, 0.32, "botan"), 3545);
+    schedule(() => launchShell(0.18, 0.46, "senrin"), 3640);
+    schedule(() => launchShell(0.82, 0.46, "senrin"), 3700);
 
-    // 5.40s–9.60s: Wave 5 GRAND FINALE (Last) — Lingering golden "Happy New Year 2027" + dual willow frames
-    schedule(() => launchShell(0.5, 0.34, "message"), 5400);
-    schedule(() => launchShell(0.1, 0.26, "kamuro"), 5460);
-    schedule(() => launchShell(0.9, 0.26, "kamuro"), 5520);
-    schedule(() => launchShell(0.14, 0.4, "senrin"), 6650);
-    schedule(() => launchShell(0.86, 0.4, "senrin"), 6720);
+    // 4.35s–4.85s: Wave 5 — Pre-finale golden & neon curtain lift
+    schedule(() => launchShell(0.1, 0.24, "palm"), 4350);
+    schedule(() => launchShell(0.9, 0.24, "palm"), 4410);
+    schedule(() => launchShell(0.24, 0.38, "botan"), 4490);
+    schedule(() => launchShell(0.76, 0.38, "ring"), 4550);
+
+    // 5.25s–9.50s: GRAND FINALE — Luminous "Happy New Year 2027" + dual symmetric framing volleys
+    schedule(() => launchShell(0.5, 0.34, "message"), 5250);
+    schedule(() => launchShell(0.1, 0.3, "kamuro"), 5310);
+    schedule(() => launchShell(0.9, 0.3, "kamuro"), 5370);
+    schedule(() => launchShell(0.14, 0.44, "senrin"), 6450);
+    schedule(() => launchShell(0.86, 0.44, "senrin"), 6520);
+    schedule(() => launchShell(0.08, 0.24, "ring"), 7200);
+    schedule(() => launchShell(0.92, 0.24, "ring"), 7260);
   }, [clearScheduled, launchShell, reducedMotion, schedule]);
 
   // Sync with site theme:
@@ -608,28 +619,35 @@ export default function HanabiComposerExperiment() {
         });
       }
 
-      // Assemble luminous Hanabi embers into "Happy New Year / 2027"
+      // Assemble luminous Hanabi embers into "Happy New Year / 2027" with gentle left→right wave reveal
+      const minX = pts.reduce((acc, p) => Math.min(acc, p.x), x);
+      const maxX = pts.reduce((acc, p) => Math.max(acc, p.x), x);
+      const xSpan = Math.max(1, maxX - minX);
+
       for (let i = 0; i < pts.length; i += 1) {
         const pt = pts[i];
+        const normX = (pt.x - minX) / xSpan;
         messageSparksRef.current.push({
-          ox: x + (Math.random() - 0.5) * 14,
-          oy: y + (Math.random() - 0.5) * 10,
+          ox: x + (Math.random() - 0.5) * 16,
+          oy: y + (Math.random() - 0.5) * 12,
           tx: pt.x,
           ty: pt.y,
           x,
           y,
           prevX: x,
           prevY: y,
-          vx: (Math.random() - 0.5) * 0.38,
-          vy: 0.05 + Math.random() * 0.22,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: 0.05 + Math.random() * 0.24,
           age: 0,
-          expandFrames: 24 + Math.random() * 8,
-          holdFrames: 148 + Math.random() * 18,
-          fadeFrames: 52 + Math.random() * 14,
+          delayFrames: normX * 7 + Math.random() * 2,
+          expandFrames: 22 + Math.random() * 7,
+          holdFrames: 152 + Math.random() * 18,
+          fadeFrames: 50 + Math.random() * 14,
           color: MESSAGE_EMBER_COLORS[i % MESSAGE_EMBER_COLORS.length],
-          size: 0.95 + Math.random() * 0.85,
+          size: 1.05 + Math.random() * 0.85,
           twinklePhase: Math.random() * Math.PI * 2,
           swayPhase: Math.random() * Math.PI * 2,
+          glint: i % 11 === 0,
         });
       }
     };
@@ -919,12 +937,13 @@ export default function HanabiComposerExperiment() {
       ctx.clearRect(0, 0, w, h);
 
       // 2. Clean Light → Black → Light canvas transition (zero orange wash, zero horizon seam)
+      let activeSunNormX: number | null = null;
+      let activeSunPresence = 0;
+
       if (!siteIsDarkRef.current) {
-        // During sunset, stay bright while sun climbs left→noon, then darken smoothly as it sets right;
-        // during sunrise, lighten smoothly as the new morning sun climbs from the left (East)
         const darkAlpha =
           skyPhaseRef.current === "sunset"
-            ? easeInOutCubic(clamp01((p - 0.24) / 0.74))
+            ? easeInOutCubic(clamp01((p - 0.22) / 0.76))
             : skyPhaseRef.current === "sunrise"
               ? 1 - easeInOutCubic(clamp01(1 - p))
               : easeInOutCubic(clamp01(p));
@@ -944,8 +963,6 @@ export default function HanabiComposerExperiment() {
         ) {
           const centerX = (leftX + rightX) * 0.5;
           const halfW = (rightX - leftX) * 0.5;
-          // Keep the entire 20px sun disc inside the composer's flat top edge (past the 22px corner radius)
-          // so the real z-10 composer card naturally occludes it with zero floating flat cut-off
           const rx = Math.max(90, halfW - 46);
           const ry = Math.min(rx * 0.62, Math.max(84, horizonY - 52));
 
@@ -953,13 +970,11 @@ export default function HanabiComposerExperiment() {
           let sunVisibility: number;
 
           if (skyPhaseRef.current === "sunset") {
-            // Left (East, π) → Noon (π/2) → Right (West, 0)
             const t = easeInOutCubic(clamp01(p / 0.94));
             theta = Math.PI * (1 - t);
             const edgeSin = Math.sin(clamp01(p / 0.96) * Math.PI);
             sunVisibility = Math.pow(Math.max(0, edgeSin), 0.36);
           } else {
-            // Sunrise: rises from Left (East, π) up the left dome arc into morning sky, then fades cleanly out
             const riseProgress = clamp01(1 - p);
             const tRise = easeInOutCubic(clamp01(riseProgress / 0.94));
             theta = Math.PI - tRise * (Math.PI * 0.46);
@@ -970,26 +985,29 @@ export default function HanabiComposerExperiment() {
 
           const sunX = centerX + Math.cos(theta) * rx;
           const sunY = horizonY + 32 - Math.sin(theta) * ry;
-          const sunRadius = lerp(19, 21, Math.sin(theta));
+          const sunRadius = lerp(19, 21.5, Math.sin(theta));
           const discRgb = sampleStops(SUN_DISC_STOPS, p);
 
+          activeSunNormX = clamp01((sunX - leftX) / Math.max(1, rightX - leftX));
+          activeSunPresence = sunVisibility;
+
           if (sunVisibility > 0.01) {
-            // Subtle neutral-champagne solar halo (no orange cast, no hard clip seam)
+            // Two-tier optical solar bloom (soft outer atmospheric scatter + tight luminous corona)
             const corona = ctx.createRadialGradient(
               sunX,
               sunY,
-              sunRadius * 0.4,
+              sunRadius * 0.35,
               sunX,
               sunY,
-              sunRadius * 3.8
+              sunRadius * 4.2
             );
             corona.addColorStop(
               0,
-              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.34 * sunVisibility).toFixed(3)})`
+              `rgba(255, 250, 232, ${(0.42 * sunVisibility).toFixed(3)})`
             );
             corona.addColorStop(
-              0.5,
-              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.1 * sunVisibility).toFixed(3)})`
+              0.35,
+              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.18 * sunVisibility).toFixed(3)})`
             );
             corona.addColorStop(
               1,
@@ -997,29 +1015,29 @@ export default function HanabiComposerExperiment() {
             );
             ctx.fillStyle = corona;
             ctx.beginPath();
-            ctx.arc(sunX, sunY, sunRadius * 3.8, 0, Math.PI * 2);
+            ctx.arc(sunX, sunY, sunRadius * 4.2, 0, Math.PI * 2);
             ctx.fill();
 
             // Full unclipped solar disc — physically occluded by the z-10 opaque composer card
             const discGrad = ctx.createRadialGradient(
               sunX,
-              sunY - sunRadius * 0.14,
-              sunRadius * 0.1,
+              sunY - sunRadius * 0.16,
+              sunRadius * 0.08,
               sunX,
               sunY,
               sunRadius
             );
             discGrad.addColorStop(
               0,
-              `rgba(255, 254, 248, ${(0.96 * sunVisibility).toFixed(3)})`
+              `rgba(255, 255, 252, ${(0.98 * sunVisibility).toFixed(3)})`
             );
             discGrad.addColorStop(
-              0.78,
-              `rgba(${discRgb[0]}, ${discRgb[1]}, ${discRgb[2]}, ${(0.9 * sunVisibility).toFixed(3)})`
+              0.72,
+              `rgba(255, 246, 216, ${(0.94 * sunVisibility).toFixed(3)})`
             );
             discGrad.addColorStop(
               1,
-              `rgba(232, 214, 168, ${(0.72 * sunVisibility).toFixed(3)})`
+              `rgba(238, 220, 174, ${(0.76 * sunVisibility).toFixed(3)})`
             );
             ctx.fillStyle = discGrad;
             ctx.beginPath();
@@ -1088,29 +1106,35 @@ export default function HanabiComposerExperiment() {
       }
       flashesRef.current = nextFlashes;
 
-      // Step & draw rising rockets
+      // Step & draw rising rockets with luminous golden tails + subtle ascending crackle
       const nextRockets: Rocket[] = [];
       for (const r of rocketsRef.current) {
         r.x += r.vx * step;
         r.y += r.vy * step;
         r.vy += 0.095 * step;
         r.trail.push({ x: r.x, y: r.y });
-        if (r.trail.length > 9) r.trail.shift();
+        if (r.trail.length > 11) r.trail.shift();
 
         for (let i = 1; i < r.trail.length; i += 1) {
           const t = i / r.trail.length;
           ctx.beginPath();
           ctx.moveTo(r.trail[i - 1].x, r.trail[i - 1].y);
           ctx.lineTo(r.trail[i].x, r.trail[i].y);
-          ctx.strokeStyle = `rgba(250, 228, 168, ${(t * 0.7).toFixed(3)})`;
-          ctx.lineWidth = 0.65 + t * 0.75;
+          ctx.strokeStyle = `rgba(255, 232, 168, ${(t * t * 0.85).toFixed(3)})`;
+          ctx.lineWidth = 0.7 + t * 1.1;
           ctx.lineCap = "round";
           ctx.stroke();
         }
 
-        ctx.fillStyle = "#fff8e8";
+        // Outer rocket head halo + crisp ivory tip
+        ctx.fillStyle = "rgba(255, 224, 140, 0.36)";
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 1.45, 0, Math.PI * 2);
+        ctx.arc(r.x, r.y, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fffdf4";
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 1.55, 0, Math.PI * 2);
         ctx.fill();
 
         if (r.y <= r.targetY || r.vy >= -0.25) {
@@ -1121,7 +1145,7 @@ export default function HanabiComposerExperiment() {
       }
       rocketsRef.current = nextRockets;
 
-      // Step & draw regular Hanabi sparks
+      // Step & draw Hanabi sparks with 2-pass OLED luminous silk glow (zero shadowBlur overhead)
       const nextSparks: Spark[] = [];
       const pendingSubBursts: {
         x: number;
@@ -1155,20 +1179,34 @@ export default function HanabiComposerExperiment() {
         const progress = s.age / s.life;
         const twinkle =
           progress > s.twinkleStart
-            ? 0.55 + 0.45 * Math.sin(s.age * 0.62 + s.twinklePhase)
+            ? 0.5 + 0.5 * Math.sin(s.age * 0.65 + s.twinklePhase)
             : 1;
-        const baseAlpha = Math.max(0, (1 - Math.pow(progress, 1.6)) * twinkle);
+        const baseAlpha = Math.max(0, (1 - Math.pow(progress, 1.5)) * twinkle);
 
         const tLen = s.trail.length;
         if (tLen > 1) {
           ctx.strokeStyle = s.color;
           ctx.lineCap = "round";
+          // Pass 1: Soft outer luminous ribbon glow
           for (let i = 1; i < tLen; i += 1) {
             const frac = i / (tLen - 1);
-            ctx.globalAlpha = baseAlpha * frac * frac * 0.9;
+            ctx.globalAlpha = baseAlpha * frac * frac * 0.24;
             ctx.lineWidth = Math.max(
-              0.42,
-              s.size * frac * (1 - progress * 0.35)
+              1.1,
+              s.size * 2.4 * frac * (1 - progress * 0.3)
+            );
+            ctx.beginPath();
+            ctx.moveTo(s.trail[i - 1].x, s.trail[i - 1].y);
+            ctx.lineTo(s.trail[i].x, s.trail[i].y);
+            ctx.stroke();
+          }
+          // Pass 2: Crisp vivid inner silk core
+          for (let i = 1; i < tLen; i += 1) {
+            const frac = i / (tLen - 1);
+            ctx.globalAlpha = baseAlpha * frac * frac * 0.96;
+            ctx.lineWidth = Math.max(
+              0.55,
+              s.size * 1.12 * frac * (1 - progress * 0.32)
             );
             ctx.beginPath();
             ctx.moveTo(s.trail[i - 1].x, s.trail[i - 1].y);
@@ -1177,16 +1215,18 @@ export default function HanabiComposerExperiment() {
           }
         }
 
+        // Colored ember aura + crisp hot-white pinpoint core
+        const headR = Math.max(0.55, s.size * 0.85 * (1 - progress * 0.4));
         ctx.fillStyle = s.headColor;
-        ctx.globalAlpha = baseAlpha * 0.92;
+        ctx.globalAlpha = baseAlpha * 0.42;
         ctx.beginPath();
-        ctx.arc(
-          s.x,
-          s.y,
-          Math.max(0.45, s.size * 0.68 * (1 - progress * 0.45)),
-          0,
-          Math.PI * 2
-        );
+        ctx.arc(s.x, s.y, headR * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fffef8";
+        ctx.globalAlpha = baseAlpha * 0.95;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, headR * 0.8, 0, Math.PI * 2);
         ctx.fill();
 
         nextSparks.push(s);
@@ -1194,7 +1234,7 @@ export default function HanabiComposerExperiment() {
       ctx.globalAlpha = 1;
       sparksRef.current = nextSparks;
 
-      // Step & draw Moji-Hanabi sparks spelling "Happy New Year 2027"
+      // Step & draw Moji-Hanabi sparks spelling "Happy New Year 2027" with staggered wave & diamond glints
       const nextMsgSparks: MessageSpark[] = [];
       let msgPresence = 0;
 
@@ -1203,51 +1243,62 @@ export default function HanabiComposerExperiment() {
         m.prevY = m.y;
         m.age += step;
 
+        if (m.age < m.delayFrames) {
+          nextMsgSparks.push(m);
+          continue;
+        }
+        const localAge = m.age - m.delayFrames;
         const holdEnd = m.expandFrames + m.holdFrames;
         const totalLife = holdEnd + m.fadeFrames;
-        if (m.age >= totalLife) continue;
+        if (localAge >= totalLife) continue;
 
         let alpha = 1;
-        if (m.age < m.expandFrames) {
-          const t = easeOutQuart(m.age / m.expandFrames);
+        let sparkScale = 1;
+        if (localAge < m.expandFrames) {
+          const t = easeOutQuart(localAge / m.expandFrames);
           m.x = lerp(m.ox, m.tx, t);
           m.y = lerp(m.oy, m.ty, t);
-          alpha = Math.min(1, (m.age / m.expandFrames) * 1.4);
+          alpha = Math.min(1, (localAge / m.expandFrames) * 1.5);
 
-          // Brief luminous expansion streak as sparks fly into glyph strokes
           ctx.strokeStyle = m.color;
-          ctx.globalAlpha = alpha * 0.42;
-          ctx.lineWidth = m.size * 0.85;
+          ctx.globalAlpha = alpha * 0.48;
+          ctx.lineWidth = m.size * 0.9;
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(m.prevX, m.prevY);
           ctx.lineTo(m.x, m.y);
           ctx.stroke();
-        } else if (m.age < holdEnd) {
-          const holdAge = m.age - m.expandFrames;
-          // Gentle alive starlight micro-shimmer on the exact letter contour
+        } else if (localAge < holdEnd) {
+          const holdAge = localAge - m.expandFrames;
           m.x = m.tx + Math.sin(holdAge * 0.12 + m.swayPhase) * 0.35;
           m.y =
             m.ty +
             Math.cos(holdAge * 0.1 + m.swayPhase) * 0.25 +
-            holdAge * 0.015;
-          const shimmer = 0.72 + 0.28 * Math.sin(m.age * 0.42 + m.twinklePhase);
+            holdAge * 0.012;
+          const shimmer =
+            0.72 + 0.28 * Math.sin(localAge * 0.42 + m.twinklePhase);
           alpha = shimmer;
-          msgPresence = Math.max(msgPresence, 0.7);
+          if (m.glint) {
+            const flash = Math.pow(
+              Math.max(0, Math.sin(localAge * 0.24 + m.twinklePhase)),
+              6
+            );
+            sparkScale = 1 + flash * 0.9;
+          }
+          msgPresence = Math.max(msgPresence, 0.78);
         } else {
-          // Graceful willow stardust cascade & dissolve
-          const fadeT = (m.age - holdEnd) / m.fadeFrames;
+          const fadeT = (localAge - holdEnd) / m.fadeFrames;
           m.vy += 0.022 * step;
           m.vx *= Math.pow(0.97, step);
           m.x += m.vx * step;
           m.y += m.vy * step;
           const twinkle =
-            0.5 + 0.5 * Math.sin(m.age * 0.65 + m.twinklePhase);
-          alpha = Math.max(0, (1 - Math.pow(fadeT, 1.4)) * twinkle);
+            0.5 + 0.5 * Math.sin(localAge * 0.65 + m.twinklePhase);
+          alpha = Math.max(0, (1 - Math.pow(fadeT, 1.35)) * twinkle);
 
           ctx.strokeStyle = m.color;
-          ctx.globalAlpha = alpha * 0.45;
-          ctx.lineWidth = Math.max(0.45, m.size * 0.6);
+          ctx.globalAlpha = alpha * 0.48;
+          ctx.lineWidth = Math.max(0.45, m.size * 0.65);
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(m.prevX, m.prevY);
@@ -1255,18 +1306,26 @@ export default function HanabiComposerExperiment() {
           ctx.stroke();
         }
 
-        // Outer golden spark ember
+        const r = m.size * sparkScale;
+        // Soft warm ember aura
         ctx.fillStyle = m.color;
-        ctx.globalAlpha = alpha * 0.92;
+        ctx.globalAlpha = alpha * 0.28;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Vivid golden ember body
+        ctx.fillStyle = m.color;
+        ctx.globalAlpha = alpha * 0.94;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
         ctx.fill();
 
         // Crisp hot white pinpoint core
         ctx.fillStyle = "#fffef8";
-        ctx.globalAlpha = alpha * 0.75;
+        ctx.globalAlpha = alpha * 0.85;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.size * 0.48, 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, r * 0.5, 0, Math.PI * 2);
         ctx.fill();
 
         nextMsgSparks.push(m);
@@ -1299,22 +1358,33 @@ export default function HanabiComposerExperiment() {
         rimEnergyRef.current = Math.min(1, rimEnergyRef.current + 0.25);
       }
 
-      // Reflected top-edge champagne rim glint (active during night Hanabi bursts only, zero orange during day)
+      // Reflected top-edge specular highlight:
+      // - Tracks the sun horizontally along the top bevel during Sunset & Sunrise
+      // - Glows centered champagne gold during Midnight Hanabi bursts
       rimEnergyRef.current = Math.max(
-        msgPresence * 0.42,
-        rimEnergyRef.current - 0.022 * step
+        msgPresence * 0.48,
+        rimEnergyRef.current - 0.02 * step
       );
       const nightFactor = clamp01((p - 0.56) / 0.35);
-      const totalRim = rimEnergyRef.current * nightFactor;
+      const hanabiRim = rimEnergyRef.current * nightFactor;
+      const sunRim = activeSunPresence * 0.68;
 
       if (rimGlowRef.current) {
-        rimGlowRef.current.style.opacity = String(
-          (nightFactor * 0.18 + totalRim * 0.82).toFixed(3)
-        );
+        if (activeSunNormX !== null && activeSunPresence > 0.04) {
+          const pct = Math.round(activeSunNormX * 100);
+          rimGlowRef.current.style.background = `linear-gradient(90deg, transparent ${Math.max(0, pct - 36)}%, rgba(255, 244, 210, 0.9) ${pct}%, transparent ${Math.min(100, pct + 36)}%)`;
+          rimGlowRef.current.style.opacity = String(sunRim.toFixed(3));
+        } else {
+          rimGlowRef.current.style.background =
+            "linear-gradient(90deg, transparent 8%, rgba(246, 214, 134, 0.88) 50%, transparent 92%)";
+          rimGlowRef.current.style.opacity = String(
+            (nightFactor * 0.16 + hanabiRim * 0.84).toFixed(3)
+          );
+        }
       }
       if (auraRef.current) {
         auraRef.current.style.opacity = String(
-          (nightFactor * 0.1 + totalRim * 0.5).toFixed(3)
+          (nightFactor * 0.1 + hanabiRim * 0.52).toFixed(3)
         );
       }
 
@@ -1384,6 +1454,10 @@ export default function HanabiComposerExperiment() {
 
     triggerOrReplay();
     setSent(true);
+    setRecoil(true);
+    window.setTimeout(() => {
+      setRecoil(false);
+    }, 170);
     window.setTimeout(() => {
       setSent(false);
     }, 1300);
@@ -1439,8 +1513,9 @@ export default function HanabiComposerExperiment() {
             boxShadow: isNight
               ? "0 0 0 1px oklch(1 0 0 / 0.14)"
               : "0 0 0 1px oklch(0.205 0.005 85 / 0.14)",
+            transform: recoil ? "translateY(1.5px) scale(0.996)" : "translateY(0) scale(1)",
           }}
-          className="relative overflow-hidden rounded-[22px] px-4 pb-3 pt-4 transition-[background-color,box-shadow] duration-700 [transition-timing-function:var(--ease-out)]"
+          className="relative overflow-hidden rounded-[22px] px-4 pb-3 pt-4 transition-[background-color,box-shadow,transform] duration-500 [transition-timing-function:var(--ease-out)]"
         >
           {/* Reflected specular glint along the top edge of the composer (night Hanabi only) */}
           <div
