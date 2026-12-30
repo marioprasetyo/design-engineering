@@ -313,11 +313,12 @@ export default function HanabiComposerExperiment() {
 
       const targetX =
         kind === "message" ? w * 0.5 : w * (0.07 + xNorm * 0.86);
-      const maxTargetY = Math.max(60, horizonY - 38);
-      const minTargetY = Math.max(36, h * 0.11);
+      const msgY = Math.max(74, horizonY - 84);
+      const minTargetY = Math.max(58, msgY - 26);
+      const maxTargetY = Math.max(76, msgY + 22);
       const targetY =
         kind === "message"
-          ? Math.max(74, horizonY - 84)
+          ? msgY
           : lerp(minTargetY, maxTargetY, clamp01(targetYNorm));
 
       const travel = Math.max(56, startY - targetY);
