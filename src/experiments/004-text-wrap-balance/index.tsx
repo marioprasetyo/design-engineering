@@ -25,17 +25,70 @@ const MAX_WIDTH = 396;
 const HEADING_TEXT =
   "Interfaces feel calmer when headlines break evenly across lines";
 const BODY_TEXT =
-  "Apply balance on headings and pretty on paragraphs to eliminate awkward single-word orphans at the end of a block.";
+  "Apply balance on headings and pretty on paragraphs to eliminate awkward single-word orphans at the end of every text block.";
+
+interface LineRect {
+  top: number;
+  left: number;
+  right: number;
+  width: number;
+  height: number;
+  words: number;
+}
 
 interface LineMetrics {
   lineCount: number;
   lastLineWords: number;
   balancePct: number;
-  lineRects: { top: number; left: number; width: number; height: number }[];
+  lineRects: LineRect[];
 }
 
 function clamp(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v));
+}
+
+/** Builds a continuous right-edge rag contour that turns strictly inside inter-line alleys (never crossing letters). */
+function buildRagContourPath(rects: LineRect[], pad = 7): string {
+  if (rects.length === 0) return "";
+  if (rects.length === 1) {
+    const r = rects[0];
+    const x = r.right + pad;
+    return `M ${x.toFixed(1)} ${(r.top + 2).toFixed(1)} L ${x.toFixed(1)} ${(r.top + r.height - 2).toFixed(1)}`;
+  }
+
+  const pts = rects.map((r) => ({
+    x: r.right + pad,
+    top: r.top,
+    bot: r.top + r.height,
+  }));
+
+  let d = `M ${pts[0].x.toFixed(1)} ${(pts[0].top + 2).toFixed(1)}`;
+
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const seamY = (a.bot + b.top) / 2;
+    const dx = b.x - a.x;
+    const absDx = Math.abs(dx);
+    const halfLine = Math.min(a.bot - a.top, b.bot - b.top) * 0.34;
+    const r = Math.min(6, halfLine, absDx / 2);
+
+    if (absDx < 2) {
+      d += ` L ${b.x.toFixed(1)} ${seamY.toFixed(1)}`;
+      continue;
+    }
+
+    const dir = dx > 0 ? 1 : -1;
+    // Vertical down line i -> rounded corner into inter-line alley -> horizontal shelf -> rounded corner down line i+1
+    d += ` L ${a.x.toFixed(1)} ${(seamY - r).toFixed(1)}`;
+    d += ` Q ${a.x.toFixed(1)} ${seamY.toFixed(1)} ${(a.x + dir * r).toFixed(1)} ${seamY.toFixed(1)}`;
+    d += ` L ${(b.x - dir * r).toFixed(1)} ${seamY.toFixed(1)}`;
+    d += ` Q ${b.x.toFixed(1)} ${seamY.toFixed(1)} ${b.x.toFixed(1)} ${(seamY + r).toFixed(1)}`;
+  }
+
+  const last = pts[pts.length - 1];
+  d += ` L ${last.x.toFixed(1)} ${(last.bot - 2).toFixed(1)}`;
+  return d;
 }
 
 function measureTextLines(el: HTMLElement | null): LineMetrics {
@@ -106,8 +159,10 @@ function measureTextLines(el: HTMLElement | null): LineMetrics {
     lineRects: lines.map((l) => ({
       top: l.top,
       left: l.left,
+      right: l.right,
       width: l.right - l.left,
       height: l.height,
+      words: l.words,
     })),
   };
 }
@@ -251,39 +306,45 @@ export default function TextWrapBalanceExperiment() {
               }}
               className="relative rounded-[12px] bg-[var(--color-bg-surface)] px-5 py-4 shadow-[var(--ring-inner)]"
             >
-              {/* Subtle measure rail guide on right padding edge */}
-              {showGuides && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-3 end-5 w-px border-e border-dashed border-[var(--color-guide-line)]/45"
-                />
-              )}
-
-              {/* Heading with real measured line-box guide overlays */}
+              {/* Heading with live Good-Rag-style continuous right-edge contour */}
               <div className="relative">
-                {showGuides &&
-                  headingMetrics.lineRects.map((rect, idx) => {
-                    const isOrphanLine =
-                      idx === headingMetrics.lineRects.length - 1 &&
-                      headingMetrics.lastLineWords === 1;
-                    return (
-                      <span
-                        key={idx}
-                        aria-hidden="true"
-                        style={{
-                          top: `${rect.top}px`,
-                          left: `${rect.left}px`,
-                          width: `${rect.width}px`,
-                          height: `${rect.height}px`,
-                        }}
-                        className={`pointer-events-none absolute rounded-[3px] ${
-                          isOrphanLine
-                            ? "bg-[var(--color-status-danger-dot)]/18 ring-1 ring-inset ring-[var(--color-status-danger-dot)]/45"
-                            : "bg-[var(--color-guide-line)]/10"
-                        }`}
-                      />
-                    );
-                  })}
+                {showGuides && headingMetrics.lineRects.length > 0 && (
+                  <svg
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
+                  >
+                    <path
+                      d={buildRagContourPath(headingMetrics.lineRects, 7)}
+                      fill="none"
+                      stroke={
+                        headingMetrics.lastLineWords === 1
+                          ? "var(--color-status-danger-dot)"
+                          : "var(--color-guide-line)"
+                      }
+                      strokeOpacity={headingMetrics.lastLineWords === 1 ? 0.85 : 0.6}
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {headingMetrics.lastLineWords === 1 && (() => {
+                      const last =
+                        headingMetrics.lineRects[
+                          headingMetrics.lineRects.length - 1
+                        ];
+                      return (
+                        <text
+                          x={last.right + 14}
+                          y={last.top + last.height / 2 + 3.5}
+                          fill="var(--color-status-danger-fg)"
+                          fontSize="10"
+                          fontFamily="var(--font-mono)"
+                        >
+                          ← orphan
+                        </text>
+                      );
+                    })()}
+                  </svg>
+                )}
 
                 <h3
                   ref={headingRef}
@@ -296,28 +357,43 @@ export default function TextWrapBalanceExperiment() {
                 </h3>
               </div>
 
-              {/* Body paragraph with pretty vs default wrapping */}
+              {/* Body paragraph with live right-edge rag contour */}
               <div className="relative mt-2.5">
-                {showGuides &&
-                  bodyMetrics.lineRects.map((rect, idx) => {
-                    const isOrphanLine =
-                      idx === bodyMetrics.lineRects.length - 1 &&
-                      bodyMetrics.lastLineWords === 1;
-                    if (!isOrphanLine) return null;
-                    return (
-                      <span
-                        key={idx}
-                        aria-hidden="true"
-                        style={{
-                          top: `${rect.top}px`,
-                          left: `${rect.left}px`,
-                          width: `${rect.width}px`,
-                          height: `${rect.height}px`,
-                        }}
-                        className="pointer-events-none absolute rounded-[3px] bg-[var(--color-status-danger-dot)]/18 ring-1 ring-inset ring-[var(--color-status-danger-dot)]/45"
-                      />
-                    );
-                  })}
+                {showGuides && bodyMetrics.lineRects.length > 0 && (
+                  <svg
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
+                  >
+                    <path
+                      d={buildRagContourPath(bodyMetrics.lineRects, 6)}
+                      fill="none"
+                      stroke={
+                        bodyMetrics.lastLineWords === 1
+                          ? "var(--color-status-danger-dot)"
+                          : "var(--color-guide-line)"
+                      }
+                      strokeOpacity={bodyMetrics.lastLineWords === 1 ? 0.85 : 0.48}
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {bodyMetrics.lastLineWords === 1 && (() => {
+                      const last =
+                        bodyMetrics.lineRects[bodyMetrics.lineRects.length - 1];
+                      return (
+                        <text
+                          x={last.right + 13}
+                          y={last.top + last.height / 2 + 3}
+                          fill="var(--color-status-danger-fg)"
+                          fontSize="10"
+                          fontFamily="var(--font-mono)"
+                        >
+                          ← orphan
+                        </text>
+                      );
+                    })()}
+                  </svg>
+                )}
 
                 <p
                   ref={bodyRef}
