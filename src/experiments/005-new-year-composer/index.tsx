@@ -255,6 +255,75 @@ const SUNSET_DURATION_MS = 2050;
 const CELEBRATION_DURATION_MS = 9500;
 const SUNRISE_DURATION_MS = 2100;
 
+interface ShowCue {
+  atMs: number;
+  x: number;
+  y: number;
+  kind: HanabiKind;
+}
+
+// Declarative 9.5s 00:00 Starmine Barrage → Grand Finale "Happy New Year 2027"
+// Driven directly from the main animation clock so slow-mo (0.25x) and frame capture stay 100% locked!
+const NEW_YEAR_SHOW_CUES: readonly ShowCue[] = [
+  // Wave 1 (0.00s–0.28s): 7 rockets climbing together across the sky
+  { atMs: 0, x: 0.1, y: 0.34, kind: "kamuro" },
+  { atMs: 40, x: 0.9, y: 0.3, kind: "kamuro" },
+  { atMs: 85, x: 0.24, y: 0.22, kind: "ring" },
+  { atMs: 125, x: 0.76, y: 0.24, kind: "botan" },
+  { atMs: 175, x: 0.38, y: 0.42, kind: "palm" },
+  { atMs: 215, x: 0.62, y: 0.4, kind: "senrin" },
+  { atMs: 270, x: 0.5, y: 0.2, kind: "botan" },
+
+  // Wave 2 (0.95s–1.30s): Overlapping vibrant Starmine volley
+  { atMs: 950, x: 0.08, y: 0.46, kind: "senrin" },
+  { atMs: 1005, x: 0.92, y: 0.44, kind: "senrin" },
+  { atMs: 1070, x: 0.2, y: 0.16, kind: "palm" },
+  { atMs: 1130, x: 0.8, y: 0.18, kind: "ring" },
+  { atMs: 1210, x: 0.36, y: 0.3, kind: "kamuro" },
+  { atMs: 1275, x: 0.64, y: 0.28, kind: "botan" },
+
+  // Wave 3 (2.05s–2.50s): Synchronized midnight crossing barrage
+  { atMs: 2050, x: 0.14, y: 0.24, kind: "ring" },
+  { atMs: 2100, x: 0.86, y: 0.24, kind: "ring" },
+  { atMs: 2175, x: 0.3, y: 0.42, kind: "senrin" },
+  { atMs: 2230, x: 0.7, y: 0.4, kind: "senrin" },
+  { atMs: 2310, x: 0.5, y: 0.22, kind: "kamuro" },
+  { atMs: 2410, x: 0.06, y: 0.38, kind: "palm" },
+  { atMs: 2470, x: 0.94, y: 0.36, kind: "palm" },
+
+  // Wave 4 (3.25s–3.72s): Jewel sweep left → center → right
+  { atMs: 3250, x: 0.12, y: 0.32, kind: "botan" },
+  { atMs: 3320, x: 0.28, y: 0.2, kind: "kamuro" },
+  { atMs: 3395, x: 0.5, y: 0.28, kind: "ring" },
+  { atMs: 3470, x: 0.72, y: 0.2, kind: "kamuro" },
+  { atMs: 3545, x: 0.88, y: 0.32, kind: "botan" },
+  { atMs: 3640, x: 0.18, y: 0.46, kind: "senrin" },
+  { atMs: 3700, x: 0.82, y: 0.46, kind: "senrin" },
+
+  // Wave 5 (4.35s–4.56s): Pre-finale golden & neon curtain lift
+  { atMs: 4350, x: 0.1, y: 0.24, kind: "palm" },
+  { atMs: 4410, x: 0.9, y: 0.24, kind: "palm" },
+  { atMs: 4490, x: 0.24, y: 0.38, kind: "botan" },
+  { atMs: 4550, x: 0.76, y: 0.38, kind: "ring" },
+
+  // GRAND FINALE (5.25s–9.50s): Ballistic Moji-Hanabi "Happy New Year 2027" + dual framing volleys
+  { atMs: 5250, x: 0.5, y: 0.34, kind: "message" },
+  { atMs: 5310, x: 0.1, y: 0.3, kind: "kamuro" },
+  { atMs: 5370, x: 0.9, y: 0.3, kind: "kamuro" },
+  { atMs: 6450, x: 0.14, y: 0.44, kind: "senrin" },
+  { atMs: 6520, x: 0.86, y: 0.44, kind: "senrin" },
+  { atMs: 7200, x: 0.08, y: 0.24, kind: "ring" },
+  { atMs: 7260, x: 0.92, y: 0.24, kind: "ring" },
+];
+
+declare global {
+  interface Window {
+    __STUDIO_MANUAL_CLOCK?: boolean;
+    __stepStudioFrame?: (dtMs: number) => void;
+    __resetStudioScene?: (startDark: boolean) => void;
+  }
+}
+
 /**
  * Sample crisp, unmistakable typography onto an offscreen canvas so every letter
  * of "Happy New Year" and "2027" stays razor-sharp when lit by pinpoint Hanabi sparks.
@@ -328,7 +397,10 @@ export default function HanabiComposerExperiment() {
   const glowRgbRef = useRef<[number, number, number]>([248, 212, 132]);
   const targetGlowRgbRef = useRef<[number, number, number]>([248, 212, 132]);
   const seqIdxRef = useRef(0);
-  const timeoutsRef = useRef<number[]>([]);
+  const showActiveRef = useRef(false);
+  const showElapsedMsRef = useRef(0);
+  const showCueIdxRef = useRef(0);
+  const pendingCuesRef = useRef<ShowCue[]>([]);
 
   // Full-stage sky timeline refs (60fps zero-rerender)
   const siteIsDarkRef = useRef(false);
@@ -352,16 +424,24 @@ export default function HanabiComposerExperiment() {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const clearScheduled = useCallback(() => {
-    for (const id of timeoutsRef.current) {
-      window.clearTimeout(id);
-    }
-    timeoutsRef.current = [];
+    showActiveRef.current = false;
+    showElapsedMsRef.current = 0;
+    showCueIdxRef.current = 0;
+    pendingCuesRef.current = [];
   }, []);
 
-  const schedule = useCallback((fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms * timeScaleRef.current);
-    timeoutsRef.current.push(id);
-  }, []);
+  const scheduleCue = useCallback(
+    (x: number, y: number, delayMs: number, kind?: HanabiKind) => {
+      const idx = seqIdxRef.current + pendingCuesRef.current.length;
+      pendingCuesRef.current.push({
+        atMs: delayMs,
+        x,
+        y,
+        kind: kind ?? KIND_SEQUENCE[idx % KIND_SEQUENCE.length],
+      });
+    },
+    []
+  );
 
   // Smoothly transition the whole site between Light and Dark during automatic sunset/sunrise
   const setAutoSiteTheme = useCallback((nextDark: boolean) => {
@@ -442,61 +522,14 @@ export default function HanabiComposerExperiment() {
     []
   );
 
-  // Seamless 5-wave 00:00 Starmine Barrage (zero dead gaps) → Luminous Grand Finale "Happy New Year 2027"
+  // Seamless 5-wave 00:00 Starmine Barrage → Luminous Grand Finale "Happy New Year 2027"
   const launchNewYearShow = useCallback(() => {
     if (reducedMotion) return;
     clearScheduled();
-
-    // 0.00s–0.30s: Wave 1 — 00:00 rapid 7-rocket salvo climbing together across the sky
-    launchShell(0.1, 0.34, "kamuro");
-    schedule(() => launchShell(0.9, 0.3, "kamuro"), 40);
-    schedule(() => launchShell(0.24, 0.22, "ring"), 85);
-    schedule(() => launchShell(0.76, 0.24, "botan"), 125);
-    schedule(() => launchShell(0.38, 0.42, "palm"), 175);
-    schedule(() => launchShell(0.62, 0.4, "senrin"), 215);
-    schedule(() => launchShell(0.5, 0.2, "botan"), 270);
-
-    // 0.95s–1.40s: Wave 2 — Overlapping vibrant Starmine volley (zero quiet lull)
-    schedule(() => launchShell(0.08, 0.46, "senrin"), 950);
-    schedule(() => launchShell(0.92, 0.44, "senrin"), 1005);
-    schedule(() => launchShell(0.2, 0.16, "palm"), 1070);
-    schedule(() => launchShell(0.8, 0.18, "ring"), 1130);
-    schedule(() => launchShell(0.36, 0.3, "kamuro"), 1210);
-    schedule(() => launchShell(0.64, 0.28, "botan"), 1275);
-
-    // 2.05s–2.65s: Wave 3 — Synchronized midnight crossing barrage
-    schedule(() => launchShell(0.14, 0.24, "ring"), 2050);
-    schedule(() => launchShell(0.86, 0.24, "ring"), 2100);
-    schedule(() => launchShell(0.3, 0.42, "senrin"), 2175);
-    schedule(() => launchShell(0.7, 0.4, "senrin"), 2230);
-    schedule(() => launchShell(0.5, 0.22, "kamuro"), 2310);
-    schedule(() => launchShell(0.06, 0.38, "palm"), 2410);
-    schedule(() => launchShell(0.94, 0.36, "palm"), 2470);
-
-    // 3.25s–3.85s: Wave 4 — Jewel sweep left → center → right
-    schedule(() => launchShell(0.12, 0.32, "botan"), 3250);
-    schedule(() => launchShell(0.28, 0.2, "kamuro"), 3320);
-    schedule(() => launchShell(0.5, 0.28, "ring"), 3395);
-    schedule(() => launchShell(0.72, 0.2, "kamuro"), 3470);
-    schedule(() => launchShell(0.88, 0.32, "botan"), 3545);
-    schedule(() => launchShell(0.18, 0.46, "senrin"), 3640);
-    schedule(() => launchShell(0.82, 0.46, "senrin"), 3700);
-
-    // 4.35s–4.85s: Wave 5 — Pre-finale golden & neon curtain lift
-    schedule(() => launchShell(0.1, 0.24, "palm"), 4350);
-    schedule(() => launchShell(0.9, 0.24, "palm"), 4410);
-    schedule(() => launchShell(0.24, 0.38, "botan"), 4490);
-    schedule(() => launchShell(0.76, 0.38, "ring"), 4550);
-
-    // 5.25s–9.50s: GRAND FINALE — Luminous "Happy New Year 2027" + dual symmetric framing volleys
-    schedule(() => launchShell(0.5, 0.34, "message"), 5250);
-    schedule(() => launchShell(0.1, 0.3, "kamuro"), 5310);
-    schedule(() => launchShell(0.9, 0.3, "kamuro"), 5370);
-    schedule(() => launchShell(0.14, 0.44, "senrin"), 6450);
-    schedule(() => launchShell(0.86, 0.44, "senrin"), 6520);
-    schedule(() => launchShell(0.08, 0.24, "ring"), 7200);
-    schedule(() => launchShell(0.92, 0.24, "ring"), 7260);
-  }, [clearScheduled, launchShell, reducedMotion, schedule]);
+    showActiveRef.current = true;
+    showElapsedMsRef.current = 0;
+    showCueIdxRef.current = 0;
+  }, [clearScheduled, reducedMotion]);
 
   // Sync with site theme:
   // - Dark mode: opens directly at night and runs the Happy New Year 2027 Hanabi show
@@ -517,7 +550,9 @@ export default function HanabiComposerExperiment() {
         phaseElapsedRef.current = 0;
         sunsetProgressRef.current = 1;
         setIsNight(true);
-        schedule(() => launchNewYearShow(), 240);
+        if (!window.__STUDIO_MANUAL_CLOCK) {
+          launchNewYearShow();
+        }
       } else {
         skyPhaseRef.current = "day_hold";
         phaseElapsedRef.current = 0;
@@ -525,6 +560,17 @@ export default function HanabiComposerExperiment() {
         sunDirectionRef.current = "set";
         setIsNight(false);
       }
+    };
+
+    window.__resetStudioScene = (startDark: boolean) => {
+      internalThemeSwitchRef.current = true;
+      siteIsDarkRef.current = startDark;
+      autoDarkAppliedRef.current = false;
+      root.classList.toggle("dark", startDark);
+      resetForTheme(startDark);
+      queueMicrotask(() => {
+        internalThemeSwitchRef.current = false;
+      });
     };
 
     const initialDark = root.classList.contains("dark");
@@ -551,6 +597,7 @@ export default function HanabiComposerExperiment() {
     mq.addEventListener("change", syncMotion);
 
     return () => {
+      delete window.__resetStudioScene;
       obs.disconnect();
       mq.removeEventListener("change", syncMotion);
       clearScheduled();
@@ -564,7 +611,7 @@ export default function HanabiComposerExperiment() {
         autoDarkAppliedRef.current = false;
       }
     };
-  }, [clearScheduled, launchNewYearShow, schedule]);
+  }, [clearScheduled, launchNewYearShow]);
 
   // Crystal-clear 60fps full-stage Retina canvas:
   // Sunset → Midnight Hanabi + "Happy New Year 2027" → Sunrise (zero ghost trails via clearRect)
@@ -951,17 +998,44 @@ export default function HanabiComposerExperiment() {
       }
     };
 
-    let autoTimer = 175;
+    let autoTimer = 95;
     let rafId = 0;
     let lastTs = performance.now();
     let clockSec = 0;
 
-    const frame = (now: number) => {
-      const rawDt = Math.min(34, now - lastTs);
-      lastTs = now;
-      const dtScaled = rawDt / timeScaleRef.current;
+    const advanceAndRender = (dtScaled: number) => {
       const step = dtScaled / 16.6667;
       clockSec += dtScaled / 1000;
+
+      // Advance declarative 5-wave 00:00 show cues in lockstep with animation clock
+      if (showActiveRef.current) {
+        while (
+          showCueIdxRef.current < NEW_YEAR_SHOW_CUES.length &&
+          showElapsedMsRef.current >= NEW_YEAR_SHOW_CUES[showCueIdxRef.current].atMs
+        ) {
+          const cue = NEW_YEAR_SHOW_CUES[showCueIdxRef.current];
+          launchShell(cue.x, cue.y, cue.kind);
+          showCueIdxRef.current += 1;
+        }
+        showElapsedMsRef.current += dtScaled;
+        if (showCueIdxRef.current >= NEW_YEAR_SHOW_CUES.length) {
+          showActiveRef.current = false;
+        }
+      }
+
+      // Advance any pending ambient mini-salvo cues
+      if (pendingCuesRef.current.length > 0) {
+        const remaining: ShowCue[] = [];
+        for (const c of pendingCuesRef.current) {
+          c.atMs -= dtScaled;
+          if (c.atMs <= 0) {
+            launchShell(c.x, c.y, c.kind);
+          } else {
+            remaining.push(c);
+          }
+        }
+        pendingCuesRef.current = remaining;
+      }
 
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
@@ -1158,7 +1232,11 @@ export default function HanabiComposerExperiment() {
       ctx.globalCompositeOperation = "lighter";
 
       // Ambient dark-mode Hanabi rhythm: festive multi-shell mini-salvos (2-3 rising together)
-      if (siteIsDarkRef.current && skyPhaseRef.current === "night") {
+      if (
+        siteIsDarkRef.current &&
+        skyPhaseRef.current === "night" &&
+        !showActiveRef.current
+      ) {
         autoTimer -= step;
         if (
           autoTimer <= 0 &&
@@ -1170,14 +1248,15 @@ export default function HanabiComposerExperiment() {
           const leftLane = 0.1 + ((baseIdx * 0.17) % 0.28);
           const rightLane = 0.62 + ((baseIdx * 0.21) % 0.28);
           launchShell(leftLane, 0.2 + Math.random() * 0.28);
-          schedule(() => launchShell(rightLane, 0.18 + Math.random() * 0.28), 90);
+          scheduleCue(rightLane, 0.18 + Math.random() * 0.28, 90);
           if (baseIdx % 2 === 0) {
-            schedule(
-              () => launchShell(0.42 + Math.random() * 0.16, 0.16 + Math.random() * 0.22),
+            scheduleCue(
+              0.42 + Math.random() * 0.16,
+              0.16 + Math.random() * 0.22,
               180
             );
           }
-          autoTimer = 108 + Math.random() * 32;
+          autoTimer = 95 + Math.random() * 28;
         }
       }
 
@@ -1503,16 +1582,28 @@ export default function HanabiComposerExperiment() {
           (nightFactor * 0.14 + hanabiRim * 0.86).toFixed(3)
         );
       }
+    };
 
+    window.__stepStudioFrame = (dtMs: number) => {
+      advanceAndRender(dtMs);
+    };
+
+    const frame = (now: number) => {
+      const rawDt = Math.min(34, now - lastTs);
+      lastTs = now;
+      if (!window.__STUDIO_MANUAL_CLOCK) {
+        advanceAndRender(rawDt / timeScaleRef.current);
+      }
       rafId = requestAnimationFrame(frame);
     };
 
     rafId = requestAnimationFrame(frame);
     return () => {
+      delete window.__stepStudioFrame;
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [launchNewYearShow, launchShell, reducedMotion, schedule, setAutoSiteTheme]);
+  }, [launchNewYearShow, launchShell, reducedMotion, scheduleCue, setAutoSiteTheme]);
 
   function triggerOrReplay() {
     if (reducedMotion) return;

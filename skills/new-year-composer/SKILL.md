@@ -1,9 +1,9 @@
 ---
-name: hanabi-composer
-description: Build a centered minimal floating App Composer with an automatic left-to-right sunset transition, a midnight 00:00 Japanese Hanabi starmine barrage that writes "Happy New Year 2027" in golden sparks, and a sunrise return to light mode.
+name: new-year-composer
+description: Build a centered minimal floating App Composer with an automatic East-to-West sunset transition that switches the site to Dark mode, a midnight 00:00 Japanese Hanabi barrage that writes "Happy New Year 2027" in pinpoint sparks, and an East sunrise return to Light mode.
 ---
 
-# Hanabi Composer
+# New Year Composer
 
 A minimal floating App Composer anchored dead-center in the canvas with a complete New Year's Eve-to-morning cycle: left-to-right solar sunset, midnight 00:00 Japanese Hanabi barrage with spark-written typography, and dawn sunrise back to daylight.
 

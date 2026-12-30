@@ -289,7 +289,7 @@ async function choreographOpticalRag({
   await hold(0.7);
 }
 
-async function choreographHanabiComposer({
+async function choreographNewYearComposer({
   page,
   stageBox,
   hold,
@@ -312,8 +312,8 @@ async function choreographHanabiComposer({
   };
 
   if (theme === "light") {
-    // 15-second New Year's Eve arc:
-    // 0.0 -> 0.55s: cursor glides onto Send and triggers Sunset
+    // 15.3s complete New Year's Eve → Morning arc:
+    // 0.0 -> 0.59s: cursor glides onto Send and triggers Sunset
     await syncCursor(
       stageBox.x + stageBox.width * 0.68,
       stageBox.y + stageBox.height * 0.72,
@@ -328,16 +328,16 @@ async function choreographHanabiComposer({
       stageBox.y + stageBox.height * 0.82,
       0.55
     );
-    // Hide cursor smoothly while the full 15s Sunset → ~9.7s 00:00 Hanabi + Finale → Sunrise unfolds
+    // Hide cursor smoothly while Sunset (2.05s) → 5-wave 00:00 Hanabi + Finale (9.5s) → East Sunrise (2.1s) unfolds
     await syncCursor(
       stageBox.x + stageBox.width * 0.74,
       stageBox.y + stageBox.height * 0.82,
       false,
       false
     );
-    await hold(13.9);
+    await hold(13.86);
   } else {
-    // Dark mode 15-second 00:00 Hanabi showcase:
+    // Dark mode 15.0s 00:00 Hanabi showcase:
     await syncCursor(
       stageBox.x + stageBox.width * 0.68,
       stageBox.y + stageBox.height * 0.72,
@@ -357,8 +357,8 @@ async function choreographHanabiComposer({
       false,
       false
     );
-    // Hold across all 4 waves + lingering "Happy New Year 2027" finale + encore ambient salvos
-    await hold(13.9);
+    // Hold across all 5 waves + lingering "Happy New Year 2027" finale + encore ambient salvos
+    await hold(13.86);
   }
 }
 
@@ -367,7 +367,7 @@ const CHOREOGRAPHIES = {
   "optical-button-padding": choreographOpticalPadding,
   "tabular-nums-race": choreographTabularNums,
   "optical-rag": choreographOpticalRag,
-  "hanabi-composer": choreographHanabiComposer,
+  "new-year-composer": choreographNewYearComposer,
 };
 
 async function main() {
@@ -406,6 +406,13 @@ async function main() {
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
 
+  // Lock deterministic 1.00x manual clock for studio-steppable canvas experiments (zero drift!)
+  if (slug === "new-year-composer") {
+    await page.addInitScript(() => {
+      window.__STUDIO_MANUAL_CLOCK = true;
+    });
+  }
+
   await page.goto(`${BASE_URL}/lab/${slug}`, { waitUntil: "networkidle" });
   await page.evaluate(async (desiredTheme) => {
     await document.fonts.ready;
@@ -418,10 +425,23 @@ async function main() {
     document.head.appendChild(style);
   }, theme);
 
-  // Enable 0.25x slow-mo (M) and Clean Capture Mode (C)
-  await page.keyboard.press("m");
+  // Enable 0.25x slow-mo (M) for non-manual-clock experiments, and Clean Capture Mode (C)
+  const useManualClock = await page.evaluate(
+    () => typeof window.__stepStudioFrame === "function"
+  );
+  if (!useManualClock) {
+    await page.keyboard.press("m");
+  }
   await page.keyboard.press("c");
   await page.waitForTimeout(300);
+
+  if (useManualClock) {
+    await page.evaluate((desiredDark) => {
+      window.__resetStudioScene?.(desiredDark);
+      window.__stepStudioFrame?.(0);
+    }, theme === "dark");
+    await page.waitForTimeout(50);
+  }
 
   const stageBox = await page
     .locator('[aria-label="16:9 interactive recording stage"]')
@@ -516,10 +536,16 @@ async function main() {
   let nextFrameDeadline = performance.now();
 
   async function captureFrame() {
-    const now = performance.now();
-    const wait = nextFrameDeadline - now;
-    if (wait > 2) {
-      await new Promise((r) => setTimeout(r, wait));
+    if (useManualClock) {
+      await page.evaluate(() => {
+        window.__stepStudioFrame?.(1000 / 60);
+      });
+    } else {
+      const now = performance.now();
+      const wait = nextFrameDeadline - now;
+      if (wait > 2) {
+        await new Promise((r) => setTimeout(r, wait));
+      }
     }
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",

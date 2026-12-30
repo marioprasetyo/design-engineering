@@ -2,13 +2,17 @@ import type { ExperimentMeta } from "../types";
 
 export const meta: ExperimentMeta = {
   day: "005",
-  slug: "hanabi-composer",
-  title: "/hanabi-composer",
+  slug: "new-year-composer",
+  title: "/new-year-composer",
   summary:
-    "Centered floating app composer with a left-to-right sunset into night, a 00:00 Japanese Hanabi barrage writing Happy New Year 2027 in golden sparks, and sunrise back to daylight.",
+    "Centered floating app composer with an East-to-West sunset into night, a 00:00 Japanese Hanabi barrage writing Happy New Year 2027 in pinpoint golden stars, and East sunrise back to daylight.",
   date: "2026-12-31",
   category: "interaction",
   defaultBackdrop: "light",
+  video: {
+    light: "/videos/new-year-composer-light.mp4",
+    dark: "/videos/new-year-composer-dark.mp4",
+  },
   snippet: {
     label: "Sunset Arc + ClearRect Hanabi",
     language: "ts",
