@@ -858,21 +858,24 @@ export default function HanabiComposerExperiment() {
           p < 0.96
         ) {
           const centerX = (leftX + rightX) * 0.5;
-          const rx = Math.max(120, (rightX - leftX) * 0.49);
-          const ry = Math.min(rx * 0.52, Math.max(84, horizonY - 52));
+          const halfW = (rightX - leftX) * 0.5;
+          // Keep the entire 20px sun disc inside the composer's flat top edge (past the 22px corner radius)
+          // so the real z-10 composer card naturally occludes it with zero floating flat cut-off!
+          const rx = Math.max(90, halfW - 46);
+          const ry = Math.min(rx * 0.62, Math.max(84, horizonY - 52));
 
           const t = easeInOutCubic(clamp01(p / 0.92));
           const theta = Math.PI * (1 - t);
           const sunX = centerX + Math.cos(theta) * rx;
-          const sunY = horizonY + 18 - Math.sin(theta) * ry;
-          const sunRadius = lerp(19, 22, Math.sin(theta));
+          const sunY = horizonY + 32 - Math.sin(theta) * ry;
+          const sunRadius = lerp(19, 21, Math.sin(theta));
 
           const discRgb = sampleStops(SUN_DISC_STOPS, p);
           const edgeSin = Math.sin(clamp01(p / 0.96) * Math.PI);
           const sunVisibility = Math.pow(Math.max(0, edgeSin), 0.38);
 
           if (sunVisibility > 0.01) {
-            // Subtle neutral-champagne solar halo (no orange cast)
+            // Subtle neutral-champagne solar halo (no orange cast, no hard clip seam)
             const corona = ctx.createRadialGradient(
               sunX,
               sunY,
@@ -898,12 +901,7 @@ export default function HanabiComposerExperiment() {
             ctx.arc(sunX, sunY, sunRadius * 3.8, 0, Math.PI * 2);
             ctx.fill();
 
-            // Crisp luminous solar disc clipped cleanly behind composer's top edge
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(0, 0, w, horizonY + 8);
-            ctx.clip();
-
+            // Full unclipped solar disc — physically occluded by the z-10 opaque composer card
             const discGrad = ctx.createRadialGradient(
               sunX,
               sunY - sunRadius * 0.14,
@@ -928,7 +926,6 @@ export default function HanabiComposerExperiment() {
             ctx.beginPath();
             ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
             ctx.fill();
-            ctx.restore();
           }
         }
       }
