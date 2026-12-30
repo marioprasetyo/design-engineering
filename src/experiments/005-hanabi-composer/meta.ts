@@ -3,26 +3,26 @@ import type { ExperimentMeta } from "../types";
 export const meta: ExperimentMeta = {
   day: "005",
   slug: "hanabi-composer",
-  title: "Hanabi 2027 composer",
+  title: "/hanabi-composer",
   summary:
-    "Minimal UI composer crowned with champagne-gold Japanese hanabi physics, weeping-willow drag, and reflected top-seam glint.",
-  category: "interaction",
+    "Centered floating app composer with a left-to-right sunset into night, a 00:00 Japanese Hanabi barrage writing Happy New Year 2027 in golden sparks, and sunrise back to daylight.",
   date: "2026-12-31",
-  defaultBackdrop: "dark",
+  category: "interaction",
+  defaultBackdrop: "light",
   snippet: {
-    label: "Hanabi ember physics",
+    label: "Sunset Arc + ClearRect Hanabi",
     language: "ts",
-    code: `// Kamuro (weeping willow) spark step — zero React setState inside rAF
-const drag = Math.pow(0.964, step);
-spark.vx *= drag;
-spark.vy = spark.vy * drag + 0.032 * step;
-spark.x += spark.vx * step;
-spark.y += spark.vy * step;
+    code: `// Full wipe every frame: mathematically eliminates 8-bit alpha ghosting
+ctx.globalCompositeOperation = "source-over";
+ctx.clearRect(0, 0, w, h);
 
-// Soft persistence without dark background smear
-ctx.globalCompositeOperation = "destination-out";
-ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
-ctx.fillRect(0, 0, width, height);
+// Left-to-right solar arc behind the centered composer horizon
+const t = easeInOutCubic(Math.min(1, p / 0.88));
+const sunX = lerp(morningX, rightAnchorX, t);
+const inv = 1 - t;
+const sunY = inv * inv * morningY + 2 * inv * t * (zenithY - 12) + t * t * (horizonY + 34);
+
+// Spark-written "Happy New Year 2027" + 5 Hanabi varieties (kamuro, ring, senrin, botan, palm)
 ctx.globalCompositeOperation = "lighter";`,
   },
 };
