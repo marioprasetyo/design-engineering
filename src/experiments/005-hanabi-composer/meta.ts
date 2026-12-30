@@ -16,11 +16,11 @@ export const meta: ExperimentMeta = {
 ctx.globalCompositeOperation = "source-over";
 ctx.clearRect(0, 0, w, h);
 
-// Left-to-right solar arc behind the centered composer horizon
-const t = easeInOutCubic(Math.min(1, p / 0.88));
-const sunX = lerp(morningX, rightAnchorX, t);
-const inv = 1 - t;
-const sunY = inv * inv * morningY + 2 * inv * t * (zenithY - 12) + t * t * (horizonY + 34);
+// Semicircle solar arc hugging the centered composer (left edge → apex → right edge)
+const t = easeInOutCubic(Math.min(1, p / 0.92));
+const theta = Math.PI * (1 - t);
+const sunX = centerX + Math.cos(theta) * rx;
+const sunY = horizonY + 24 - Math.sin(theta) * ry;
 
 // Spark-written "Happy New Year 2027" + 5 Hanabi varieties (kamuro, ring, senrin, botan, palm)
 ctx.globalCompositeOperation = "lighter";`,

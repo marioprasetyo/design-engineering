@@ -892,37 +892,32 @@ export default function HanabiComposerExperiment() {
           ctx.fillRect(0, 0, w, h);
         }
 
-        // 3. Render Sun ONLY during active sunset/sunrise transitions (completely gone when idle/finished!):
-        //    - Sunset ("Matahari Terbenam"): appears upper-left → arcs LEFT → RIGHT → sets behind right composer horizon
-        //    - Sunrise ("Matahari Terbit" — exact reverse): rises from right horizon → arcs RIGHT → LEFT → fades away cleanly
+        // 3. Render Sun on a clean semicircle arc hugging the composer (no track line):
+        //    - Sunset ("Matahari Terbenam"): rises from behind LEFT edge of composer → arches over top → sets behind RIGHT edge
+        //    - Sunrise ("Matahari Terbit" — exact reverse): emerges from RIGHT edge → arches back over top → vanishes behind LEFT edge
         if (
           (skyPhaseRef.current === "sunset" ||
             skyPhaseRef.current === "sunrise") &&
           p > 0.004 &&
           p < 0.96
         ) {
-          const span = Math.max(240, rightX - leftX);
-          const rightAnchorX = Math.min(w - 48, rightX + 18);
-          const morningX = Math.max(54, leftX + span * 0.04);
-          const morningY = Math.max(52, horizonY * 0.38);
-          const zenithY = Math.max(36, horizonY * 0.22);
-          const setY = horizonY + 34;
+          const centerX = (leftX + rightX) * 0.5;
+          const rx = Math.max(120, (rightX - leftX) * 0.49);
+          const ry = Math.min(rx * 0.52, Math.max(84, horizonY - 52));
 
-          // Shared parabolic left↔right solar arc:
-          // Sunset moves t: 0 → 1 (upper-left → right horizon); Sunrise reverses t: 1 → 0 (right horizon → upper-left)
-          const t = easeInOutCubic(clamp01(p / 0.88));
-          const inv = 1 - t;
-          const sunX = lerp(morningX, rightAnchorX, t);
-          const ctrlY = zenithY - 12;
-          const sunY = inv * inv * morningY + 2 * inv * t * ctrlY + t * t * setY;
-          const sunRadius = lerp(20, 26, t);
+          // Pure dome arc hugging the composer corner-to-corner (matches exact sketched path):
+          // Sunset: t 0→1 (θ: π → 0, top-left corner → arch over center → top-right corner)
+          // Sunrise: t 1→0 (θ: 0 → π, top-right corner → arch back → top-left corner)
+          const t = easeInOutCubic(clamp01(p / 0.92));
+          const theta = Math.PI * (1 - t);
+          const sunX = centerX + Math.cos(theta) * rx;
+          const sunY = horizonY + 18 - Math.sin(theta) * ry;
+          const sunRadius = lerp(20, 25, t);
 
           const discRgb = sampleStops(SUN_DISC_STOPS, p);
-          // Smoothly fades IN from upper-left (p: 0→0.20) and vanishes below horizon (p: 0.74→0.94);
-          // in reverse sunrise, rises from horizon and cleanly disappears (ilang) as p→0!
-          const fadeAtDayEdge = clamp01(p / 0.2);
-          const fadeAtNightEdge = 1 - clamp01((p - 0.74) / 0.2);
-          const sunVisibility = fadeAtDayEdge * fadeAtNightEdge;
+          // Smooth envelope: sun rises from behind composer edge, stays bright across the arch, vanishes cleanly at both ends
+          const edgeSin = Math.sin(clamp01(p / 0.96) * Math.PI);
+          const sunVisibility = Math.pow(Math.max(0, edgeSin), 0.38);
 
           // Wide seamless atmospheric sunset/sunrise glow (unclipped so there is zero hard horizon seam)
           const horizonBloomAlpha =
