@@ -10,7 +10,7 @@ const FFMPEG_PATH = "/opt/homebrew/bin/ffmpeg";
 const BASE_URL = process.env.LAB_URL || "http://localhost:3000";
 
 function parseArgs(argv) {
-  const args = { slug: "nested-radius-lab", theme: "light", out: "" };
+  const args = { slug: "nested-radius-lab", theme: "light", out: "", zoom: 1 };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === "--theme" && argv[i + 1]) {
@@ -18,6 +18,12 @@ function parseArgs(argv) {
       i += 1;
     } else if (token === "--out" && argv[i + 1]) {
       args.out = argv[i + 1];
+      i += 1;
+    } else if (token === "--zoom" && argv[i + 1]) {
+      const parsed = Number(argv[i + 1]);
+      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 2) {
+        args.zoom = parsed;
+      }
       i += 1;
     } else if (!token.startsWith("--")) {
       args.slug = token;
@@ -73,7 +79,7 @@ async function choreographNestedRadius({
     paddingSlider.x + 7 + ((val - 6) / 16) * (paddingSlider.width - 14);
 
   await hold(0.55);
-  await syncCursor(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.85, false, true);
+  await syncCursor(stageBox.x + stageBox.width * 0.7, stageBox.y + stageBox.height * 0.8, false, true);
   await glideTo(samePt.x, samePt.y, 0.55);
   await clickHere();
   await hold(1.15);
@@ -104,7 +110,7 @@ async function choreographNestedRadius({
   await page.mouse.up();
   await syncCursor(padXFor(12), padY, false, true);
 
-  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.45);
+  await glideTo(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.8, 0.45);
   await hold(0.45);
 }
 
@@ -135,7 +141,7 @@ async function choreographOpticalPadding({
   await hold(0.55);
 
   // 0.55 -> 2.3s: Click Geometric (see 18/18 equal pad + Play shift left)
-  await syncCursor(stageBox.x + stageBox.width * 0.74, stageBox.y + stageBox.height * 0.86, false, true);
+  await syncCursor(stageBox.x + stageBox.width * 0.7, stageBox.y + stageBox.height * 0.78, false, true);
   await glideTo(geoPt.x, geoPt.y, 0.5);
   await clickHere();
   await hold(1.1);
@@ -168,7 +174,7 @@ async function choreographOpticalPadding({
   await clickHere();
 
   // 8.1 -> 9.0s: Rest cleanly
-  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.4);
+  await glideTo(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.78, 0.4);
   await hold(0.45);
 }
 
@@ -196,7 +202,7 @@ async function choreographTabularNums({
   await hold(2.2);
 
   // 2.2 -> 5.4s: Glide to 2x speed and click to amplify the proportional jitter
-  await syncCursor(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, false, true);
+  await syncCursor(stageBox.x + stageBox.width * 0.7, stageBox.y + stageBox.height * 0.78, false, true);
   await glideTo(fastPt.x, fastPt.y, 0.5);
   await clickHere();
   await hold(2.5);
@@ -211,18 +217,87 @@ async function choreographTabularNums({
   // 7.2 -> 9.0s: Switch back to 1x and glide cursor away cleanly
   await glideTo(normalPt.x, normalPt.y, 0.4);
   await clickHere();
-  await glideTo(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.86, 0.45);
+  await glideTo(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.78, 0.45);
   await hold(0.9);
+}
+
+async function choreographOpticalRag({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  clickHere,
+  syncCursor,
+}) {
+  const defaultTab = await page.getByRole("tab", { name: "Default" }).boundingBox();
+  const opticalTab = await page.getByRole("tab", { name: "Optical" }).boundingBox();
+  const colSlider = await page.locator('input[type="range"]').nth(0).boundingBox();
+  const trackSlider = await page.locator('input[type="range"]').nth(1).boundingBox();
+
+  if (!defaultTab || !opticalTab || !colSlider || !trackSlider) {
+    throw new Error("Could not locate Day 004 interactive controls.");
+  }
+
+  const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+  const defPt = center(defaultTab);
+  const optPt = center(opticalTab);
+  const colY = colSlider.y + colSlider.height / 2;
+  const colXFor = (val) =>
+    colSlider.x + 7 + ((val - 240) / (340 - 240)) * (colSlider.width - 14);
+  const trkY = trackSlider.y + trackSlider.height / 2;
+  const trkXFor = (val) =>
+    trackSlider.x + 7 + (val / 20) * (trackSlider.width - 14);
+
+  // 0.0 -> 0.8s: Start on Default so viewer immediately sees Poor rag + Widow
+  await hold(0.8);
+
+  // Click Optical -> watch the jagged red contour & Widow vanish into Calm rag
+  await syncCursor(
+    stageBox.x + stageBox.width * 0.7,
+    stageBox.y + stageBox.height * 0.78,
+    false,
+    true
+  );
+  await glideTo(optPt.x, optPt.y, 0.5);
+  await clickHere();
+  await hold(1.1);
+
+  // Resize column width live while Optical solver keeps rag calm
+  await glideTo(colXFor(286), colY, 0.45);
+  await page.mouse.down();
+  await syncCursor(colXFor(286), colY, true, true);
+  await glideTo(colXFor(252), colY, 0.75, true);
+  await hold(0.22);
+  await glideTo(colXFor(326), colY, 0.85, true);
+  await hold(0.22);
+  await glideTo(colXFor(286), colY, 0.6, true);
+  await page.mouse.up();
+  await syncCursor(colXFor(286), colY, false, true);
+
+  // Toggle Default -> Optical one last time for unmistakable Before / After
+  await glideTo(defPt.x, defPt.y, 0.42);
+  await clickHere();
+  await hold(0.85);
+  await glideTo(optPt.x, optPt.y, 0.34);
+  await clickHere();
+
+  await glideTo(
+    stageBox.x + stageBox.width * 0.72,
+    stageBox.y + stageBox.height * 0.78,
+    0.45
+  );
+  await hold(0.7);
 }
 
 const CHOREOGRAPHIES = {
   "nested-radius-lab": choreographNestedRadius,
   "optical-button-padding": choreographOpticalPadding,
   "tabular-nums-race": choreographTabularNums,
+  "optical-rag": choreographOpticalRag,
 };
 
 async function main() {
-  const { slug, theme, out } = parseArgs(process.argv.slice(2));
+  const { slug, theme, out, zoom } = parseArgs(process.argv.slice(2));
   const runChoreography = CHOREOGRAPHIES[slug];
   if (!runChoreography) {
     throw new Error(
@@ -280,6 +355,17 @@ async function main() {
   if (!stageBox) {
     throw new Error("Could not locate 16:9 recording stage.");
   }
+
+  // Tight centered 16:9 crop when zoom > 1, rasterized at native 1920px+ Retina scale
+  const cropW = stageBox.width / zoom;
+  const cropH = stageBox.height / zoom;
+  const captureClip = {
+    x: stageBox.x + (stageBox.width - cropW) / 2,
+    y: stageBox.y + (stageBox.height - cropH) / 2,
+    width: cropW,
+    height: cropH,
+    scale: Math.max(2, Math.ceil((1920 / cropW) * 10) / 10),
+  };
 
   await page.evaluate((svg) => {
     const el = document.createElement("div");
@@ -363,13 +449,7 @@ async function main() {
     }
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
-      clip: {
-        x: stageBox.x,
-        y: stageBox.y,
-        width: stageBox.width,
-        height: stageBox.height,
-        scale: 2,
-      },
+      clip: captureClip,
     });
     const buf = Buffer.from(data, "base64");
     if (!ffmpeg.stdin.write(buf)) {
