@@ -57,23 +57,20 @@ interface Spark {
 }
 
 interface MessageSpark {
-  ox: number;
-  oy: number;
-  tx: number;
-  ty: number;
   x: number;
   y: number;
   vx: number;
   vy: number;
+  burnVx: number;
+  burnVy: number;
   age: number;
-  delayFrames: number;
-  expandFrames: number;
-  holdFrames: number;
+  igniteFrame: number;
+  burnFrames: number;
   fadeFrames: number;
   color: string;
   size: number;
   twinklePhase: number;
-  swayPhase: number;
+  crackleOffset: number;
   glint: boolean;
   prevX: number;
   prevY: number;
@@ -590,68 +587,75 @@ export default function HanabiComposerExperiment() {
       const pts = sampleMessagePoints(x, y, Math.min(430, w * 0.78));
       rimEnergyRef.current = 1;
       targetGlowRgbRef.current = [255, 216, 120];
+      // Initial shell burst pop flash
       flashesRef.current.push({
         x,
         y,
         age: 0,
-        life: 18,
-        radius: 135,
-        color: "250, 224, 148",
+        life: 16,
+        radius: 120,
+        color: "255, 224, 150",
       });
 
-      // Subtle golden core flash ring around origin
-      for (let i = 0; i < 20; i += 1) {
-        const a = (i / 20) * Math.PI * 2;
-        const s = 1.4 + Math.random() * 0.6;
+      // Small ballistic burst dust ring at detonation center
+      for (let i = 0; i < 18; i += 1) {
+        const a = (i / 18) * Math.PI * 2;
+        const s = 1.6 + Math.random() * 0.7;
         sparksRef.current.push({
           x,
           y,
           vx: Math.cos(a) * s,
           vy: Math.sin(a) * s,
           age: 0,
-          life: 24 + Math.random() * 8,
-          color: "#f8dc94",
+          life: 20 + Math.random() * 8,
+          color: "#ffd86b",
           headColor: "#fffaf0",
-          size: 1.0,
-          drag: 0.93,
+          size: 0.95,
+          drag: 0.92,
           gravity: 0.015,
           trail: [{ x, y }],
           maxTrail: 4,
           twinklePhase: Math.random() * Math.PI * 2,
           twinkleStart: 0.3,
-          paletteIndex: 0,
+          paletteIndex: 4,
         });
       }
 
-      // Assemble luminous Hanabi embers into "Happy New Year / 2027" with gentle left→right wave reveal
-      const minX = pts.reduce((acc, p) => Math.min(acc, p.x), x);
-      const maxX = pts.reduce((acc, p) => Math.max(acc, p.x), x);
-      const xSpan = Math.max(1, maxX - minX);
+      // Authentic Moji-Hanabi ballistic physics:
+      // 1) Pellets shoot radially outward from (x, y) under real air drag (d = 0.84) with dim fuse glow
+      // 2) Right as they decelerate into "Happy New Year / 2027" (~17 frames), all stars IGNITE ("menyala!")
+      //    together with a blazing pyrotechnic flash, sizzling crackle, and gentle real-air gravity drift!
+      const drag = 0.84;
+      const baseIgnite = 17;
+      const sumFactor = (1 - Math.pow(drag, baseIgnite)) / (1 - drag);
 
       for (let i = 0; i < pts.length; i += 1) {
         const pt = pts[i];
-        const normX = (pt.x - minX) / xSpan;
+        const ox = x + (Math.random() - 0.5) * 6;
+        const oy = y + (Math.random() - 0.5) * 6;
+        const dx = pt.x - ox;
+        const dy = pt.y - oy;
+        const dist = Math.hypot(dx, dy) || 1;
+
         messageSparksRef.current.push({
-          ox: x + (Math.random() - 0.5) * 16,
-          oy: y + (Math.random() - 0.5) * 12,
-          tx: pt.x,
-          ty: pt.y,
-          x,
-          y,
-          prevX: x,
-          prevY: y,
-          vx: (Math.random() - 0.5) * 0.42,
-          vy: 0.05 + Math.random() * 0.24,
+          x: ox,
+          y: oy,
+          prevX: ox,
+          prevY: oy,
+          vx: dx / sumFactor,
+          vy: dy / sumFactor,
+          // Subtle lingering outward thermal expansion + slight wind once ignited
+          burnVx: (dx / dist) * (0.045 + Math.random() * 0.025) + (Math.random() - 0.5) * 0.03,
+          burnVy: (dy / dist) * (0.03 + Math.random() * 0.02) + 0.015,
           age: 0,
-          delayFrames: normX * 7 + Math.random() * 2,
-          expandFrames: 22 + Math.random() * 7,
-          holdFrames: 152 + Math.random() * 18,
-          fadeFrames: 50 + Math.random() * 14,
+          igniteFrame: baseIgnite + Math.random() * 3.5,
+          burnFrames: 132 + Math.random() * 24,
+          fadeFrames: 46 + Math.random() * 18,
           color: MESSAGE_EMBER_COLORS[i % MESSAGE_EMBER_COLORS.length],
           size: 1.05 + Math.random() * 0.85,
           twinklePhase: Math.random() * Math.PI * 2,
-          swayPhase: Math.random() * Math.PI * 2,
-          glint: i % 11 === 0,
+          crackleOffset: Math.random() * 10,
+          glint: i % 9 === 0,
         });
       }
     };
@@ -1243,107 +1247,149 @@ export default function HanabiComposerExperiment() {
       ctx.globalAlpha = 1;
       sparksRef.current = nextSparks;
 
-      // Step & draw Moji-Hanabi sparks spelling "Happy New Year 2027" with staggered wave & diamond glints
+      // Step & draw authentic Moji-Hanabi ("Happy New Year 2027"):
+      // Phase A: Ballistic dim-fuse expansion under real air drag (forming letter shape)
+      // Phase B: Simultaneous blinding pyrotechnic ignition ("MENYALA!") + sizzling gravity drift
+      // Phase C: Cooling amber stardust burnout weeping downward
       const nextMsgSparks: MessageSpark[] = [];
       let msgPresence = 0;
+      let ignitionFlashStrength = 0;
 
       for (const m of messageSparksRef.current) {
         m.prevX = m.x;
         m.prevY = m.y;
+        const prevAge = m.age;
         m.age += step;
 
-        if (m.age < m.delayFrames) {
-          nextMsgSparks.push(m);
-          continue;
-        }
-        const localAge = m.age - m.delayFrames;
-        const holdEnd = m.expandFrames + m.holdFrames;
-        const totalLife = holdEnd + m.fadeFrames;
-        if (localAge >= totalLife) continue;
+        const burnEnd = m.igniteFrame + m.burnFrames;
+        const totalLife = burnEnd + m.fadeFrames;
+        if (m.age >= totalLife) continue;
 
-        let alpha = 1;
-        let sparkScale = 1;
-        if (localAge < m.expandFrames) {
-          const t = easeOutQuart(localAge / m.expandFrames);
-          m.x = lerp(m.ox, m.tx, t);
-          m.y = lerp(m.oy, m.ty, t);
-          alpha = Math.min(1, (localAge / m.expandFrames) * 1.5);
+        if (m.age < m.igniteFrame) {
+          // Phase A: Ballistic radial flight under real air drag — subtle faint dim-fuse streak before ignition!
+          const dragFactor = Math.pow(0.84, step);
+          m.x += m.vx * step;
+          m.y += m.vy * step;
+          m.vx *= dragFactor;
+          m.vy *= dragFactor;
 
-          ctx.strokeStyle = m.color;
-          ctx.globalAlpha = alpha * 0.48;
-          ctx.lineWidth = m.size * 0.9;
+          const flightT = m.age / m.igniteFrame;
+          // Dim glowing fuse pellets flying fast into position (clearly unlit until ignition!)
+          ctx.strokeStyle = "#f5d388";
+          ctx.globalAlpha = (0.14 + flightT * 0.14);
+          ctx.lineWidth = 0.75;
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(m.prevX, m.prevY);
           ctx.lineTo(m.x, m.y);
           ctx.stroke();
-        } else if (localAge < holdEnd) {
-          const holdAge = localAge - m.expandFrames;
-          m.x = m.tx + Math.sin(holdAge * 0.12 + m.swayPhase) * 0.35;
-          m.y =
-            m.ty +
-            Math.cos(holdAge * 0.1 + m.swayPhase) * 0.25 +
-            holdAge * 0.012;
-          const shimmer =
-            0.72 + 0.28 * Math.sin(localAge * 0.42 + m.twinklePhase);
-          alpha = shimmer;
-          if (m.glint) {
-            const flash = Math.pow(
-              Math.max(0, Math.sin(localAge * 0.24 + m.twinklePhase)),
-              6
-            );
-            sparkScale = 1 + flash * 0.9;
+
+          ctx.fillStyle = "#ffe9b8";
+          ctx.globalAlpha = 0.22 + flightT * 0.2;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (m.age < burnEnd) {
+          // Phase B: MENYALA! Simultaneous pyrotechnic star ignition + sizzling live burn under gentle gravity!
+          if (prevAge < m.igniteFrame) {
+            m.vx = m.burnVx;
+            m.vy = m.burnVy;
+            rimEnergyRef.current = 1;
+            targetGlowRgbRef.current = [255, 220, 128];
           }
-          msgPresence = Math.max(msgPresence, 0.78);
+          const burnAge = m.age - m.igniteFrame;
+          // Gentle real-air expansion & gradual downward gravity drift (never frozen static)
+          m.vx *= Math.pow(0.985, step);
+          m.vy += 0.0022 * step;
+          m.x += m.vx * step;
+          m.y += m.vy * step;
+
+          // Intense blinding ignition flare over first 10 frames ("MENYALA!")
+          const igniteFlare =
+            burnAge < 12 ? Math.pow(1 - burnAge / 12, 1.8) : 0;
+          ignitionFlashStrength = Math.max(ignitionFlashStrength, igniteFlare);
+
+          // Sizzling pyrotechnic flicker & occasional crackle pop
+          const crackle =
+            0.7 +
+            0.3 * Math.sin(burnAge * 0.78 + m.twinklePhase) *
+              Math.cos(burnAge * 0.31 + m.crackleOffset);
+          const glintBurst =
+            m.glint
+              ? Math.pow(
+                  Math.max(0, Math.sin(burnAge * 0.28 + m.twinklePhase)),
+                  6
+                )
+              : 0;
+
+          const r = m.size * (1 + igniteFlare * 0.85 + glintBurst * 0.85);
+          const alpha = Math.min(1, crackle + igniteFlare * 0.5);
+          msgPresence = Math.max(msgPresence, 0.88 + igniteFlare * 0.12);
+
+          // Short burning-star ember tail
+          ctx.strokeStyle = m.color;
+          ctx.globalAlpha = alpha * 0.32;
+          ctx.lineWidth = r * 0.75;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(m.prevX, m.prevY);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+
+          // Luminous burning pyrotechnic corona
+          ctx.fillStyle = igniteFlare > 0.2 ? "#fff4cc" : m.color;
+          ctx.globalAlpha = alpha * (0.3 + igniteFlare * 0.38);
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, r * (2.3 + igniteFlare * 1.4), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Blazing star body
+          ctx.fillStyle = m.color;
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // White-hot pyrotechnic core
+          ctx.fillStyle = "#ffffff";
+          ctx.globalAlpha = Math.min(1, alpha * (0.85 + igniteFlare * 0.35));
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, r * (0.52 + igniteFlare * 0.25), 0, Math.PI * 2);
+          ctx.fill();
         } else {
-          const fadeT = (localAge - holdEnd) / m.fadeFrames;
-          m.vy += 0.022 * step;
-          m.vx *= Math.pow(0.97, step);
+          // Phase C: Cooling amber willow burnout drooping downward & winking out
+          const fadeT = (m.age - burnEnd) / m.fadeFrames;
+          m.vy += 0.024 * step;
+          m.vx *= Math.pow(0.965, step);
           m.x += m.vx * step;
           m.y += m.vy * step;
           const twinkle =
-            0.5 + 0.5 * Math.sin(localAge * 0.65 + m.twinklePhase);
-          alpha = Math.max(0, (1 - Math.pow(fadeT, 1.35)) * twinkle);
+            0.45 + 0.55 * Math.sin(m.age * 0.8 + m.twinklePhase);
+          const alpha = Math.max(0, (1 - Math.pow(fadeT, 1.3)) * twinkle);
 
-          ctx.strokeStyle = m.color;
-          ctx.globalAlpha = alpha * 0.48;
-          ctx.lineWidth = Math.max(0.45, m.size * 0.65);
+          ctx.strokeStyle = "#f5b856";
+          ctx.globalAlpha = alpha * 0.58;
+          ctx.lineWidth = Math.max(0.45, m.size * 0.72 * (1 - fadeT * 0.35));
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(m.prevX, m.prevY);
           ctx.lineTo(m.x, m.y);
           ctx.stroke();
+
+          ctx.fillStyle = "#ffe5a3";
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, Math.max(0.45, m.size * 0.65 * (1 - fadeT * 0.4)), 0, Math.PI * 2);
+          ctx.fill();
         }
-
-        const r = m.size * sparkScale;
-        // Soft warm ember aura
-        ctx.fillStyle = m.color;
-        ctx.globalAlpha = alpha * 0.28;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, r * 2.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Vivid golden ember body
-        ctx.fillStyle = m.color;
-        ctx.globalAlpha = alpha * 0.94;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Crisp hot white pinpoint core
-        ctx.fillStyle = "#fffef8";
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, r * 0.5, 0, Math.PI * 2);
-        ctx.fill();
 
         nextMsgSparks.push(m);
       }
       ctx.globalAlpha = 1;
       messageSparksRef.current = nextMsgSparks;
 
-      // Soft ambient golden halo behind the shimmering "Happy New Year 2027" sparks
-      if (msgPresence > 0.01) {
+      // Soft ambient golden halo behind the ignited "Happy New Year 2027" + ignition sky flash
+      if (msgPresence > 0.01 || ignitionFlashStrength > 0.01) {
         const msgY = Math.max(74, horizonY - 84);
         const halo = ctx.createRadialGradient(
           w * 0.5,
@@ -1351,11 +1397,12 @@ export default function HanabiComposerExperiment() {
           12,
           w * 0.5,
           msgY,
-          Math.min(260, w * 0.36)
+          Math.min(310, w * 0.42)
         );
+        const haloAlpha = msgPresence * 0.16 + ignitionFlashStrength * 0.24;
         halo.addColorStop(
           0,
-          `rgba(248, 214, 132, ${(msgPresence * 0.14).toFixed(3)})`
+          `rgba(255, 226, 152, ${haloAlpha.toFixed(3)})`
         );
         halo.addColorStop(1, "rgba(248, 214, 132, 0)");
         ctx.fillStyle = halo;
