@@ -1,8 +1,8 @@
 // Auto-maintained by scripts/new-day.mjs
 import type { ExperimentEntry } from "./types";
-import Day004TextWrapBalance from "./004-text-wrap-balance";
-import Day004TextWrapBalanceThumbnail from "./004-text-wrap-balance/thumbnail";
-import { meta as Day004TextWrapBalanceMeta } from "./004-text-wrap-balance/meta";
+import Day004OpticalRag from "./004-optical-rag";
+import Day004OpticalRagThumbnail from "./004-optical-rag/thumbnail";
+import { meta as Day004OpticalRagMeta } from "./004-optical-rag/meta";
 import Day003TabularNumsRace from "./003-tabular-nums-race";
 import Day003TabularNumsRaceThumbnail from "./003-tabular-nums-race/thumbnail";
 import { meta as Day003TabularNumsRaceMeta } from "./003-tabular-nums-race/meta";
@@ -15,9 +15,9 @@ import { meta as Day001NestedRadiusLabMeta } from "./001-nested-radius-lab/meta"
 
 export const experiments: ExperimentEntry[] = [
   {
-    meta: Day004TextWrapBalanceMeta,
-    Component: Day004TextWrapBalance,
-    Thumbnail: Day004TextWrapBalanceThumbnail,
+    meta: Day004OpticalRagMeta,
+    Component: Day004OpticalRag,
+    Thumbnail: Day004OpticalRagThumbnail,
   },
   {
     meta: Day003TabularNumsRaceMeta,

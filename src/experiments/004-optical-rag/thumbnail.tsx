@@ -3,13 +3,13 @@
 import { useId } from "react";
 
 /**
- * Adaptive Light/Dark 16:9 cover thumbnail for Day 004 (Balanced text wrap).
+ * Adaptive Light/Dark 16:9 cover thumbnail for Day 004 (Optical rag typesetting).
  */
-export default function TextWrapBalanceThumbnail() {
+export default function OpticalRagThumbnail() {
   const uid = useId();
-  const gridId = `twb-grid-${uid}`;
-  const fadeId = `twb-fade-${uid}`;
-  const maskId = `twb-mask-${uid}`;
+  const gridId = `rag-grid-${uid}`;
+  const fadeId = `rag-fade-${uid}`;
+  const maskId = `rag-mask-${uid}`;
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[var(--color-thumb-bg)]">
@@ -44,69 +44,38 @@ export default function TextWrapBalanceThumbnail() {
           mask={`url(#${maskId})`}
         />
 
-        {/* Centered editorial comparison card */}
+        {/* Centered editorial specimen card */}
         <rect
           x="104"
-          y="58"
+          y="56"
           width="272"
-          height="112"
+          height="116"
           rx="16"
           fill="var(--color-thumb-outer-fill)"
           stroke="var(--color-thumb-outer-stroke)"
           strokeWidth="1"
         />
 
-        {/* Balanced line bars */}
-        <rect
-          x="128"
-          y="84"
-          width="196"
-          height="12"
-          rx="4"
-          fill="var(--color-thumb-text)"
-          fillOpacity="0.88"
-        />
-        <rect
-          x="128"
-          y="106"
-          width="184"
-          height="12"
-          rx="4"
-          fill="var(--color-thumb-text)"
-          fillOpacity="0.88"
-        />
-        <rect
-          x="128"
-          y="128"
-          width="176"
-          height="12"
-          rx="4"
-          fill="var(--color-thumb-text)"
-          fillOpacity="0.88"
-        />
+        {/* Calm balanced paragraph lines */}
+        <rect x="128" y="80" width="194" height="9" rx="3" fill="var(--color-thumb-text)" fillOpacity="0.82" />
+        <rect x="128" y="98" width="204" height="9" rx="3" fill="var(--color-thumb-text)" fillOpacity="0.82" />
+        <rect x="128" y="116" width="196" height="9" rx="3" fill="var(--color-thumb-text)" fillOpacity="0.82" />
+        <rect x="128" y="134" width="188" height="9" rx="3" fill="var(--color-thumb-text)" fillOpacity="0.82" />
 
-        {/* Right measure guide */}
-        <line
-          x1="336"
-          y1="74"
-          x2="336"
-          y2="152"
+        {/* Smooth right-edge rag contour curve */}
+        <path
+          d="M 329 80 L 329 89 Q 329 93 334 93 Q 339 93 339 98 L 339 107 Q 339 111 335 111 Q 331 111 331 116 L 331 125 Q 331 129 327 129 Q 323 129 323 134 L 323 143"
+          fill="none"
           stroke="var(--color-guide-line)"
-          strokeOpacity="0.65"
-          strokeWidth="1.25"
-          strokeDasharray="3 3"
+          strokeWidth="1.75"
+          strokeLinecap="round"
         />
 
         {/* Top badge */}
-        <g transform="translate(200, 38)">
-          <rect
-            width="80"
-            height="18"
-            rx="5"
-            fill="var(--color-guide-line)"
-          />
+        <g transform="translate(194, 36)">
+          <rect width="92" height="18" rx="5" fill="var(--color-guide-line)" />
           <text
-            x="40"
+            x="46"
             y="12.5"
             textAnchor="middle"
             fill="#ffffff"
@@ -114,7 +83,7 @@ export default function TextWrapBalanceThumbnail() {
             fontWeight="500"
             fontFamily="var(--font-mono)"
           >
-            balance
+            spread ≤ 8%
           </text>
         </g>
 
@@ -128,7 +97,7 @@ export default function TextWrapBalanceThumbnail() {
           letterSpacing="-0.015em"
           fontFamily="var(--font-sans)"
         >
-          No single-word orphans
+          Calm right edge
         </text>
         <text
           x="104"
@@ -137,7 +106,7 @@ export default function TextWrapBalanceThumbnail() {
           fontSize="11"
           fontFamily="var(--font-mono)"
         >
-          text-wrap: balance / pretty
+          track ±20 · zero widows
         </text>
       </svg>
     </div>

@@ -215,7 +215,7 @@ async function choreographTabularNums({
   await hold(0.9);
 }
 
-async function choreographTextWrapBalance({
+async function choreographOpticalRag({
   page,
   stageBox,
   hold,
@@ -224,24 +224,28 @@ async function choreographTextWrapBalance({
   syncCursor,
 }) {
   const defaultTab = await page.getByRole("tab", { name: "Default" }).boundingBox();
-  const balanceTab = await page.getByRole("tab", { name: "Balance" }).boundingBox();
-  const slider = await page.locator('input[type="range"]').first().boundingBox();
+  const opticalTab = await page.getByRole("tab", { name: "Optical" }).boundingBox();
+  const colSlider = await page.locator('input[type="range"]').nth(0).boundingBox();
+  const trackSlider = await page.locator('input[type="range"]').nth(1).boundingBox();
 
-  if (!defaultTab || !balanceTab || !slider) {
+  if (!defaultTab || !opticalTab || !colSlider || !trackSlider) {
     throw new Error("Could not locate Day 004 interactive controls.");
   }
 
   const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   const defPt = center(defaultTab);
-  const balPt = center(balanceTab);
-  const sliderY = slider.y + slider.height / 2;
-  const sliderXFor = (val) =>
-    slider.x + 7 + ((val - 244) / (396 - 244)) * (slider.width - 14);
+  const optPt = center(opticalTab);
+  const colY = colSlider.y + colSlider.height / 2;
+  const colXFor = (val) =>
+    colSlider.x + 7 + ((val - 264) / (388 - 264)) * (colSlider.width - 14);
+  const trkY = trackSlider.y + trackSlider.height / 2;
+  const trkXFor = (val) =>
+    trackSlider.x + 7 + (val / 20) * (trackSlider.width - 14);
 
-  // 0.0 -> 0.55s: Rest cleanly on Balance
+  // 0.0 -> 0.55s: Rest cleanly on Optical calm rag
   await hold(0.55);
 
-  // Switch to Default to expose orphan word highlight
+  // Switch to Default to expose jagged red rag contour + widow/dent
   await syncCursor(
     stageBox.x + stageBox.width * 0.76,
     stageBox.y + stageBox.height * 0.86,
@@ -250,45 +254,48 @@ async function choreographTextWrapBalance({
   );
   await glideTo(defPt.x, defPt.y, 0.5);
   await clickHere();
-  await hold(1.05);
+  await hold(1.1);
 
-  // Switch back to Balance to watch orphan disappear & evenness jump
-  await glideTo(balPt.x, balPt.y, 0.35);
+  // Switch back to Optical to watch rag contour snap calm
+  await glideTo(optPt.x, optPt.y, 0.35);
   await clickHere();
-  await hold(0.85);
+  await hold(0.8);
 
-  // Scrub width narrower & wider while Balance holds even lines
-  await glideTo(sliderXFor(332), sliderY, 0.45);
+  // Resize column width live while Optical solver re-typesets every line
+  await glideTo(colXFor(334), colY, 0.45);
   await page.mouse.down();
-  await syncCursor(sliderXFor(332), sliderY, true, true);
-  await glideTo(sliderXFor(268), sliderY, 0.8, true);
-  await hold(0.25);
-  await glideTo(sliderXFor(384), sliderY, 0.9, true);
-  await hold(0.25);
-  await glideTo(sliderXFor(332), sliderY, 0.65, true);
+  await syncCursor(colXFor(334), colY, true, true);
+  await glideTo(colXFor(284), colY, 0.75, true);
+  await hold(0.22);
+  await glideTo(colXFor(374), colY, 0.85, true);
+  await hold(0.22);
+  await glideTo(colXFor(334), colY, 0.6, true);
   await page.mouse.up();
-  await syncCursor(sliderXFor(332), sliderY, false, true);
+  await syncCursor(colXFor(334), colY, false, true);
 
-  // Quick final Default -> Balance reveal
-  await glideTo(defPt.x, defPt.y, 0.4);
-  await clickHere();
-  await hold(0.75);
-  await glideTo(balPt.x, balPt.y, 0.32);
-  await clickHere();
+  // Scrub tracking bound 18 -> 0 -> 18 to show micro-tracking tightening the edge
+  await glideTo(trkXFor(18), trkY, 0.42);
+  await page.mouse.down();
+  await syncCursor(trkXFor(18), trkY, true, true);
+  await glideTo(trkXFor(0), trkY, 0.65, true);
+  await hold(0.25);
+  await glideTo(trkXFor(18), trkY, 0.65, true);
+  await page.mouse.up();
+  await syncCursor(trkXFor(18), trkY, false, true);
 
   await glideTo(
-    stageBox.x + stageBox.width * 0.78,
+    stageBox.x + stageBox.width * 0.8,
     stageBox.y + stageBox.height * 0.86,
     0.45
   );
-  await hold(0.55);
+  await hold(0.6);
 }
 
 const CHOREOGRAPHIES = {
   "nested-radius-lab": choreographNestedRadius,
   "optical-button-padding": choreographOpticalPadding,
   "tabular-nums-race": choreographTabularNums,
-  "text-wrap-balance": choreographTextWrapBalance,
+  "optical-rag": choreographOpticalRag,
 };
 
 async function main() {
