@@ -237,58 +237,50 @@ async function choreographOpticalRag({
   const optPt = center(opticalTab);
   const colY = colSlider.y + colSlider.height / 2;
   const colXFor = (val) =>
-    colSlider.x + 7 + ((val - 244) / (344 - 244)) * (colSlider.width - 14);
+    colSlider.x + 7 + ((val - 240) / (340 - 240)) * (colSlider.width - 14);
   const trkY = trackSlider.y + trackSlider.height / 2;
   const trkXFor = (val) =>
     trackSlider.x + 7 + (val / 20) * (trackSlider.width - 14);
 
-  // 0.0 -> 0.55s: Rest cleanly on Optical calm rag
-  await hold(0.55);
+  // 0.0 -> 0.8s: Start on Default so viewer immediately sees Poor rag + Widow
+  await hold(0.8);
 
-  // Switch to Default to expose jagged red rag contour + widow/dent
+  // Click Optical -> watch the jagged red contour & Widow vanish into Calm rag
   await syncCursor(
     stageBox.x + stageBox.width * 0.76,
     stageBox.y + stageBox.height * 0.86,
     false,
     true
   );
-  await glideTo(defPt.x, defPt.y, 0.5);
+  await glideTo(optPt.x, optPt.y, 0.5);
   await clickHere();
   await hold(1.1);
 
-  // Switch back to Optical to watch rag contour snap calm
-  await glideTo(optPt.x, optPt.y, 0.35);
+  // Resize column width live while Optical solver keeps rag calm
+  await glideTo(colXFor(286), colY, 0.45);
+  await page.mouse.down();
+  await syncCursor(colXFor(286), colY, true, true);
+  await glideTo(colXFor(252), colY, 0.75, true);
+  await hold(0.22);
+  await glideTo(colXFor(326), colY, 0.85, true);
+  await hold(0.22);
+  await glideTo(colXFor(286), colY, 0.6, true);
+  await page.mouse.up();
+  await syncCursor(colXFor(286), colY, false, true);
+
+  // Toggle Default -> Optical one last time for unmistakable Before / After
+  await glideTo(defPt.x, defPt.y, 0.42);
   await clickHere();
-  await hold(0.8);
-
-  // Resize column width live while Optical solver re-typesets every line
-  await glideTo(colXFor(294), colY, 0.45);
-  await page.mouse.down();
-  await syncCursor(colXFor(294), colY, true, true);
-  await glideTo(colXFor(254), colY, 0.75, true);
-  await hold(0.22);
-  await glideTo(colXFor(334), colY, 0.85, true);
-  await hold(0.22);
-  await glideTo(colXFor(294), colY, 0.6, true);
-  await page.mouse.up();
-  await syncCursor(colXFor(294), colY, false, true);
-
-  // Scrub tracking bound 18 -> 0 -> 18 to show micro-tracking tightening the edge
-  await glideTo(trkXFor(18), trkY, 0.42);
-  await page.mouse.down();
-  await syncCursor(trkXFor(18), trkY, true, true);
-  await glideTo(trkXFor(0), trkY, 0.65, true);
-  await hold(0.25);
-  await glideTo(trkXFor(18), trkY, 0.65, true);
-  await page.mouse.up();
-  await syncCursor(trkXFor(18), trkY, false, true);
+  await hold(0.85);
+  await glideTo(optPt.x, optPt.y, 0.34);
+  await clickHere();
 
   await glideTo(
     stageBox.x + stageBox.width * 0.8,
     stageBox.y + stageBox.height * 0.86,
     0.45
   );
-  await hold(0.6);
+  await hold(0.7);
 }
 
 const CHOREOGRAPHIES = {
