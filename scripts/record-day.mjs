@@ -79,7 +79,7 @@ async function choreographNestedRadius({
     paddingSlider.x + 7 + ((val - 6) / 16) * (paddingSlider.width - 14);
 
   await hold(0.55);
-  await syncCursor(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.85, false, true);
+  await syncCursor(stageBox.x + stageBox.width * 0.7, stageBox.y + stageBox.height * 0.8, false, true);
   await glideTo(samePt.x, samePt.y, 0.55);
   await clickHere();
   await hold(1.15);
@@ -110,7 +110,7 @@ async function choreographNestedRadius({
   await page.mouse.up();
   await syncCursor(padXFor(12), padY, false, true);
 
-  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.45);
+  await glideTo(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.8, 0.45);
   await hold(0.45);
 }
 
@@ -141,7 +141,7 @@ async function choreographOpticalPadding({
   await hold(0.55);
 
   // 0.55 -> 2.3s: Click Geometric (see 18/18 equal pad + Play shift left)
-  await syncCursor(stageBox.x + stageBox.width * 0.74, stageBox.y + stageBox.height * 0.86, false, true);
+  await syncCursor(stageBox.x + stageBox.width * 0.7, stageBox.y + stageBox.height * 0.78, false, true);
   await glideTo(geoPt.x, geoPt.y, 0.5);
   await clickHere();
   await hold(1.1);
@@ -174,7 +174,7 @@ async function choreographOpticalPadding({
   await clickHere();
 
   // 8.1 -> 9.0s: Rest cleanly
-  await glideTo(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, 0.4);
+  await glideTo(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.78, 0.4);
   await hold(0.45);
 }
 
@@ -202,7 +202,7 @@ async function choreographTabularNums({
   await hold(2.2);
 
   // 2.2 -> 5.4s: Glide to 2x speed and click to amplify the proportional jitter
-  await syncCursor(stageBox.x + stageBox.width * 0.78, stageBox.y + stageBox.height * 0.86, false, true);
+  await syncCursor(stageBox.x + stageBox.width * 0.7, stageBox.y + stageBox.height * 0.78, false, true);
   await glideTo(fastPt.x, fastPt.y, 0.5);
   await clickHere();
   await hold(2.5);
@@ -217,7 +217,7 @@ async function choreographTabularNums({
   // 7.2 -> 9.0s: Switch back to 1x and glide cursor away cleanly
   await glideTo(normalPt.x, normalPt.y, 0.4);
   await clickHere();
-  await glideTo(stageBox.x + stageBox.width * 0.8, stageBox.y + stageBox.height * 0.86, 0.45);
+  await glideTo(stageBox.x + stageBox.width * 0.72, stageBox.y + stageBox.height * 0.78, 0.45);
   await hold(0.9);
 }
 
