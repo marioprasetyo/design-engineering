@@ -362,12 +362,143 @@ async function choreographNewYearComposer({
   }
 }
 
+async function choreographEditorialLayout({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  clickHere,
+  syncCursor,
+}) {
+  const layoutNow = () =>
+    page.evaluate(() => document.querySelector("[data-layout]").dataset.layout);
+
+  const hasFont = await page.evaluate(async () => {
+    const faces = await document.fonts.load('500 40px "Switzer"', "The train");
+    return faces.length > 0;
+  });
+  if (!hasFont) throw new Error("Switzer did not load from Fontshare.");
+
+  // The page opens on Staggered. Go back to Plain off camera.
+  await page.getByRole("button", { name: "Previous layout" }).click();
+  for (let i = 0; i < 90; i += 1) {
+    await page.evaluate(() => window.__stepStudioFrame(1000 / 60));
+  }
+  if ((await layoutNow()) !== "plain") {
+    throw new Error("Day 006 did not start on Plain.");
+  }
+
+  const next = await page
+    .getByRole("button", { name: "Next layout" })
+    .boundingBox();
+  if (!next) throw new Error("Could not locate the Day 006 arrows.");
+  // The pointer rests below the arrow, so the arrow stays readable
+  const nextPt = {
+    x: next.x + next.width / 2 + 3,
+    y: next.y + next.height / 2 + 7,
+  };
+
+  // Each layout, and how long it rests once the 0.9s move is done
+  const steps = [
+    ["staggered", 0.75],
+    ["stepped", 0.5],
+    ["cover", 0.55],
+    ["corners", 0.5],
+    ["strip", 0.5],
+    ["quote", 0.75],
+    ["quiet", 0.5],
+    ["edges", 0.55],
+    ["ledge", 0.5],
+    ["between", 0.5],
+    ["skyline", 0.5],
+    ["pairs", 1.5],
+  ];
+
+  await syncCursor(
+    stageBox.x + stageBox.width * 0.86,
+    stageBox.y + stageBox.height * 0.24,
+    false,
+    true
+  );
+  await hold(0.35);
+  await glideTo(nextPt.x, nextPt.y, 0.5);
+
+  for (const [id, rest] of steps) {
+    await clickHere();
+    if ((await layoutNow()) !== id) {
+      throw new Error(`Expected ${id}, got ${await layoutNow()}.`);
+    }
+    // The click already used 0.14s of the move
+    await hold(0.9 - 0.14 + rest);
+  }
+}
+
+/**
+ * Runs in the page. Replaces the clock with one the recorder moves by exactly
+ * one frame at a time, so slow screenshots of photos never change the speed.
+ * Covers requestAnimationFrame, performance.now and CSS transitions.
+ */
+function installFrameClock() {
+  const realNow = performance.now.bind(performance);
+  const realRaf = window.requestAnimationFrame.bind(window);
+  const realCancel = window.cancelAnimationFrame.bind(window);
+  let manual = false;
+  let now = 0;
+  let nextId = 1e9;
+  let queue = new Map();
+
+  performance.now = () => (manual ? now : realNow());
+  window.requestAnimationFrame = (cb) => {
+    if (!manual) return realRaf(cb);
+    nextId += 1;
+    queue.set(nextId, cb);
+    return nextId;
+  };
+  window.cancelAnimationFrame = (id) => {
+    if (!queue.delete(id)) realCancel(id);
+  };
+
+  const started = new WeakSet();
+  window.__resetStudioScene = () => {
+    now = realNow();
+    manual = true;
+  };
+  // Returns whether anything moved, so the recorder can reuse a still frame
+  window.__stepStudioFrame = (ms) => {
+    now += ms;
+    const callbacks = queue;
+    queue = new Map();
+    for (const cb of callbacks.values()) cb(now);
+
+    const animations = document.getAnimations();
+    for (const animation of animations) {
+      if (!started.has(animation)) {
+        started.add(animation);
+        animation.pause();
+        animation.currentTime = 0;
+      }
+      const end = animation.effect.getComputedTiming().endTime;
+      const time = Number(animation.currentTime) + ms;
+      if (time >= end) animation.finish();
+      else animation.currentTime = time;
+    }
+    return callbacks.size > 0 || animations.length > 0;
+  };
+}
+
+// Days recorded one exact frame at a time, and the viewport that suits them
+const FRAME_CLOCK_DAYS = {
+  // A 1024px stage, where -3px is the letter spacing the layouts are drawn for
+  "editorial-layout": { width: 1072, height: 760 },
+};
+
 const CHOREOGRAPHIES = {
   "nested-radius-lab": choreographNestedRadius,
   "optical-button-padding": choreographOpticalPadding,
   "tabular-nums-race": choreographTabularNums,
   "optical-rag": choreographOpticalRag,
   "new-year-composer": choreographNewYearComposer,
+  "editorial-layout": choreographEditorialLayout,
 };
 
 async function main() {
@@ -399,7 +530,7 @@ async function main() {
   });
 
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport: FRAME_CLOCK_DAYS[slug] ?? { width: 1280, height: 800 },
     deviceScaleFactor: 2,
   });
 
@@ -411,6 +542,10 @@ async function main() {
     await page.addInitScript(() => {
       window.__STUDIO_MANUAL_CLOCK = true;
     });
+  }
+
+  if (FRAME_CLOCK_DAYS[slug]) {
+    await page.addInitScript(installFrameClock);
   }
 
   await page.goto(`${BASE_URL}/lab/${slug}`, { waitUntil: "networkidle" });
@@ -458,7 +593,10 @@ async function main() {
     y: stageBox.y + (stageBox.height - cropH) / 2,
     width: cropW,
     height: cropH,
-    scale: Math.max(2, Math.ceil((1920 / cropW) * 10) / 10),
+    // Frame clock days render at exactly twice the video size
+    scale: FRAME_CLOCK_DAYS[slug]
+      ? 1920 / cropW
+      : Math.max(2, Math.ceil((1920 / cropW) * 10) / 10),
   };
 
   await page.evaluate((svg) => {
@@ -534,12 +672,16 @@ async function main() {
 
   let frameCount = 0;
   let nextFrameDeadline = performance.now();
+  let lastFrame = null;
+  let stillFrames = 0;
+  let lastCursor = "";
 
   async function captureFrame() {
+    let moved = true;
     if (useManualClock) {
-      await page.evaluate(() => {
-        window.__stepStudioFrame?.(1000 / 60);
-      });
+      moved =
+        (await page.evaluate(() => window.__stepStudioFrame?.(1000 / 60))) !==
+        false;
     } else {
       const now = performance.now();
       const wait = nextFrameDeadline - now;
@@ -547,11 +689,19 @@ async function main() {
         await new Promise((r) => setTimeout(r, wait));
       }
     }
-    const { data } = await cdp.send("Page.captureScreenshot", {
-      format: "png",
-      clip: captureClip,
-    });
-    const buf = Buffer.from(data, "base64");
+    // Once nothing has moved for three frames, the picture can't change
+    const cursor = `${cursorX},${cursorY},${cursorPressed}`;
+    stillFrames = moved || cursor !== lastCursor ? 0 : stillFrames + 1;
+    lastCursor = cursor;
+    if (stillFrames <= 3 || !lastFrame) {
+      const { data } = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        clip: captureClip,
+        optimizeForSpeed: Boolean(FRAME_CLOCK_DAYS[slug]),
+      });
+      lastFrame = Buffer.from(data, "base64");
+    }
+    const buf = lastFrame;
     if (!ffmpeg.stdin.write(buf)) {
       await new Promise((r) => ffmpeg.stdin.once("drain", r));
     }

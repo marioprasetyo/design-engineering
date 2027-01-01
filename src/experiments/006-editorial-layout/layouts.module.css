@@ -1,0 +1,680 @@
+/* One article, thirteen layouts. The HTML never changes: data-layout only moves
+   the pieces to other lines of the same 12-column grid. */
+
+/* Inter, resized to the proportions of Switzer, so every layout keeps its edges
+   when Fontshare can't be reached */
+@font-face {
+  font-family: "Switzer Fallback";
+  src: url("../../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  size-adjust: 95.3%;
+  ascent-override: 102.8%;
+  descent-override: 26.2%;
+  line-gap-override: 0%;
+}
+
+.canvas {
+  width: 100%;
+  container-type: inline-size;
+}
+
+.page {
+  --accent: oklch(0.56 0.155 45);
+  --small: 1rem;
+  /* Two widths with an even right edge. The first sets the text in three lines,
+     the second in four, and neither ends a line on "a", "the" or "and". */
+  /* -3px on the full stage, in proportion on smaller ones */
+  --tight: max(-3px, -0.3cqi);
+  --three: 19.6em;
+  --four: 15.75em;
+  color: var(--color-text-primary);
+  /* Switzer Medium for large type, Inter Regular for everything small */
+  --large: "Switzer", "Switzer Fallback", var(--font-sans);
+  font-family: var(--font-sans);
+  font-size: var(--small);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+:global(.dark) .page {
+  --accent: oklch(0.76 0.145 58);
+}
+
+/* Small screens: one column, in reading order */
+.headline {
+  font-size: 18cqi;
+  font-weight: inherit;
+  line-height: 0.9;
+}
+
+.word,
+.phrase {
+  display: block;
+  inline-size: max-content;
+  white-space: nowrap;
+}
+
+.word {
+  font-family: var(--large);
+  font-weight: 500;
+  letter-spacing: -2px;
+  margin-inline-start: calc(var(--pull) * -1);
+}
+
+/* The space Switzer leaves before T, b, t, O and a. Pulling each line back by
+   its own amount puts the letters, not their boxes, on the column line. */
+.word:nth-of-type(1) { --pull: 0.029em; }
+.word:nth-of-type(2) { --pull: 0.065em; }
+.word:nth-of-type(3) { --pull: 0.007em; }
+.phrase:nth-of-type(1) { --pull: 0.049em; }
+.phrase:nth-of-type(2) { --pull: 0.065em; }
+.phrase:nth-of-type(3) { --pull: 0.041em; }
+
+.lead {
+  margin-block-start: 1.75rem;
+  max-inline-size: var(--three);
+}
+
+@container (max-width: 18.6rem) {
+  .lead {
+    max-inline-size: var(--four);
+  }
+}
+
+.sentence {
+  margin-block-start: 0.6rem;
+}
+
+.photos {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.75rem;
+}
+
+.photo {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  user-select: none;
+}
+
+/* One name on each line */
+.credits {
+  max-inline-size: 9em;
+  margin-block-start: 1rem;
+  color: var(--color-text-muted);
+}
+
+.index {
+  display: none;
+}
+
+/* The 16:9 stage */
+@media (min-width: 48rem) {
+  .canvas {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+  }
+
+  .page {
+    --margin: 3.2cqi;
+    --gap: 1.6cqi;
+    /* One column plus its gap: (page - margins + gap) / 12 */
+    --step: calc((100cqi - 2 * var(--margin) + var(--gap)) / 12);
+    --page: calc(100cqb - 2 * var(--margin));
+    /* Width of 3, 4 and 5 columns */
+    --w3: calc(var(--step) * 3 - var(--gap));
+    --w4: calc(var(--step) * 4 - var(--gap));
+    --w5: calc(var(--step) * 5 - var(--gap));
+    /* Display size, and the distance between two headline lines */
+    --d: 12cqi;
+    --line: calc(var(--d) * 0.9);
+    --small: max(0.656rem, 1.25cqi);
+    --row: 1.1em;
+
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--gap);
+    padding: var(--margin);
+    overflow: hidden;
+  }
+
+  /* The wrappers step aside, so every piece sits on the page grid */
+  .headline,
+  .sentence,
+  .photos {
+    display: contents;
+  }
+
+  /* --x is the column, --w the width, --y the drop from the top,
+     --b the lift from the bottom, --show 0 leaves a piece out */
+  .word,
+  .phrase,
+  .lead,
+  .photo,
+  .credits {
+    grid-column: var(--x, 1) / span var(--w, 3);
+    grid-row: 1;
+    align-self: start;
+    margin-block: calc(var(--y, 0px) - var(--trim, 0px))
+      calc(var(--b, 0px) - var(--trim-end, var(--trim, 0px)));
+    opacity: var(--show, 1);
+    transition: opacity calc(450ms * var(--time-scale, 1)) var(--ease-out);
+  }
+
+  /* --trim is the space above the letters and --trim-end the space below the
+     baseline, so letters meet photo edges */
+  .lead,
+  .credits {
+    --trim: 0.187em;
+    z-index: 1;
+  }
+
+  /* The text keeps its measure, whatever column it starts on */
+  .lead {
+    inline-size: var(--measure, var(--three));
+    max-inline-size: none;
+  }
+
+  /* One line height at every size, so type grows without stretching */
+  .word,
+  .phrase {
+    line-height: 0.9;
+    z-index: 1;
+  }
+
+  /* Measured from the top of the tall letters (h, b, d) */
+  .word {
+    --w: 12;
+    --trim: 0.095em;
+    --trim-end: 0.085em;
+    font-size: var(--d);
+    letter-spacing: var(--tight);
+  }
+
+  /* The sentence leaves Quote in the large font, and changes when it is small */
+  .phrase {
+    --trim: 0.087em;
+    font-size: var(--small);
+    transition:
+      opacity calc(450ms * var(--time-scale, 1)) var(--ease-out),
+      font-family calc(900ms * var(--time-scale, 1)) step-end allow-discrete,
+      font-weight calc(900ms * var(--time-scale, 1)) step-end;
+  }
+
+  .index {
+    grid-column: 7 / -1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    margin-block-start: calc(0.364em - 0.875rem);
+    /* The arrow, not its button, meets the page edge */
+    margin-inline-end: -0.55rem;
+    font-variant-numeric: tabular-nums;
+    z-index: 2;
+  }
+
+  .index p {
+    margin-inline-end: 0.5em;
+    color: var(--color-text-muted);
+  }
+
+  .name {
+    margin-inline-end: 0.75em;
+    color: var(--color-text-primary);
+  }
+
+  .count {
+    color: var(--accent);
+  }
+
+  .index button {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.75rem;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color 150ms var(--ease-out);
+  }
+
+  .index svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    stroke-width: 1.5;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .index button:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  .index button:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+
+  /* 01 Plain: the usual centered stack */
+  .page[data-layout="plain"] {
+    --d: 5.9cqi;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    :is(.word, .phrase, .photo) { margin: 0; }
+    :is(.headline, .photos, .sentence) { display: flex; justify-content: center; }
+
+    .headline { gap: 0.2em; font-size: var(--d); }
+    .lead { --measure: 28.8em; align-self: auto; margin-block: 2.4cqi 0; }
+    .sentence { gap: 0.25em; margin-block-start: 0.3em; }
+    .photos { gap: var(--gap); margin-block: 3.2cqi 2.4cqi; }
+    .photo { inline-size: auto; block-size: 18cqi; }
+    .credits { align-self: auto; max-inline-size: none; margin: 0; }
+
+    .index {
+      position: absolute;
+      inset-block-start: var(--margin);
+      inset-inline-end: var(--margin);
+    }
+  }
+
+  /* 02 Staggered: every headline line starts on another column.
+     The tall photo ends where "beside" begins, and runs off the page. */
+  .page[data-layout="staggered"] {
+    --d: 12.2cqi;
+
+    .word:nth-of-type(2) { --x: 4; --w: 9; --y: var(--line); }
+    .word:nth-of-type(3) { --x: 7; --w: 6; --y: calc(var(--line) * 2); }
+
+    .photo { align-self: end; }
+    .photo:nth-child(1) { --x: 1; --b: calc(var(--margin) * -1); }
+    .photo:nth-child(2) { --x: 7; }
+    .photo:nth-child(3) { --x: 10; }
+
+    .lead { --x: 4; --y: calc(var(--page) - var(--w3) / 1.5); --measure: var(--four); }
+    .phrase { --x: 4; align-self: end; }
+    .phrase:nth-of-type(1) { --b: calc(var(--row) * 2); }
+    .phrase:nth-of-type(2) { --b: var(--row); }
+
+    .credits { --x: 10; --y: var(--line); }
+  }
+
+  /* 03 Stepped: each photo drops by half a photo.
+     The last one is half as wide. */
+  .page[data-layout="stepped"] {
+    --d: 7.5cqi;
+    --drop: calc(var(--w4) / 3);
+
+    .photo:nth-child(2) { --x: 1; --w: 4; }
+    .photo:nth-child(3) { --x: 5; --w: 4; --y: var(--drop); }
+    .photo:nth-child(1) { --x: 9; --w: 2; --y: calc(var(--drop) * 2); }
+
+    .word { align-self: end; }
+    .word:nth-of-type(1) { --b: calc(var(--line) * 2); }
+    .word:nth-of-type(2) { --b: var(--line); }
+
+    .lead { --x: 5; align-self: end; }
+    .phrase { --x: 11; --w: 2; }
+    .phrase:nth-of-type(1) { --y: calc(var(--drop) * 2); }
+    .phrase:nth-of-type(2) { --y: calc(var(--drop) * 2 + var(--row)); }
+    .phrase:nth-of-type(3) { --y: calc(var(--drop) * 2 + var(--row) * 2); }
+
+    .credits { --x: 9; align-self: end; }
+  }
+
+  /* 04 Cover: one photo takes the edge of the page, one headline the rest */
+  .page[data-layout="cover"] {
+    --d: 13cqi;
+    /* Three lines of text and a gap */
+    --after: 5.2em;
+
+    .photo:nth-child(1) {
+      --x: 1;
+      --w: 5;
+      --y: calc(var(--margin) * -1);
+      inline-size: calc(var(--w5) + var(--margin));
+      margin-inline-start: calc(var(--margin) * -1);
+    }
+    .photo:nth-child(2) { --x: 6; --y: 12cqi; --show: 0; }
+    .photo:nth-child(3) { --x: 9; --y: 12cqi; --show: 0; }
+
+    .word { --x: 6; --w: 7; align-self: end; }
+    .word:nth-of-type(1) { --b: calc(var(--line) * 2); }
+    .word:nth-of-type(2) { --b: var(--line); }
+
+    .lead { --x: 6; }
+    .phrase { --x: 6; }
+    .phrase:nth-of-type(1) { --y: var(--after); }
+    .phrase:nth-of-type(2) { --y: calc(var(--after) + var(--row)); }
+    .phrase:nth-of-type(3) { --y: calc(var(--after) + var(--row) * 2); }
+
+    .credits { --x: 10; --y: var(--after); }
+  }
+
+  /* 05 Corners: one photo runs from top to bottom, the words hold the corners.
+     Everything on the right starts one gap after the photo. */
+  .page[data-layout="corners"] {
+    --d: 7cqi;
+    /* A 2:3 photo as tall as the page is 2/3 of the page height wide */
+    --side: calc(50cqi + 100cqb / 3 + var(--gap) - var(--margin));
+    /* The sea meets the sky a bit below the middle of the photo */
+    --horizon: calc(54.3cqb - var(--margin));
+    --after: calc(var(--horizon) + 5.2em);
+
+    .photo:nth-child(1) {
+      --w: 12;
+      --y: calc(var(--margin) * -1);
+      justify-self: center;
+      inline-size: auto;
+      block-size: 100cqb;
+    }
+    .photo:nth-child(2) { --x: 1; --y: 16cqi; --show: 0; }
+    .photo:nth-child(3) { --x: 10; --y: 16cqi; --show: 0; }
+
+    .word:nth-of-type(2) { align-self: end; }
+    .word:nth-of-type(3) {
+      align-self: end;
+      margin-inline-start: calc(var(--side) - var(--pull));
+    }
+
+    .lead,
+    .phrase { --w: 12; margin-inline-start: var(--side); }
+    .lead { --y: var(--horizon); }
+    .phrase:nth-of-type(1) { --y: var(--after); }
+    .phrase:nth-of-type(2) { --y: calc(var(--after) + var(--row)); }
+    .phrase:nth-of-type(3) { --y: calc(var(--after) + var(--row) * 2); }
+
+    .credits { --y: var(--horizon); }
+  }
+
+  /* 06 Strip: three photos touch and run edge to edge,
+     the headline fills one line below them */
+  .page[data-layout="strip"] {
+    --d: 8.8cqi;
+    /* 2:3 + 3:2 + 3:2 at one height fill the page width */
+    --h: calc(100cqi / (2 / 3 + 3 / 2 + 3 / 2));
+    --top: 10cqi;
+
+    .photo {
+      --x: 1;
+      --w: 12;
+      --y: var(--top);
+      inline-size: auto;
+      block-size: var(--h);
+      margin-inline-start: calc(var(--left, 0px) - var(--margin));
+    }
+    .photo:nth-child(2) { --left: calc(var(--h) * 2 / 3); }
+    .photo:nth-child(3) { --left: calc(var(--h) * 13 / 6); }
+
+    .headline {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      align-self: end;
+      display: flex;
+      justify-content: space-between;
+      margin-block-end: calc(var(--d) * -0.085);
+      font-size: var(--d);
+    }
+    .word { margin-block: 0; }
+    .word:nth-of-type(3) { margin-inline-end: -0.017em; }
+
+    .lead { --x: 1; }
+    .phrase { --x: 5; }
+    .phrase:nth-of-type(2) { --y: var(--row); }
+    .phrase:nth-of-type(3) { --y: calc(var(--row) * 2); }
+
+    .credits { --x: 7; }
+  }
+
+  /* 07 Quote: one sentence becomes the picture.
+     A photo as tall as its letters ends the first line at the page edge. */
+  .page[data-layout="quote"] {
+    --d: 10.45cqi;
+    --top: 5.6cqi;
+
+    .phrase {
+      --w: 12;
+      --trim: 0.095em;
+      --trim-end: 0.085em;
+      font-family: var(--large);
+      font-weight: 500;
+      transition: none;
+      font-size: var(--d);
+      letter-spacing: var(--tight);
+      margin-inline-start: calc(var(--pull) * -1);
+    }
+    .phrase:nth-of-type(1) { --y: var(--top); }
+    .phrase:nth-of-type(2) { --y: calc(var(--top) + var(--line)); }
+    .phrase:nth-of-type(3) { --y: calc(var(--top) + var(--line) * 2); }
+
+    .photo:nth-child(2) {
+      --x: 7;
+      --w: 6;
+      --y: var(--top);
+      justify-self: end;
+      inline-size: auto;
+      block-size: calc(var(--d) * 0.72);
+    }
+    .photo:nth-child(1) { --x: 11; --w: 2; align-self: end; --show: 0; }
+    .photo:nth-child(3) { --x: 7; --w: 3; align-self: end; --show: 0; }
+
+    .word {
+      font-size: var(--small);
+      letter-spacing: inherit;
+      margin-inline-start: 0;
+      align-self: end;
+    }
+    .word:nth-of-type(1) { --b: calc(var(--row) * 2); }
+    .word:nth-of-type(2) { --b: var(--row); }
+
+    .lead { --x: 4; --w: 4; align-self: end; }
+    .credits { --x: 10; align-self: end; }
+  }
+
+  /* 08 Quiet: one photo, one text size, and space */
+  .page[data-layout="quiet"] {
+    --top: calc((var(--page) - var(--w4) / 1.5) / 2);
+
+    .photo:nth-child(3) { --x: 5; --w: 4; --y: var(--top); }
+    .photo:nth-child(1) { --x: 1; --w: 2; --y: var(--top); --show: 0; }
+    .photo:nth-child(2) { --x: 9; --w: 3; --y: var(--top); --show: 0; }
+
+    .word {
+      font-size: var(--small);
+      letter-spacing: inherit;
+      margin-inline-start: 0;
+    }
+    .word:nth-of-type(1) { --y: var(--top); }
+    .word:nth-of-type(2) { --y: calc(var(--top) + var(--row)); }
+    .word:nth-of-type(3) { --y: calc(var(--top) + var(--row) * 2); }
+
+    .lead { --x: 9; --y: var(--top); }
+    .phrase { --x: 9; align-self: end; }
+    .phrase:nth-of-type(1) { --b: calc(var(--top) + var(--row) * 2); }
+    .phrase:nth-of-type(2) { --b: calc(var(--top) + var(--row)); }
+    .phrase:nth-of-type(3) { --b: var(--top); }
+
+    .credits { --x: 5; align-self: end; }
+  }
+
+  /* 09 Edges: no photos. The words push to both sides of the page,
+     and the small text starts level with them. At this size "beside" starts on
+     column 7 and ends on the margin. */
+  .page[data-layout="edges"] {
+    --d: 16cqi;
+    --tall-letters: calc(var(--d) * 0.72);
+    --middle: calc((var(--page) - var(--tall-letters)) / 2);
+
+    .word:nth-of-type(2) {
+      --y: var(--middle);
+      justify-self: end;
+      margin-inline-end: -0.02em;
+    }
+    .word:nth-of-type(3) { align-self: end; }
+
+    .lead { --y: var(--middle); --measure: var(--four); }
+    .credits { --x: 4; --y: var(--middle); }
+
+    .phrase { --x: 10; }
+    .phrase:nth-of-type(1) { --y: calc(var(--page) - var(--tall-letters)); }
+    .phrase:nth-of-type(2) { --y: calc(var(--page) - var(--tall-letters) + var(--row)); }
+    .phrase:nth-of-type(3) { --y: calc(var(--page) - var(--tall-letters) + var(--row) * 2); }
+
+    .photo { --show: 0; align-self: end; }
+    .photo:nth-child(2) { --x: 7; }
+    .photo:nth-child(3) { --x: 10; }
+  }
+
+  /* 10 Ledge: the words stand on the photos.
+     "beside" starts where one photo ends and the next begins. */
+  .page[data-layout="ledge"] {
+    --d: 7.6cqi;
+    /* Room for one line of credits below the photos */
+    --foot: 2.4cqi;
+    --ledge: calc(var(--foot) + (var(--step) * 6 - var(--gap)) / 1.5 + 1cqi);
+
+    .photo { --w: 6; --b: var(--foot); align-self: end; }
+    .photo:nth-child(1) { --w: 3; --show: 0; }
+    .photo:nth-child(3) { --x: 7; }
+
+    .word { --b: var(--ledge); align-self: end; }
+    .word:nth-of-type(2) { --x: 7; --w: 6; --b: calc(var(--ledge) + var(--line)); }
+    .word:nth-of-type(3) { justify-self: end; margin-inline-end: -0.012em; }
+
+    .lead { --measure: var(--four); }
+    .phrase { --x: 4; }
+    .phrase:nth-of-type(2) { --y: var(--row); }
+    .phrase:nth-of-type(3) { --y: calc(var(--row) * 2); }
+
+    .credits { --w: 12; align-self: end; max-inline-size: none; }
+  }
+
+  /* 11 Between: two photos end level with the tall one,
+     and the sentence sits in the gap between them */
+  .page[data-layout="between"] {
+    --d: 9.3cqi;
+    --tall: calc(var(--w4) * 1.5);
+    --top: calc(var(--page) - var(--tall));
+    --gap-text: calc(var(--top) + var(--tall) / 2);
+
+    .photo { --x: 6; align-self: end; }
+    .photo:nth-child(1) { --x: 9; --w: 4; }
+    .photo:nth-child(2) { --y: var(--top); align-self: start; }
+
+    .word { align-self: end; }
+    .word:nth-of-type(1) { --b: calc(var(--line) * 2); }
+    .word:nth-of-type(2) { --b: var(--line); }
+
+    .lead { --y: var(--top); --measure: var(--four); }
+    .credits { --x: 4; --y: var(--top); }
+
+    .phrase { --x: 6; }
+    .phrase:nth-of-type(1) { --y: calc(var(--gap-text) - var(--row) * 1.5); }
+    .phrase:nth-of-type(2) { --y: calc(var(--gap-text) - var(--row) * 0.5); }
+    .phrase:nth-of-type(3) { --y: calc(var(--gap-text) + var(--row) * 0.5); }
+  }
+
+  /* 12 Skyline: three sizes stand on one line and fill all 12 columns.
+     Each small text starts on the left edge of a photo. */
+  .page[data-layout="skyline"] {
+    --d: 8.8cqi;
+
+    .photo { align-self: end; }
+    .photo:nth-child(1) { --w: 2; }
+    .photo:nth-child(2) { --x: 3; --w: 6; }
+    .photo:nth-child(3) { --x: 9; --w: 4; }
+
+    .headline {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      align-self: start;
+      display: flex;
+      justify-content: space-between;
+      margin-block-start: calc(8.4cqi - var(--d) * 0.095);
+      font-size: var(--d);
+    }
+    .word { margin-block: 0; }
+    .word:nth-of-type(3) { margin-inline-end: -0.017em; }
+
+    .credits { --w: 2; }
+    .lead { --x: 3; }
+    .phrase { --x: 9; }
+    .phrase:nth-of-type(2) { --y: var(--row); }
+    .phrase:nth-of-type(3) { --y: calc(var(--row) * 2); }
+  }
+
+  /* 13 Pairs: every part of the headline stands beside its own photo.
+     The train, the road beside it, and the sea step down to the corner. */
+  .page[data-layout="pairs"] {
+    --d: 7.3cqi;
+    --tall-letters: calc(var(--d) * 0.72);
+    /* Tall photo in two columns, wide photos in three */
+    --tall: calc((var(--step) * 2 - var(--gap)) * 1.5);
+    --wide: calc(var(--w3) / 1.5);
+    --street: calc(var(--page) - var(--wide) * 2 - var(--gap));
+
+    .photo:nth-child(1) { --w: 2; }
+    .photo:nth-child(2) { --x: 7; --y: var(--street); }
+    .photo:nth-child(3) { --x: 10; align-self: end; }
+
+    .word:nth-of-type(1) { --x: 3; --w: 10; }
+    .word:nth-of-type(2) {
+      --x: 4;
+      --w: 9;
+      --y: calc(var(--street) + var(--wide) - var(--tall-letters));
+    }
+    .word:nth-of-type(3) { --x: 7; --w: 6; align-self: end; }
+
+    .lead { --x: 3; --y: calc(var(--tall) - var(--row) * 2 - 0.727em); }
+    .phrase { --x: 10; }
+    .phrase:nth-of-type(1) { --y: var(--street); }
+    .phrase:nth-of-type(2) { --y: calc(var(--street) + var(--row)); }
+    .phrase:nth-of-type(3) { --y: calc(var(--street) + var(--row) * 2); }
+
+    .credits { align-self: end; }
+  }
+}
+
+/* Smallest stage: the text is larger next to the page, so it gets more room */
+@media (min-width: 48rem) and (max-width: 60rem) {
+  .name {
+    display: none;
+  }
+
+  .page[data-layout="staggered"] {
+    .lead { --measure: var(--three); }
+    .photo:nth-child(2) { --show: 0; }
+  }
+
+  .page[data-layout="cover"] {
+    --d: 12.2cqi;
+    --after: 6.1em;
+
+    .lead { --measure: var(--four); }
+  }
+
+  .page[data-layout="corners"] {
+    --after: calc(var(--horizon) + 6.3em);
+
+    .lead { --measure: var(--four); }
+  }
+  .page[data-layout="edges"] .credits,
+  .page[data-layout="ledge"] .phrase { --x: 5; }
+
+  .page[data-layout="between"] .credits {
+    --x: 1;
+    --y: calc(var(--top) + var(--row) * 5);
+  }
+}

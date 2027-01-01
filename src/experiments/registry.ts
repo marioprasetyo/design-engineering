@@ -1,5 +1,8 @@
 // Auto-maintained by scripts/new-day.mjs
 import type { ExperimentEntry } from "./types";
+import Day006EditorialLayout from "./006-editorial-layout";
+import Day006EditorialLayoutThumbnail from "./006-editorial-layout/thumbnail";
+import { meta as Day006EditorialLayoutMeta } from "./006-editorial-layout/meta";
 import Day005NewYearComposer from "./005-new-year-composer";
 import Day005NewYearComposerThumbnail from "./005-new-year-composer/thumbnail";
 import { meta as Day005NewYearComposerMeta } from "./005-new-year-composer/meta";
@@ -17,6 +20,11 @@ import Day001NestedRadiusLabThumbnail from "./001-nested-radius-lab/thumbnail";
 import { meta as Day001NestedRadiusLabMeta } from "./001-nested-radius-lab/meta";
 
 export const experiments: ExperimentEntry[] = [
+  {
+    meta: Day006EditorialLayoutMeta,
+    Component: Day006EditorialLayout,
+    Thumbnail: Day006EditorialLayoutThumbnail,
+  },
   {
     meta: Day005NewYearComposerMeta,
     Component: Day005NewYearComposer,

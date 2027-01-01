@@ -28,3 +28,9 @@ recordings/
 !public/videos/*.mp4
 .vercel
 .env*
+
+# design references: third-party pictures, local study only
+references/**/*.jpg
+references/**/*.jpeg
+references/**/*.png
+references/**/*.webp
