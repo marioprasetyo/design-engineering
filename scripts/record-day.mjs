@@ -4,9 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
+// Set CHROME_PATH and FFMPEG_PATH on a computer that isn't a Mac
 const CHROME_PATH =
+  process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const FFMPEG_PATH = "/opt/homebrew/bin/ffmpeg";
+const FFMPEG_PATH = process.env.FFMPEG_PATH || "/opt/homebrew/bin/ffmpeg";
 const BASE_URL = process.env.LAB_URL || "http://localhost:3000";
 
 function parseArgs(argv) {
@@ -635,14 +637,14 @@ async function main() {
     document.head.appendChild(style);
   }, theme);
 
-  // Enable 0.25x slow-mo (M) for non-manual-clock experiments, and Clean Capture Mode (C)
+  // Enable 0.25x slow-mo (Alt+M) for non-manual-clock experiments, and Clean Capture Mode (Alt+C)
   const useManualClock = await page.evaluate(
     () => typeof window.__stepStudioFrame === "function"
   );
   if (!useManualClock) {
-    await page.keyboard.press("m");
+    await page.keyboard.press("Alt+KeyM");
   }
-  await page.keyboard.press("c");
+  await page.keyboard.press("Alt+KeyC");
   await page.waitForTimeout(300);
 
   if (useManualClock) {

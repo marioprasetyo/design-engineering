@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { experiments } from "@/experiments/registry";
 import {
   CATEGORY_LABELS,
@@ -25,8 +25,41 @@ function useIsDarkTheme() {
   return isDark;
 }
 
+function PreviewVideo({ src, paused }: { src: string; paused: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (paused) video.pause();
+    else video.play().catch(() => {});
+  }, [paused]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      autoPlay={!paused}
+      loop
+      muted
+      playsInline
+      preload="metadata"
+      className="h-full w-full object-cover"
+    />
+  );
+}
+
 export function GalleryClient() {
   const isDark = useIsDarkTheme();
+  const [paused, setPaused] = useState(false);
+
+  // Previews loop, so they start paused for anyone who asked for less motion
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPaused(true);
+    }
+  }, []);
+
   const [selectedCategory, setSelectedCategory] = useState<
     "all" | ExperimentCategory
   >("all");
@@ -75,6 +108,27 @@ export function GalleryClient() {
               {CATEGORY_LABELS[cat]}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setPaused((v) => !v)}
+            aria-label={paused ? "Play previews" : "Pause previews"}
+            title={paused ? "Play previews" : "Pause previews"}
+            className="craft-ghost hit-expand ms-auto inline-flex h-8 w-8 items-center justify-center rounded-[7px]"
+          >
+            {paused ? (
+              <Play
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+              />
+            ) : (
+              <Pause
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+              />
+            )}
+          </button>
         </div>
       )}
 
@@ -126,15 +180,10 @@ export function GalleryClient() {
                     }`}
                   >
                     {videoSrc ? (
-                      <video
+                      <PreviewVideo
                         key={videoSrc}
                         src={videoSrc}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        preload="metadata"
-                        className="h-full w-full object-cover"
+                        paused={paused}
                       />
                     ) : Thumbnail ? (
                       <Thumbnail />

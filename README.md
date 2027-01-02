@@ -38,8 +38,8 @@ pnpm sync-skills
 
 | Key | Action |
 | :--- | :--- |
-| `C` | Toggle Clean Capture Mode (`16:9`) |
-| `M` | Toggle `0.25×` Slow-Mo QA Mode |
+| `Alt+C` | Toggle Clean Capture Mode (`16:9`) |
+| `Alt+M` | Toggle `0.25×` Slow-Mo QA Mode |
 | `R` | Reset take |
 | `B` | Cycle backdrop (`Light` / `Paper` / `Dark` / `Grid`) |
 | `S` | Toggle stage dimension badge |

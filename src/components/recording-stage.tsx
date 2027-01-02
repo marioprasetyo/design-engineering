@@ -118,18 +118,21 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
       ) {
         return;
       }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey) return;
 
-      const key = e.key.toLowerCase();
-      if (key === "c") {
-        setCleanMode((v) => !v);
-      } else if (key === "escape" && cleanMode) {
+      if (e.key === "Escape" && cleanMode) {
         setCleanMode(false);
-      } else if (key === "m") {
-        setSlowMo((v) => !v);
-      } else if (key === "g") {
-        setShowGrid((v) => !v);
+        return;
       }
+
+      // Alt is required: single letters would fire by accident for people who
+      // use voice control (WCAG 2.1.4). `code` ignores the symbols Alt types.
+      if (!e.altKey) return;
+      if (e.code === "KeyC") setCleanMode((v) => !v);
+      else if (e.code === "KeyM") setSlowMo((v) => !v);
+      else if (e.code === "KeyG") setShowGrid((v) => !v);
+      else return;
+      e.preventDefault();
     }
 
     window.addEventListener("keydown", onKeyDown);
@@ -263,6 +266,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 aria-pressed={showGrid}
                 onClick={() => setShowGrid((v) => !v)}
                 aria-label="Toggle stage dot grid"
+                aria-keyshortcuts="Alt+G"
                 title="Toggle dot grid"
                 className={`craft-ghost hit-expand inline-flex h-7 w-7 items-center justify-center rounded-[7px] ${
                   showGrid
@@ -284,6 +288,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 aria-label={
                   slowMo ? "0.25× slow motion" : "1× playback speed"
                 }
+                aria-keyshortcuts="Alt+M"
                 title="Toggle 0.25× slow motion"
                 className={`craft-ghost hit-expand inline-flex h-7 items-center rounded-[7px] px-2 font-mono text-[0.75rem] leading-none tabular-nums whitespace-nowrap ${
                   slowMo
@@ -300,6 +305,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
                 type="button"
                 onClick={() => setCleanMode(true)}
                 aria-label="Enter clean capture view"
+                aria-keyshortcuts="Alt+C"
                 title="Clean capture view"
                 className="craft-ghost hit-expand inline-flex h-7 w-7 items-center justify-center rounded-[7px]"
               >
@@ -383,7 +389,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
               style={stageStyle}
               data-slow-mo={slowMo ? "true" : undefined}
               aria-label="16:9 interactive recording stage"
-              className={`relative flex w-full items-center justify-center overflow-hidden shadow-[var(--ring-inner)] md:aspect-video ${
+              className={`relative grid w-full place-items-center overflow-clip shadow-[var(--ring-inner)] md:aspect-video ${
                 cleanMode ? "rounded-[16px]" : "rounded-[13px]"
               } ${showGrid ? "studio-dot-grid" : "bg-[var(--color-bg-stage)]"}`}
             >
@@ -401,7 +407,7 @@ export function RecordingStage({ meta, skillMarkdown }: RecordingStageProps) {
               <StudioContext.Provider value={{ timeScale, slowMo }}>
                 <MotionConfig reducedMotion="user">
                   <div
-                    className={`flex h-full w-full items-center justify-center p-4 sm:p-10 ${
+                    className={`flex w-full items-center justify-center self-stretch p-4 sm:p-10 ${
                       slowMo ? "pt-12 md:pt-10" : ""
                     }`}
                   >
