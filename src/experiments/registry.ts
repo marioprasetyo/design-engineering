@@ -1,5 +1,8 @@
 // Auto-maintained by scripts/new-day.mjs
 import type { ExperimentEntry } from "./types";
+import Day007KillAiSlop from "./007-kill-ai-slop";
+import Day007KillAiSlopThumbnail from "./007-kill-ai-slop/thumbnail";
+import { meta as Day007KillAiSlopMeta } from "./007-kill-ai-slop/meta";
 import Day006EditorialLayout from "./006-editorial-layout";
 import Day006EditorialLayoutThumbnail from "./006-editorial-layout/thumbnail";
 import { meta as Day006EditorialLayoutMeta } from "./006-editorial-layout/meta";
@@ -20,6 +23,11 @@ import Day001NestedRadiusLabThumbnail from "./001-nested-radius-lab/thumbnail";
 import { meta as Day001NestedRadiusLabMeta } from "./001-nested-radius-lab/meta";
 
 export const experiments: ExperimentEntry[] = [
+  {
+    meta: Day007KillAiSlopMeta,
+    Component: Day007KillAiSlop,
+    Thumbnail: Day007KillAiSlopThumbnail,
+  },
   {
     meta: Day006EditorialLayoutMeta,
     Component: Day006EditorialLayout,

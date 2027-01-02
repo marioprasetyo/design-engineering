@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernpost pricing</title>
+<style>
+:root {
+  color-scheme: light;
+  --blue: #2f6fe4; --ink: #101012; --white: #fff;
+  --page: #e4e7ec; --card: #fbfcfe; --text: var(--ink); --quiet: #55585d; --line: #dcdfe4;
+  --track: #d3d7de; --empty: #e3e6eb; --link: #15469f; --solid: var(--ink); --on-solid: #fff; --solid-hover: #35373b;
+}
+.dark {
+  color-scheme: dark;
+  --page: #0c0c0e; --card: #222327; --text: #eceef2; --quiet: #a9acb2; --line: #36383d;
+  --track: #26272b; --empty: #34363b; --link: #82adfa; --solid: #eceef2; --on-solid: var(--ink); --solid-hover: #fff;
+}
+.pick { --card: var(--blue); --text: #fff; --quiet: #fff; --line: #6f9bee; --empty: #4a82ea; --solid: #fff; --on-solid: var(--ink); --solid-hover: #e3ecfd; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--page); color: var(--text); font: 400 15px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 1280px; min-height: 100vh; margin: auto; padding: 48px; display: grid; gap: 32px; align-content: center; }
+.top { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+h1 { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -.035em; margin-left: -2px; }
+.lead { margin-top: 12px; color: var(--quiet); }
+
+.billing-choice { display: flex; align-items: center; gap: 16px; border: 0; color: var(--quiet); }
+.switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: var(--track); }
+.switch::before { content: ""; position: absolute; inset: 4px 50% 4px 4px; border-radius: 8px; background: var(--solid); transition: transform .3s cubic-bezier(.6, 0, .12, 1); }
+.switch:has(#monthly:checked)::before { transform: translateX(100%); }
+.switch label { position: relative; display: grid; place-items: center; min-height: 40px; padding: 0 20px; border-radius: 8px; color: var(--text); font-weight: 500; cursor: pointer; transition: color .2s; }
+.switch label:has(:checked) { color: var(--on-solid); }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); gap: 0 12px; }
+.plan { display: grid; grid-template-rows: subgrid; grid-row: span 6; padding: 24px; border-radius: 16px; background: var(--card); color: var(--text); }
+h2 { display: flex; justify-content: space-between; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -.01em; }
+h2 span { font-size: 15px; letter-spacing: 0; }
+.price { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 0 -3px; font-size: 56px; line-height: 56px; font-weight: 500; letter-spacing: -.04em; }
+.price small { font-size: 15px; line-height: 24px; font-weight: 400; letter-spacing: 0; color: var(--quiet); }
+.billing { margin-top: 4px; color: var(--quiet); }
+.swap { display: inline-grid; } .swap > * { grid-area: 1 / 1; }
+.y { animation: in .2s ease-out; } .m { visibility: hidden; }
+main:has(#monthly:checked) .y { visibility: hidden; animation: none; }
+main:has(#monthly:checked) .m { visibility: visible; animation: in .2s ease-out; }
+@keyframes in { from { opacity: 0; } }
+
+button { min-height: 48px; margin: 20px 0 24px; border: 0; border-radius: 12px; background: var(--solid); color: var(--on-solid); font: inherit; font-weight: 500; cursor: pointer; transition: background-color .15s, scale .15s ease-out; }
+button:hover { background: var(--solid-hover); }
+button:active { scale: .98; }
+.plan:not(.pick) button { background: var(--empty); color: var(--text); }
+.plan:not(.pick) button:hover { background: var(--track); }
+.dark .plan:not(.pick) button:hover { background: #44464c; }
+:is(button, a):focus-visible, .switch label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* Readers as squares: 1, 10 and 100 of them, filled column by column from the left */
+.squares { display: block; overflow: visible; width: 100%; height: auto; }
+.squares .off { fill: var(--empty); } .squares .on { fill: var(--text); }
+.readers { margin-top: 16px; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -.01em; }
+.gets { list-style: none; }
+.plan > div > .gets { margin-top: 12px; }
+.gets li { display: flex; gap: 12px; align-items: center; min-height: 32px; }
+.gets svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.foot { display: flex; justify-content: space-between; gap: 8px 24px; color: var(--quiet); }
+.key { display: flex; align-items: center; gap: 8px; }
+.key i { width: 13px; height: 13px; border-radius: 2px; background: var(--text); }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; border-radius: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 960px) {
+  main { max-width: 520px; padding: 40px 16px; gap: 24px; align-content: start; }
+  .top, .foot { flex-direction: column; align-items: start; }
+  h1 { font-size: 40px; line-height: 40px; }
+  .billing-choice { flex-wrap: wrap; gap: 8px 16px; }
+  .plans { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; }
+  .plan { grid-template-rows: none; grid-row: auto; }
+}
+@media (forced-colors: active) { .plan, button { border: 1px solid; } .switch label:has(:checked) { outline: 3px solid Highlight; } .squares .on { fill: CanvasText; } .squares .off { fill: Canvas; stroke: GrayText; } .key i { forced-color-adjust: none; background: CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .switch::before, button { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="mail"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 8 9 6 9-6"/></g>
+  <g id="footer"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15h16"/></g>
+  <g id="globe"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></g>
+  <g id="clean"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/></g>
+  <g id="plus"><path d="M12 5v14M5 12h14"/></g>
+  <g id="team"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M19 15.500c2 .8 3 2.700 3 5.500"/></g>
+  <g id="paid"><rect x="2.500" y="5" width="19" height="14" rx="2"/><path d="M2.500 10h19M6 15h4"/></g>
+</defs></svg>
+<main>
+  <header class="top">
+    <div><h1>Fernpost pricing</h1><p class="lead">Try Writer or Newsroom free for 14 days, no card needed.</p></div>
+    <fieldset class="billing-choice">
+      <legend class="sr">Billing</legend>
+      <span>Save 20% with yearly</span>
+      <div class="switch">
+        <label><input type="radio" name="billing" id="yearly" checked><span>Yearly</span></label>
+        <label><input type="radio" name="billing" id="monthly"><span>Monthly</span></label>
+      </div>
+    </fieldset>
+  </header>
+
+  <section class="plans" aria-label="Plans">
+    <article class="plan" aria-labelledby="starter">
+      <h2 id="starter">Starter</h2>
+      <p class="price">$0 <small>/ month</small></p>
+      <p class="billing">Free for good</p>
+      <button type="button" aria-describedby="starter">Get started</button>
+      <svg class="squares" data-on="1" aria-hidden="true"></svg>
+      <div><p class="readers">Up to 500 readers</p>
+      <ul class="gets">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mail"/></svg>4 letters a month</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#footer"/></svg>Fernpost footer on every letter</li>
+      </ul></div>
+    </article>
+    <article class="plan pick" aria-labelledby="writer">
+      <h2 id="writer">Writer <span>Most popular</span></h2>
+      <p class="price"><span class="swap"><span class="y">$12</span><span class="m">$15</span></span> <small>/ month</small></p>
+      <p class="billing"><span class="swap"><span class="y">$144 billed yearly, or $15 month to month</span><span class="m">Billed month to month, or $144 yearly</span></span></p>
+      <button type="button" aria-describedby="writer">Start free trial</button>
+      <svg class="squares" data-on="10" aria-hidden="true"></svg>
+      <div><p class="readers">Up to 5,000 readers</p>
+      <ul class="gets">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mail"/></svg>Unlimited letters</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#clean"/></svg>No Fernpost footer</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#globe"/></svg>Your own domain</li>
+      </ul></div>
+    </article>
+    <article class="plan" aria-labelledby="newsroom">
+      <h2 id="newsroom">Newsroom</h2>
+      <p class="price"><span class="swap"><span class="y">$48</span><span class="m">$60</span></span> <small>/ month</small></p>
+      <p class="billing"><span class="swap"><span class="y">$576 billed yearly, or $60 month to month</span><span class="m">Billed month to month, or $576 yearly</span></span></p>
+      <button type="button" aria-describedby="newsroom">Start free trial</button>
+      <svg class="squares" data-on="100" aria-hidden="true"></svg>
+      <div><p class="readers">Up to 50,000 readers</p>
+      <ul class="gets">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#plus"/></svg>Everything in Writer</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#team"/></svg>8 people on the team</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#paid"/></svg>Paid subscriptions, 2% fee</li>
+      </ul></div>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <p class="key"><i aria-hidden="true"></i>One square is 500 readers</p>
+    <p id="write">No hidden fees, ever. More than 50,000 readers? <a href="#write">Write to us</a></p>
+  </footer>
+</main>
+<script>
+  for (const svg of document.querySelectorAll(".squares")) {
+    svg.setAttribute("viewBox", "0 0 337 82");
+    svg.innerHTML = Array.from({ length: 100 }, (_, i) =>
+      `<rect class="${i < svg.dataset.on ? "on" : "off"}" x="${Math.floor(i / 5) * 17}" y="${(4 - i % 5) * 17}" width="14" height="14" rx="2"/>`).join("");
+  }
+</script>
+</body>
+</html>

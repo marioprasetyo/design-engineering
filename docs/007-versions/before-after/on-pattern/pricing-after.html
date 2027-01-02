@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernpost pricing</title>
+<style>
+/* Two families, both grown from the brand blue #2f6fe4 (hue 261). Every step is used for one job. */
+:root {
+  color-scheme: light;
+  --p-400: #5b92f6; --p-500: #2f6fe4; --p-600: #1f59c1; --p-700: #15469f; --p-200: #bed5fe; --p-900: #102957;
+  --n-0: #f8fafe; --n-50: #f0f2f5; --n-100: #e9ebef; --n-200: #dfe1e5; --n-300: #d1d3d6; --n-400: #acaeb1;
+  --n-500: #a0a1a5; --n-600: #5c5e60; --n-700: #38393b; --n-800: #242527; --n-900: #19191b; --n-950: #101012;
+
+  --page: var(--n-100); --card: var(--n-50); --picked: var(--n-0);
+  --line: var(--n-200); --control: var(--n-300); --control-hover: var(--n-400);
+  --text: var(--n-950); --quiet: var(--n-600); --link: var(--p-700); --ring: var(--p-500);
+  --action: var(--p-500); --action-hover: var(--p-600); --action-down: var(--p-700);
+  --ground: var(--picked); --mark: var(--n-400); --accent: var(--p-500); --soft: var(--p-200); /* for materials.js */
+}
+.dark {
+  color-scheme: dark;
+  --page: var(--n-950); --card: var(--n-900); --picked: var(--n-800);
+  --line: var(--n-800); --control: var(--n-700); --control-hover: var(--n-600);
+  --text: var(--n-100); --quiet: var(--n-500); --link: var(--p-400); --ring: var(--p-400);
+  --mark: var(--n-600); --soft: var(--p-900);
+}
+.dark .pick { --line: var(--n-700); }
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--text); font: 400 14px/20px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 1280px; min-height: 100vh; margin: auto; padding: 56px 62px; display: grid; align-content: center; justify-items: center; }
+h1 { margin-top: -9px; font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -.03em; text-align: center; text-wrap: balance; }
+.lead { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--quiet); text-align: center; text-wrap: balance; }
+
+/* Yearly or monthly */
+.switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 24px 0 40px; padding: 0; border: 0; border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--control); }
+.switch::before { content: ""; position: absolute; inset: 0 50% 0 0; border: 1px solid var(--text); border-radius: 8px; background: var(--picked); transition: transform .3s cubic-bezier(.6, 0, .12, 1); }
+.switch:has(#monthly:checked)::before { transform: translateX(100%); }
+.switch label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; color: var(--quiet); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.switch label:hover, .switch label:has(:checked) { color: var(--text); }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.save { color: var(--link); }
+
+/* Plans: every line of every plan sits on the same row of one grid */
+.plans { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); gap: 0 8px; }
+.plan { position: relative; isolation: isolate; display: grid; grid-template-rows: subgrid; grid-row: span 5; padding: 24px; border-radius: 8px; background: var(--card); }
+.pick { overflow: hidden; background: var(--picked); }
+h2 { display: flex; align-items: baseline; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 500; }
+.popular { font-size: 14px; line-height: 20px; color: var(--link); }
+.price { display: flex; align-items: baseline; gap: 8px; height: 48px; margin: 16px 0 0 -2px; font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -.03em; }
+.price small { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: var(--quiet); }
+.billing { margin-top: 4px; color: var(--quiet); text-wrap: balance; }
+.swap { display: inline-grid; }
+.swap > * { grid-area: 1 / 1; }
+.y { animation: in .2s ease-out; }
+.m { visibility: hidden; }
+main:has(#monthly:checked) .y { visibility: hidden; animation: none; }
+main:has(#monthly:checked) .m { visibility: visible; animation: in .2s ease-out; }
+@keyframes in { from { opacity: 0; } }
+
+button { min-height: 44px; margin: 24px 0 16px; padding: 0 16px; border: 1px solid var(--control); border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-weight: 500; cursor: pointer; transition: background-color .15s, border-color .15s; }
+button:hover { border-color: var(--control-hover); background: var(--picked); }
+button:active { background: var(--line); }
+.main { border-color: transparent; background: var(--action); color: #fff; }
+.main:hover { border-color: transparent; background: var(--action-hover); }
+.main:active { background: var(--action-down); }
+button:focus-visible, a:focus-visible, .switch label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+dl { align-self: start; }
+dl div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0 5px; border-top: 1px solid var(--line); }
+dl div:last-child { padding-bottom: 0; }
+dt { color: var(--quiet); }
+dd { text-align: right; font-variant-numeric: tabular-nums; }
+.none { color: var(--quiet); }
+
+.foot { margin-top: 40px; color: var(--quiet); text-align: center; text-wrap: balance; }
+a { border-radius: 2px; white-space: nowrap; color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The one decoration: a little printing ink in the free corner of the recommended plan, always clear of the words */
+.ink { position: absolute; z-index: -1; top: 0; right: 0; width: min(208px, 100% - 180px); height: 116px; pointer-events: none; transform: scaleY(-1); }
+
+@media (max-width: 1099px) { main { padding: 40px 24px; } .plan { padding: 16px; } }
+@media (max-width: 919px) {
+  main { max-width: 480px; padding: 40px 16px; align-content: start; }
+  .plans { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 8px; }
+  .plan { grid-template-rows: none; grid-row: auto; }
+  h1 { font-size: 40px; line-height: 44px; }
+}
+@media (prefers-contrast: more) { :root { --control: var(--n-600); --line: var(--n-400); } .dark { --control: var(--n-500); --line: var(--n-600); } }
+@media (forced-colors: active), (prefers-contrast: more) { .ink { display: none; } .pick { outline: 2px solid; } }
+@media (forced-colors: active) { .plan { border: 1px solid; } .switch::before { border: 3px solid Highlight; } }
+@media (prefers-reduced-motion: reduce) { .switch::before, button { transition: none; } }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Fernpost pricing</h1>
+    <p class="lead">Try Writer or Newsroom free for 14 days, no card needed.</p>
+
+    <fieldset class="switch">
+      <legend class="sr">Billing</legend>
+      <label><input type="radio" name="billing" id="yearly" checked><span>Yearly, <span class="save">save 20%</span></span></label>
+      <label><input type="radio" name="billing" id="monthly"><span>Monthly</span></label>
+    </fieldset>
+
+    <section class="plans" aria-label="Plans">
+      <article class="plan" aria-labelledby="starter">
+        <h2 id="starter">Starter</h2>
+        <p class="price">$0 <small>/ month</small></p>
+        <p class="billing">Free for good</p>
+        <button type="button" aria-describedby="starter">Get started</button>
+        <dl>
+          <div><dt>Readers</dt><dd>500</dd></div>
+          <div><dt>Letters</dt><dd>4 a month</dd></div>
+          <div><dt>Fernpost footer</dt><dd>On every letter</dd></div>
+          <div><dt>Your own domain</dt><dd class="none"><span aria-hidden="true">–</span><span class="sr">Not included</span></dd></div>
+          <div><dt>People on the team</dt><dd class="none"><span aria-hidden="true">–</span><span class="sr">Not included</span></dd></div>
+          <div><dt>Paid subscriptions</dt><dd class="none"><span aria-hidden="true">–</span><span class="sr">Not included</span></dd></div>
+        </dl>
+      </article>
+      <article class="plan pick" aria-labelledby="writer">
+        <canvas class="ink" aria-hidden="true"></canvas>
+        <h2 id="writer">Writer <span class="popular">Most popular</span></h2>
+        <p class="price"><span class="swap"><span class="y">$12</span><span class="m">$15</span></span> <small>/ month</small></p>
+        <p class="billing"><span class="swap"><span class="y">$144 billed yearly, or $15 month to month</span><span class="m">Billed month to month, or $144 yearly</span></span></p>
+        <button type="button" class="main" aria-describedby="writer">Start free trial</button>
+        <dl>
+          <div><dt>Readers</dt><dd>5,000</dd></div>
+          <div><dt>Letters</dt><dd>Unlimited</dd></div>
+          <div><dt>Fernpost footer</dt><dd>None</dd></div>
+          <div><dt>Your own domain</dt><dd>Included</dd></div>
+          <div><dt>People on the team</dt><dd class="none"><span aria-hidden="true">–</span><span class="sr">Not included</span></dd></div>
+          <div><dt>Paid subscriptions</dt><dd class="none"><span aria-hidden="true">–</span><span class="sr">Not included</span></dd></div>
+        </dl>
+      </article>
+      <article class="plan" aria-labelledby="newsroom">
+        <h2 id="newsroom">Newsroom</h2>
+        <p class="price"><span class="swap"><span class="y">$48</span><span class="m">$60</span></span> <small>/ month</small></p>
+        <p class="billing"><span class="swap"><span class="y">$576 billed yearly, or $60 month to month</span><span class="m">Billed month to month, or $576 yearly</span></span></p>
+        <button type="button" aria-describedby="newsroom">Start free trial</button>
+        <dl>
+          <div><dt>Readers</dt><dd>50,000</dd></div>
+          <div><dt>Letters</dt><dd>Unlimited</dd></div>
+          <div><dt>Fernpost footer</dt><dd>None</dd></div>
+          <div><dt>Your own domain</dt><dd>Included</dd></div>
+          <div><dt>People on the team</dt><dd>8</dd></div>
+          <div><dt>Paid subscriptions</dt><dd>2% fee</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <p class="foot" id="write">No hidden fees, ever. More than 50,000 readers? <a href="#write">Write to us</a> and we'll work out a price.</p>
+  </main>
+  <script type="module">
+    import { material } from "./materials.js";
+    material(document.querySelector(".ink"), { look: "grain" });
+  </script>
+</body>
+</html>

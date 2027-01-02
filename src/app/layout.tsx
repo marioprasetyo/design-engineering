@@ -19,12 +19,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        {/* Switzer, for the headlines of 006. Its licence allows use on a site but
+        {/* Switzer, for the headlines of 006 and the clean screen of 007. Its licence allows use on a site but
             not sharing the files in a public repo, so it loads from Fontshare. */}
         <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=switzer@500&display=swap"
+          href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap"
         />
       </head>
       <body className="min-h-dvh antialiased">{children}</body>

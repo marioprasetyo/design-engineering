@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fernpost pricing</title><style>
+@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=block");
+:root{--gray:#eaebed;--white:#fafbfc;--card:#f1f2f4;--press:#dfe1e4;--line:#d9dbdf;--mark:#abaeb3;--ink:#101113;--quiet:#5b5e63;--blue:#2f6fe4;--soft:#bfd3f8;--words:#1b4fb3}
+.dark{--gray:#101113;--white:#191a1d;--card:#242529;--press:#323439;--line:#2c2e33;--mark:#5a5d63;--ink:#ecedf0;--quiet:#a1a4aa;--soft:#16336d;--words:#7ba6f7}
+*{box-sizing:border-box;margin:0;padding:0}body{font:400 16px/22px Switzer,Inter,sans-serif;color:var(--ink);background:var(--gray);-webkit-font-smoothing:antialiased;width:1280px;height:800px;overflow:hidden}
+b,h1,h2{font-weight:500;font-size:16px;line-height:22px}.q{color:var(--quiet)}.big{letter-spacing:-.045em;font-weight:400}ul{list-style:none}button{font:inherit;font-weight:500;height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ink);color:var(--gray)}button.g{background:var(--press);color:var(--ink)}
+canvas{display:block}.seg{display:flex;gap:16px}.seg b{border-bottom:1.5px solid var(--ink)}.row{display:flex;justify-content:space-between;gap:16px}section{display:none;width:1280px;height:800px;position:relative}
+a{color:var(--words)}
+/* A two sides */
+#a{grid-template-columns:780px 500px}#a .l{padding:40px;display:flex;flex-direction:column}#a .big{font-size:176px;line-height:160px;margin:16px 0 0 -8px}#a .r{background:var(--white);padding:40px;display:flex;flex-direction:column;gap:8px}#a .p{flex:1;background:var(--card);padding:20px 24px;display:grid;grid-template-columns:1fr auto;align-content:space-between}#a .p.on{background:var(--ink);color:var(--gray);--quiet:#b4b7bd}.dark #a .p.on{--quiet:#4a4d52}#a .bars{flex:1;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:end}#a .bars p{margin-top:12px}
+/* B open columns */
+#b .cols{position:absolute;inset:112px 40px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}#b .big{font-size:128px;line-height:120px;margin:8px 0 12px -6px}#b header{padding:40px 40px 0}#b .field{position:absolute;left:40px;right:40px;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;align-items:end}#b button{margin-top:20px}
+/* C one field */
+#c{padding:40px}#c .say{font-size:88px;line-height:92px;margin:48px 0 40px -4px}#c .say span{color:var(--quiet)}#c .ticks{position:relative;height:28px;margin-top:10px}#c .ticks p{position:absolute;white-space:nowrap}#c .cols{position:absolute;left:40px;right:40px;bottom:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}#c .cols .n{font-size:32px;line-height:36px;letter-spacing:-.03em}#c .cols div{display:grid;gap:4px;align-content:start}#c .cols button{justify-self:start;margin-top:16px}
+/* D dark side */
+#d{grid-template-columns:640px 640px}#d .l{position:relative;isolation:isolate;background:#101113;color:#f3f4f6;--quiet:#a1a4aa;padding:40px;display:flex;flex-direction:column}.dark #d .l{background:#08090a}#d .l canvas{position:absolute;left:0;bottom:0;z-index:-1}#d .big{font-size:232px;line-height:210px;margin:20px 0 20px -12px}#d .l button{background:#f3f4f6;color:#101113;align-self:flex-start;margin-top:24px}#d .r{background:var(--white);display:grid;grid-template-rows:auto 1fr 1fr;padding:40px;gap:0}#d .r article{border-top:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:200px 1fr;align-content:start}#d .r .n{font-size:88px;line-height:84px;margin-left:-4px}#d .r button{margin-top:20px}
+.pop{color:var(--words);margin-left:12px}.seg{align-self:start}
+#b .note{position:absolute;left:40px;bottom:72px}#b .field{bottom:40px}
+#c .say{margin:36px 0 32px -4px}#c .cols{bottom:88px}#c .cols .n{margin:4px 0}#c .end{position:absolute;left:40px;right:40px;bottom:32px}
+#d .r{grid-template-rows:auto 1fr 1fr auto;gap:8px}#d .r article{border:0;background:var(--card);padding:24px;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-content:stretch}#d .r article div{grid-column:1/-1}#d .r .n{font-size:128px;line-height:96px;margin:0 0 0 -6px;align-self:end}#d .r button{margin:0;align-self:end}#d .r>.row{margin-bottom:16px}#d .r>.q{margin-top:16px}
+</style></head><body>
+<section id="b"><header class="row"><h1>Fernpost pricing</h1><p class="seg"><span class="q">Save 20% with yearly</span><b>Yearly</b><span class="q">Monthly</span></p></header>
+<div class="cols"><div><p><b>Starter</b></p><p class="big">$0</p><p>500 readers, 4 letters a month</p><p>Fernpost footer on every letter</p><p class="q">Free for good</p><button class="g">Get started</button></div><div><p><b>Writer</b><span class="pop">Most popular</span></p><p class="big">$12</p><p>5,000 readers, unlimited letters</p><p>Your own domain, no Fernpost footer</p><p class="q">$144 billed yearly, or $15 month to month</p><button>Start free trial</button></div><div><p><b>Newsroom</b></p><p class="big">$48</p><p>50,000 readers, 8 people on the team</p><p>Everything in Writer, paid subscriptions, 2% fee</p><p class="q">$576 billed yearly, or $60 month to month</p><button class="g">Start free trial</button></div></div>
+<p class="q note">One square is 100 readers<br>14 days free, no card needed, no hidden fees<br>More than 50,000 readers? <a href="#">Write to us</a></p>
+<div class="field"><canvas data-n="5" data-c="25" data-s="11" data-g="4"></canvas><canvas data-n="50" data-c="25" data-s="11" data-g="4" data-on></canvas><canvas data-n="500" data-c="25" data-s="11" data-g="4"></canvas></div></section>
+
+<section id="c"><div class="row"><h1>Fernpost pricing</h1><p class="seg"><span class="q">Save 20% with yearly</span><b>Yearly</b><span class="q">Monthly</span></p></div>
+<p class="big say"><span>Up to</span> 5,000 readers<br><span>for</span> $12 <span>a month</span></p><canvas data-field="100"></canvas>
+<div class="ticks"><p class="q" style="left:0">500</p><p style="left:10%;transform:translateX(-100%);color:var(--words)">5,000</p><p class="q" style="right:0">50,000 readers</p></div>
+<div class="cols"><div><p><b>Starter</b></p><p class="n">$0</p><p>4 letters a month</p><p>Fernpost footer on every letter</p><p class="q">Free for good</p><button class="g">Get started</button></div><div><p><b>Writer</b><span class="pop">Most popular</span></p><p class="n">$12</p><p>Unlimited letters</p><p>Your own domain, no Fernpost footer</p><p class="q">$144 billed yearly, or $15 month to month</p><button>Start free trial</button></div><div><p><b>Newsroom</b></p><p class="n">$48</p><p>Everything in Writer, 8 people on the team</p><p>Paid subscriptions, 2% fee</p><p class="q">$576 billed yearly, or $60 month to month</p><button class="g">Start free trial</button></div></div>
+<div class="row end q"><p>14 days free, no card needed, no hidden fees</p><p>More than 50,000 readers? <a href="#">Write to us</a></p></div></section>
+
+<section id="d"><div class="l"><p class="row"><b>Writer</b><span class="q">Most popular</span></p><p class="big">$12</p><p>5,000 readers, unlimited letters</p><p>Your own domain, no Fernpost footer</p><p class="q">$144 billed yearly, or $15 month to month</p><button>Start free trial</button><canvas data-dawn></canvas></div>
+<div class="r"><div class="row"><h1>Fernpost pricing</h1><p class="seg"><span class="q">Save 20% with yearly</span><b>Yearly</b><span class="q">Monthly</span></p></div>
+<article><div><b>Starter</b><p>500 readers, 4 letters a month</p><p>Fernpost footer on every letter</p><p class="q">Free for good</p></div><p class="big n">$0</p><button class="g">Get started</button></article>
+<article><div><b>Newsroom</b><p>50,000 readers, 8 people on the team</p><p>Everything in Writer, paid subscriptions, 2% fee</p><p class="q">$576 billed yearly, or $60 month to month</p></div><p class="big n">$48</p><button class="g">Start free trial</button></article>
+<div class="q"><p>14 days free, no card needed, no hidden fees</p><p>More than 50,000 readers? <a href="#">Write to us</a></p></div></div></section>
+<script>
+const q=new URLSearchParams(location.search),d=q.get('d')||'b';if(q.get('t')==='dark')document.documentElement.classList.add('dark');document.getElementById(d).style.display=d==='d'?'grid':'block';
+const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),hash=(x,y)=>{const a=Math.sin(x*127.1+y*311.7)*43758.5453;return a-Math.floor(a)};
+const size=(c,w,h)=>{c.width=w*2;c.height=h*2;c.style.width=w+'px';c.style.height=h+'px';const g=c.getContext('2d');g.scale(2,2);return g};
+for(const c of document.querySelectorAll('#'+d+' canvas')){const o=c.dataset;
+ if(o.n){const n=+o.n,cols=+o.c,s=+o.s,p=s+ +o.g,rows=Math.ceil(n/cols),g=size(c,cols*p-o.g,rows*p-o.g);
+  for(let i=0;i<n;i++){const x=i%cols,y=rows-1-Math.floor(i/cols),low=1-(rows-1-y)/rows;g.fillStyle='on' in o?(hash(x,y)<.28?v('--soft'):v('--blue')):v('--mark');g.fillRect(x*p,y*p,s,s)}}
+ if(o.field){const p=12,s=9,g=size(c,1200,p*10-3);for(let x=0;x<100;x++)for(let y=0;y<10;y++){g.fillStyle=x<10?(hash(x,y)<.05+x*.03?v('--soft'):v('--blue')):v('--mark');g.globalAlpha=x<10?1:.45;g.fillRect(x*p,y*p,s,s)}}
+ if('dawn' in o){const p=11,s=8,W=640,H=330,g=size(c,W,H);const B=[[24,42,84],[32,70,160],[47,111,228],[134,172,244]];for(let x=0;x*p<W;x++)for(let y=0;y*p<H;y++){const l=1-(x+.5)*p/720-(y+.5)*p/250,h=hash(x+3,y+7);if(l<h*.55)continue;const k=Math.min(3,Math.floor((l-h*.3)*4.2));g.fillStyle=`rgb(${B[Math.max(0,k)]})`;g.fillRect(W-(x+1)*p+3,H-(y+1)*p+3,s,s)}}
+}
+</script></body></html>
