@@ -33,7 +33,7 @@ For the post there are before/after pictures of four made-up products: Oatbank (
 | Thumbnail | Updated with the orange pixel corner. The gallery shows the video, so it is only the fallback |
 | Page videos | New ones with the final look are in `docs/007-versions/new-videos`, but with a glitch. The page still uses the old ones. See step 3 |
 | Post text | Draft in `src/experiments/007-kill-ai-slop/post.md`. Doesn't mention the before/after pictures yet |
-| Full build | Not run. The type check passed |
+| Full build | Passes, tested on a fresh copy from GitHub on 3 January. Run it again after changes |
 | GitHub | On the branch `feat/007`. Not on `main`, not deployed. The repo is public |
 
 ## What to do next
