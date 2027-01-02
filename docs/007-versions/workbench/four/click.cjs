@@ -1,5 +1,5 @@
-const {chromium}=require('/Users/marioprasetyo/Documents/Design Engineering/node_modules/playwright-core');
-(async()=>{const b=await chromium.launch({channel:'chrome'});const o=async(s,w=1280,h=800)=>{const p=await b.newPage({viewport:{width:w,height:h}});await p.goto('file://'+__dirname+'/'+s+'.html');await p.waitForTimeout(300);return p};
+const {chromium}=require('playwright-core');
+(async()=>{const b=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'});const o=async(s,w=1280,h=800)=>{const p=await b.newPage({viewport:{width:w,height:h}});await p.goto('file://'+__dirname+'/'+s+'.html');await p.waitForTimeout(300);return p};
 await Promise.all([(async()=>{const p=await o('pricing');await p.click('button:text-is("Monthly")');console.log('pricing',await p.locator('.pr strong').allTextContents(),await p.locator('[data-m]').allTextContents())})(),
 (async()=>{const p=await o('travel');await p.click('text=Couchette');console.log('travel',await p.textContent('#w'),await p.textContent('#t'))})(),
 (async()=>{const p=await o('settings');await p.fill('#n','Ceramics at the Old Harbour');await p.fill('#k','14');await p.check('#c3');await p.screenshot({path:__dirname+'/typed.png'});console.log('settings',await p.textContent('#pn'),await p.locator('#pl li').allTextContents());await p.getByRole('button',{name:'Cancel',exact:true}).click();await p.waitForTimeout(50);console.log(await p.textContent('#pn'))})(),
