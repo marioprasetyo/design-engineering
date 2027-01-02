@@ -111,7 +111,7 @@ export default function OpticalButtonPaddingExperiment() {
                   className="pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center border-e border-[var(--color-guide-line)]/65 bg-[var(--color-guide-line)]/26"
                   style={{ width: `${iconSidePad}px`, transition: widthTransition }}
                 >
-                  <span className="font-mono text-[0.5625rem] font-medium tabular-nums text-white">
+                  <span className="font-mono text-[0.5625rem] font-medium tabular-nums text-[var(--color-accent-contrast)]">
                     {iconSidePad}
                   </span>
                 </span>
@@ -140,7 +140,7 @@ export default function OpticalButtonPaddingExperiment() {
                   className="pointer-events-none absolute inset-y-0 end-0 flex items-center justify-center border-s border-[var(--color-guide-line)]/65 bg-[var(--color-guide-line)]/26"
                   style={{ width: `${basePad}px` }}
                 >
-                  <span className="font-mono text-[0.5625rem] font-medium tabular-nums text-white">
+                  <span className="font-mono text-[0.5625rem] font-medium tabular-nums text-[var(--color-accent-contrast)]">
                     {basePad}
                   </span>
                 </span>

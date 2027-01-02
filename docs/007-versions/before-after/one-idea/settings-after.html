@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kilnroom studio settings</title>
+<!-- Kilnroom, booking software for pottery studios. Brand color #b4532a. -->
+<style>
+/* Two families. Neutral leans a touch toward the brand, primary is the brand itself at step 500. */
+:root {
+  --n0: oklch(.985 .003 80); --n100: oklch(.94 .005 80); --n200: oklch(.91 .005 80); --n300: oklch(.865 .005 80);
+  --n400: oklch(.75 .005 60); --n500: oklch(.71 .004 60); --n600: oklch(.48 .004 60); --n700: oklch(.345 .003 60);
+  --n800: oklch(.265 .002 60); --n900: oklch(.215 .002 60); --n950: oklch(.175 .002 60);
+  --p400: oklch(.67 .115 42); --p500: #b4532a; --p600: oklch(.49 .126 42); --p700: oklch(.42 .111 42);
+
+  /* Jobs */
+  --page: var(--n100); --side: var(--n100); --field: #fff;
+  --text: var(--n950); --small: var(--n600);
+  --line: var(--n300); --edge: var(--n300); --edge-hover: var(--n400); --box: var(--n600);
+  --hover: var(--n200); --current: var(--n950); --on-current: #fff; --side-hover: var(--n200);
+  --fill: var(--p500); --fill-hover: var(--p600); --fill-press: var(--p700); --focus: var(--p500); --icon: var(--p500);
+  --danger: oklch(.5 .19 24); --danger-hover: oklch(.44 .17 24); --error: oklch(.5 .19 24);
+  color-scheme: light;
+}
+.dark {
+  --page: var(--n950); --side: var(--n950); --field: var(--n800);
+  --text: var(--n100); --small: var(--n500);
+  --line: var(--n800); --edge: var(--n700); --edge-hover: oklch(.48 .004 60); --box: var(--n500);
+  --hover: var(--n800); --current: var(--n100); --on-current: var(--n950); --side-hover: var(--n800);
+  --focus: var(--p400); --icon: var(--p400); --error: oklch(.74 .13 22);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-padding: 24px 0 96px; } /* a field in focus never hides behind the bar */
+body { font: 400 15px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; color: var(--text); background: var(--page); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button, select, .option { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#closed:focus { outline: none; }
+
+.app { display: grid; grid-template-columns: 208px minmax(0, 1fr) 480px; min-height: 100dvh; }
+
+/* Navigation */
+.side { position: sticky; top: 0; height: 100dvh; padding: 40px 16px; background: var(--side); }
+.product { padding: 0 12px; font-size: 18px; line-height: 36px; font-weight: 500; letter-spacing: -.01em; }
+nav { display: grid; gap: 8px; margin-top: 32px; }
+nav button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: none; text-align: left; }
+nav button:hover { background: var(--side-hover); }
+nav button[aria-current] { background: var(--current); color: var(--on-current); font-weight: 500; }
+nav svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--small); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+nav button[aria-current] svg { stroke: currentColor; }
+
+/* One column for the form, the headings beside it */
+form { display: flex; flex-direction: column; min-height: 100dvh; }
+.page { flex: 1; display: grid; gap: 32px; align-content: start; width: 100%; max-width: 640px; margin: 0 auto; padding: 40px 32px 24px; }
+h1 { font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -.022em; }
+section { display: grid; gap: 16px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+h2 { font-size: 18px; line-height: 20px; font-weight: 500; letter-spacing: -.01em; }
+.stack { display: grid; gap: 16px; }
+
+/* Fields */
+.field { display: grid; gap: 4px; justify-items: start; }
+.field label, .option b { font-weight: 500; }
+.field input, .field select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background-color: var(--field); }
+.field input:hover, .field select:hover { border-color: var(--edge-hover); }
+.field input:focus-visible, .field select:focus-visible { border-color: var(--focus); outline: 1px solid var(--focus); outline-offset: 0; }
+.field [aria-invalid="true"] { border-color: var(--error); }
+.field .zone { width: 100%; } .field .count { font-variant-numeric: tabular-nums; }
+.pick { position: relative; max-width: 100%; }
+.pick select { appearance: none; padding-right: 36px; }
+.pick svg { position: absolute; right: 12px; top: 12px; width: 16px; height: 16px; fill: none; stroke: var(--small); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.error { color: var(--error); } .error:empty { display: none; }
+
+/* Options that wait for Save */
+.option { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; }
+.option span, .gray { color: var(--small); }
+.option b { display: block; margin-bottom: 2px; color: var(--text); }
+.option input { appearance: none; display: grid; place-items: center; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--box); border-radius: 5px; background: var(--field); cursor: pointer; }
+.option:hover input:not(:checked) { border-color: var(--text); }
+.option input:checked { border-color: var(--fill); background: var(--fill); }
+.option:hover input:checked { border-color: var(--fill-hover); background: var(--fill-hover); }
+.option input::after { content: ""; width: 5px; height: 10px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
+.option input:checked::after { opacity: 1; }
+
+/* Buttons */
+.button { min-height: 40px; padding: 9px 16px; border: 1px solid var(--edge); border-radius: 8px; background: none; font-weight: 500; white-space: nowrap; }
+.button:hover { border-color: var(--edge-hover); background: var(--hover); }
+.button:active { border-color: var(--edge-hover); background: var(--line); }
+.button:disabled { color: var(--small); background: none; border-color: var(--line); cursor: default; }
+.main { border-color: transparent; background: var(--fill); color: #fff; }
+.main:hover { border-color: transparent; background: var(--fill-hover); }
+.main:active { border-color: transparent; background: var(--fill-press); }
+.danger { border-color: transparent; background: var(--danger); color: #fff; }
+.danger:hover, .danger:active { border-color: transparent; background: var(--danger-hover); }
+.close { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+/* Save stays in view */
+.bar { position: sticky; bottom: 0; border-top: 1px solid var(--line); background: var(--page); }
+.bar-in { max-width: 640px; margin: 0 auto; padding: 16px 32px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.actions [role="status"] { margin-left: 8px; color: var(--small); }
+
+/* What guests will see, in clay: one wheel from above for every wheel in the studio */
+.guests { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 24px; padding: 40px 32px; background: var(--p500); color: #fff; }
+.guests figure { flex: 1; min-height: 0; margin: 0; }
+.guests svg { display: block; width: 100%; height: 100%; }
+.disc { fill: #8a3a19; } .groove { fill: none; stroke: #a54925; stroke-width: 2; } .pot { fill: #f6e7d8; } .inside { fill: #dcb694; } .deep { fill: #8a3a19; }
+.guests h2 { font-size: 56px; line-height: 52px; letter-spacing: -.045em; margin-left: -3px; overflow-wrap: anywhere; text-wrap: balance; }
+.guests ul { display: grid; gap: 4px; padding: 0; margin-top: 12px; list-style: none; line-height: 24px; }
+
+dialog { width: min(416px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); color: var(--text); }
+dialog::backdrop { background: rgb(17 17 16 / .5); }
+dialog h2 { line-height: 24px; overflow-wrap: anywhere; }
+dialog p { margin-top: 8px; color: var(--small); }
+dialog div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 208px minmax(0, 1fr); }
+  .guests { position: static; grid-column: 1 / -1; height: auto; padding: 32px; }
+  .guests svg { height: auto; max-height: 420px; }
+}
+@media (max-width: 860px) {
+  .app { display: block; }
+  .side { position: static; height: auto; padding: 16px 24px; }
+  .product { padding: 0; line-height: 24px; }
+  nav { grid-template-columns: repeat(4, auto); gap: 8px; justify-content: start; margin-top: 8px; }
+  nav button { height: 44px; }
+  form { min-height: calc(100dvh - 108px); }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; line-height: 22px; } /* 16px keeps iOS from zooming into a field */
+  .side { padding: 16px; }
+  nav { gap: 0; justify-content: space-between; }
+  nav svg { display: none; }
+  .page { padding: 24px 16px 40px; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .guests { padding: 24px 16px 32px; } .guests h2 { font-size: 48px; line-height: 46px; }
+  .field input, .field select, .button { min-height: 44px; }
+  .pick svg { top: 14px; }
+  .bar-in { display: block; padding: 16px; }
+  .actions [role="status"] { margin-left: 0; }
+  .close { flex-wrap: wrap; }
+}
+@media (max-height: 480px) { .bar { position: static; } }
+@media (prefers-contrast: more) { :root, .dark { --edge: var(--box); --edge-hover: var(--text); } }
+@media (forced-colors: active) {
+  nav button[aria-current] { border-color: Highlight; } .guests { border: 1px solid; }
+  .option input { appearance: auto; } .option input::after { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="side">
+    <p class="product">Kilnroom</p>
+    <nav aria-label="Settings">
+      <button type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9M9 3c0 3.2-4 5-4 10 0 3.6 1.8 6.2 3.5 8h7c1.7-1.8 3.5-4.4 3.5-8 0-5-4-6.8-4-10M5.6 10h12.8"/></svg>Studio</button>
+      <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.700a3.5 3.5 0 0 1 0 6.600M18.2 14.500c2.1.9 3.3 2.9 3.3 5.5"/></svg>Team</button>
+      <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h3"/></svg>Payouts</button>
+      <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500V17M9 8V2.500M15 8V2.500M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>Apps</button>
+    </nav>
+  </div>
+
+  <main>
+    <form novalidate>
+      <div class="page">
+        <h1>Studio settings</h1>
+
+        <section aria-labelledby="basic">
+          <h2 id="basic">Basic information</h2>
+          <div class="stack">
+            <div class="field"><label for="name">Studio name</label><input id="name" name="name" value="Clay on Third" required autocomplete="organization" aria-describedby="name-error" data-error="Enter the name of the studio."><p class="error" id="name-error"></p></div>
+            <div class="field"><label for="email">Booking email</label><input id="email" name="email" type="email" value="hello@clayonthird.example" required autocomplete="email" aria-describedby="email-error" data-error="Enter a full email address, with an @."><p class="error" id="email-error"></p></div>
+            <div class="two">
+            <div class="field"><label for="tz">Time zone</label><div class="pick zone"><select id="tz" name="tz"><option>Lisbon, UTC+0</option><option>Berlin, UTC+1</option></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></div></div>
+            <div class="field"><label for="wheels">Wheels in the studio</label><input class="count" id="wheels" name="wheels" type="number" min="0" value="9" required aria-describedby="wheels-error" data-error="Enter a whole number, such as 9."><p class="error" id="wheels-error"></p></div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="booking">
+          <h2 id="booking">Booking preferences</h2>
+          <div class="stack">
+            <label class="option"><input type="checkbox" name="cancel" checked><span><b>Let guests cancel for free</b>Until 24 hours before the class</span></label>
+            <label class="option"><input type="checkbox" name="wait" checked><span><b>Keep a waiting list</b>The next guest gets an email when a wheel is free</span></label>
+            <label class="option"><input type="checkbox" name="deposit"><span><b>Take a deposit</b>€10 for each seat, paid back after the class</span></label>
+          </div>
+        </section>
+
+        <section aria-labelledby="closing">
+          <h2 id="closing">Close studio</h2>
+          <div class="close"><p class="gray" id="closed" tabindex="-1">Closing the studio cancels 14 upcoming classes.</p><button type="button" class="button" id="close">Close studio</button></div>
+        </section>
+      </div>
+
+      <div class="bar"><div class="bar-in"><div class="actions">
+        <button class="button main">Save changes</button>
+        <button type="reset" class="button">Cancel</button>
+        <p role="status" id="saved"></p>
+      </div></div></div>
+    </form>
+  </main>
+
+  <aside class="guests" aria-labelledby="guests">
+    <p id="guests">What guests will see</p>
+    <figure><svg aria-hidden="true"></svg></figure>
+    <div><h2 id="g-name"></h2><ul id="g-list"></ul></div>
+  </aside>
+</div>
+
+<dialog aria-labelledby="ask" aria-describedby="cost">
+  <h2 id="ask"></h2>
+  <p id="cost">Closing the studio cancels 14 upcoming classes.</p>
+  <div><button type="button" class="button" id="keep" autofocus>Keep it open</button><button type="button" class="button danger" id="confirm">Close studio</button></div>
+</dialog>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const form = document.querySelector("form"), dialog = document.querySelector("dialog");
+const fields = [...form.querySelectorAll("[data-error]")];
+
+function check(field) {
+  const ok = field.validity.valid && field.value.trim() !== "";
+  field.setAttribute("aria-invalid", String(!ok));
+  $(`${field.id}-error`).textContent = ok ? "" : field.dataset.error;
+  return ok;
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const wrong = fields.filter((field) => !check(field));
+  $("saved").textContent = wrong.length ? "" : "Saved";
+  if (wrong.length) return wrong[0].focus();
+  // Send the form here. What was saved is what Cancel goes back to
+  for (const one of form.elements) {
+    if (one.type === "checkbox") one.defaultChecked = one.checked;
+    else if (one.tagName === "INPUT") one.defaultValue = one.value;
+    else if (one.tagName === "SELECT") for (const option of one.options) option.defaultSelected = option.selected;
+  }
+});
+form.addEventListener("input", ({ target }) => {
+  $("saved").textContent = "";
+  if (target.getAttribute("aria-invalid") === "true") check(target);
+});
+form.addEventListener("reset", () => setTimeout(() => {
+  fields.forEach(check);
+  $("saved").textContent = "";
+}));
+
+// The preview follows the form while you type
+// Every pot is at its own stage, from a lump of clay to a wide plate: [rim, inside, bottom]
+const POTS = [[30, 24, 10], [17, 0, 0], [37, 32, 20], [22, 16, 16], [34, 29, 7], [26, 18, 8], [39, 35, 27], [20, 11, 11], [32, 22, 14]];
+const wheel = (x, y, [rim, inside, deep]) => `<g transform="translate(${x} ${y})"><circle class="disc" r="47"/><circle class="groove" r="43"/><circle class="pot" r="${rim}"/><circle class="inside" r="${inside}"/><circle class="deep" r="${deep}"/></g>`;
+function preview() {
+  const on = (name) => form.elements[name].checked, count = Math.max(0, Math.floor(Number($("wheels").value) || 0));
+  const drawn = Math.min(count, 64), across = Math.max(1, Math.ceil(Math.sqrt(drawn))), down = Math.max(1, Math.ceil(drawn / across));
+  const svg = document.querySelector(".guests svg");
+  svg.setAttribute("viewBox", `0 0 ${across * 100 - 6} ${down * 100 - 6}`);
+  svg.setAttribute("preserveAspectRatio", "xMinYMin meet");
+  svg.innerHTML = Array.from({ length: drawn }, (_, i) => wheel((i % across) * 100 + 47, Math.floor(i / across) * 100 + 47, POTS[i % POTS.length])).join("");
+  $("g-name").textContent = $("name").value.trim() || "Your studio";
+  $("g-list").replaceChildren(...[
+    `${count} ${count === 1 ? "wheel" : "wheels"}, times in ${$("tz").value.split(",")[0]}`,
+    on("cancel") && "Free to cancel until 24 hours before",
+    on("wait") && "Waiting list when a class is full",
+    on("deposit") && "€10 deposit for each seat, paid back after",
+  ].filter(Boolean).map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+}
+form.addEventListener("input", preview);
+form.addEventListener("reset", () => setTimeout(preview));
+preview();
+
+$("close").onclick = () => { $("ask").textContent = `Close ${$("name").defaultValue}?`; dialog.showModal(); };
+$("keep").onclick = () => dialog.close();
+$("confirm").onclick = () => {
+  dialog.close();
+  // Close the studio here
+  $("closed").textContent = "The studio is closed. 14 classes are cancelled.";
+  $("close").disabled = true;
+  $("closed").focus();
+};
+</script>
+</body>
+</html>

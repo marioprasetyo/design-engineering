@@ -1,0 +1,1055 @@
+/* One bakery screen in seven states. The finished screen is the base, and each
+   :not([data-…]) block adds one habit back.
+
+   Every gap in the finished screen is one of six steps:
+   2 inside one fact, 4 label to value, 8 neighbors, 16 groups, 24 sections,
+   40 parts of the page. */
+.canvas {
+  width: 100%;
+  container-type: inline-size;
+}
+
+/* The colors, sizes and type of the screens and of the controls below them */
+.frame {
+  --u: 1px;
+  --s2: calc(2 * var(--u));
+  --s4: calc(4 * var(--u));
+  --s8: calc(8 * var(--u));
+  --s16: calc(16 * var(--u));
+  --s24: calc(24 * var(--u));
+  --s40: calc(40 * var(--u));
+
+  /* One orange and one warm gray, each in steps. Every step has a job below */
+  --primary-200: #ffccba;
+  --primary-400: #f8875c;
+  --primary-500: #e8622a;
+  --primary-700: #a43e10;
+  --primary-900: #58230e;
+
+  --neutral-0: #fbfaf8;
+  --neutral-50: #f4f2ef;
+  --neutral-100: #edebe8;
+  --neutral-200: #e4e1dd;
+  --neutral-300: #d6d3cf;
+  --neutral-400: #b0ada9;
+  --neutral-500: #a3a19e;
+  --neutral-600: #605e5b;
+  --neutral-700: #3a3938;
+  --neutral-800: #252524;
+  --neutral-900: #1a1a19;
+  --neutral-950: #111110;
+
+  --page: var(--neutral-0);
+  --day: var(--neutral-100);
+  --items: var(--neutral-0);
+  --item: var(--neutral-50);
+  --line: var(--neutral-200);
+  --bar: var(--neutral-300);
+  --lit: var(--neutral-400);
+  --button: var(--neutral-100);
+  --button-hover: var(--neutral-200);
+  --ink: var(--neutral-950);
+  --quiet: var(--neutral-600);
+  --accent: var(--primary-500);
+  --accent-soft: var(--primary-200);
+  --accent-text: var(--primary-700);
+
+  --card: #fff;
+  --violet: oklch(0.5 0.24 285);
+  --pink: oklch(0.57 0.23 330);
+  --violet-soft: oklch(0.945 0.035 290);
+  --violet-line: oklch(0.85 0.07 290);
+  --good: oklch(0.44 0.11 152);
+  --good-soft: oklch(0.945 0.045 155);
+  --sky: linear-gradient(120deg, oklch(0.76 0.12 285), oklch(0.82 0.11 340));
+
+  color: var(--ink);
+  font-family: "Switzer", var(--font-sans);
+  font-size: calc(15 * var(--u));
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+:global(.dark) .frame {
+  --page: var(--neutral-950);
+  --day: var(--neutral-950);
+  --items: var(--neutral-900);
+  --item: var(--neutral-800);
+  --line: var(--neutral-800);
+  --bar: var(--neutral-700);
+  --lit: var(--neutral-600);
+  --button: var(--neutral-800);
+  --button-hover: var(--neutral-700);
+  --ink: var(--neutral-100);
+  --quiet: var(--neutral-500);
+  --accent: var(--primary-500);
+  --accent-soft: var(--primary-900);
+  --accent-text: var(--primary-400);
+  --card: #1e1d22;
+  --violet: oklch(0.73 0.16 290);
+  --pink: oklch(0.75 0.16 330);
+  --violet-soft: oklch(0.29 0.075 288);
+  --violet-line: oklch(0.4 0.1 288);
+  --good: oklch(0.82 0.13 155);
+  --good-soft: oklch(0.29 0.05 155);
+  --sky: linear-gradient(120deg, oklch(0.3 0.13 285), oklch(0.32 0.13 335));
+}
+
+/* The screen, and over it the copies that move */
+.screens {
+  position: relative;
+  isolation: isolate;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+
+/* While the parts travel, their copies are here and the screen is hidden */
+.copies {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The finished screen: one number, one chart and the items. Space does the rest */
+.app {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "titles export"
+    "lead lead"
+    "chart chart"
+    "sold sold";
+  row-gap: var(--s40);
+  padding: var(--s8);
+}
+
+.titles {
+  grid-area: titles;
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+}
+
+.title {
+  font-weight: 500;
+}
+
+.chevron {
+  display: none;
+  flex-shrink: 0;
+  inline-size: max(14px, calc(14 * var(--u)));
+  block-size: max(14px, calc(14 * var(--u)));
+  color: var(--quiet);
+  stroke-width: 1.75;
+}
+
+/* On one line where it fits, on two on a phone */
+@media (min-width: 40rem) {
+  .stage[data-lead] .titles {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+  }
+
+  .chevron {
+    display: block;
+  }
+}
+
+.quiet,
+.sentence,
+.stock {
+  color: var(--quiet);
+}
+
+/* A small round button with one icon, in the middle of the two lines beside it */
+.export {
+  --round: max(32px, calc(32 * var(--u)));
+  grid-area: export;
+  align-self: center;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--round);
+  min-block-size: var(--round);
+  border-radius: 99px;
+  background: var(--button);
+  font-weight: 500;
+  transition: background-color 150ms ease-out, scale 150ms ease-out;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+}
+
+.export svg {
+  inline-size: max(16px, calc(16 * var(--u)));
+  block-size: max(16px, calc(16 * var(--u)));
+  stroke-width: 1.5;
+}
+
+.export:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) {
+  .stage[data-lead] .export:hover {
+    background: var(--button-hover);
+  }
+}
+
+.lead {
+  grid-area: lead;
+  position: relative;
+  display: grid;
+  gap: var(--s8);
+  margin-block-start: calc(-1 * (var(--s40) - var(--s8)));
+}
+
+.metric {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.value {
+  margin-inline-start: -0.04em;
+  /* A longer number gets smaller, so it never leaves the frame */
+  font-size: min(calc(88 * var(--u)), calc((100cqi - 1rem) / (var(--chars) * 0.58)));
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+/* The same order as a card: the news, then its detail */
+.sentence > span {
+  display: block;
+}
+
+.sentence > span:first-child {
+  margin-block-end: var(--s2);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.sentence {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sales by hour. The chart has a band of its own and the busiest hour fills it,
+   so no number can push a bar into the words. */
+.chart {
+  grid-area: chart;
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--s8);
+  min-block-size: calc(216 * var(--u));
+}
+
+.hour {
+  /* Room for the amount above the tallest bar */
+  --head: 0px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s8);
+  min-inline-size: 0;
+}
+
+/* In the finished chart every bar is made of small squares on one grid */
+.stage[data-detail] .hour .bar {
+  background: transparent;
+}
+
+.pixels {
+  position: absolute;
+  --text: max(0.75rem, calc(13 * var(--u)));
+  inset: 0 0 calc(1.3 * var(--text) + var(--s8));
+  column-gap: var(--s8);
+  scroll-padding-block-start: calc(1.3 * var(--text) + var(--s4));
+  font-size: calc(9 * var(--u));
+}
+
+.stage[data-detail] .hour {
+  --head: calc(1.3 * max(0.75rem, 13 * var(--u)) + var(--s4));
+}
+
+.bar,
+.sum {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+
+.bar {
+  block-size: calc((100% - var(--head)) * var(--tall));
+  min-block-size: max(1px, var(--s2));
+  background: var(--bar);
+}
+
+.hour[data-accent] .bar {
+  background: var(--accent);
+}
+
+/* As tall as the lit squares plus one line, so the amount always stands on its bar */
+.sum {
+  block-size: calc(
+    max(1, round(var(--tall) * var(--rows, 1), 1)) * var(--step, 0px) + var(--head)
+  );
+  white-space: nowrap;
+}
+
+.hour[data-accent] .sum {
+  color: var(--ink);
+}
+
+.sum,
+.time {
+  color: var(--quiet);
+  font-size: max(0.75rem, calc(13 * var(--u)));
+  font-variant-numeric: tabular-nums;
+}
+
+.hour[data-accent] .time {
+  color: var(--accent-text);
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+}
+
+/* What sold */
+.sold {
+  grid-area: sold;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--s16);
+  min-inline-size: 0;
+}
+
+/* The items explain the chart, so they sit closer to it than a new part would */
+.stage[data-space] .sold {
+  margin-block-start: calc(-1 * var(--s16));
+}
+
+/* Two grounds: light gray for the day, white for the items */
+.stage[data-space] .app {
+  background: var(--day);
+}
+
+.side {
+  display: none;
+  grid-area: sold;
+  z-index: -2;
+  margin: calc(-12 * var(--u)) calc(-1 * var(--s8)) calc(-1 * var(--s8));
+  background: var(--items);
+}
+
+.stage[data-space] .side {
+  display: block;
+}
+
+/* Small squares over the plain ground, behind everything else */
+.ground {
+  display: block;
+  grid-area: sold;
+  z-index: -2;
+  overflow: hidden;
+  margin: calc(-12 * var(--u)) calc(-1 * var(--s8)) calc(-1 * var(--s8));
+  font-size: var(--u);
+  pointer-events: none;
+}
+
+.ground canvas {
+  display: block;
+}
+
+@media (prefers-contrast: more) {
+  .ground {
+    display: none;
+  }
+}
+
+/* The gray breaks up into the white. The seam is in the middle of this strip, and both
+   sides keep a gap of 16 to it */
+.edge {
+  grid-area: sold;
+  z-index: -1;
+  block-size: calc(24 * var(--u));
+  margin: calc(-1 * var(--s24)) calc(-1 * var(--s8)) 0;
+  font-size: calc(4 * var(--u));
+  pointer-events: none;
+}
+
+.edge canvas {
+  display: block;
+}
+
+@media (forced-colors: active) {
+  .edge,
+  .ground {
+    display: none;
+  }
+}
+
+/* Five cards, as square as the bars, each held by the gray of the other side. The
+   clear border shows only in high contrast mode */
+.stage[data-space] .rows {
+  gap: var(--s8);
+}
+
+.stage[data-space] .rows li {
+  align-content: center;
+  min-block-size: calc(72 * var(--u));
+  padding: var(--s8) var(--s16);
+  border: 1px solid transparent;
+  background: var(--item);
+}
+
+/* The same hours as the large chart, for one item: as tall as the two lines beside it */
+.stage[data-detail] .rows li {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: calc(12 * var(--u));
+}
+
+.mini {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  display: block;
+  inline-size: calc(42 * var(--u));
+  block-size: calc(32 * var(--u));
+}
+
+.stage[data-detail] .amount {
+  grid-column: 3;
+}
+
+.stage[data-detail] .stock {
+  grid-column: 1;
+}
+
+.stage[data-lead] .soldTop {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rows {
+  display: grid;
+}
+
+.rows li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  column-gap: var(--s8);
+  row-gap: var(--s2);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.amount {
+  grid-area: 1 / 2;
+  text-align: end;
+}
+
+.stock {
+  grid-column: 1 / -1;
+}
+
+.stock em {
+  font-style: normal;
+}
+
+.stage[data-color] .stock em {
+  color: var(--accent-text);
+}
+
+/* Controls of this study, kept apart from the screen */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.25rem;
+  margin-block-start: 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+}
+
+.controls p {
+  flex: 1 0 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.step {
+  color: var(--quiet);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 99px;
+}
+
+.arrow[aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+.arrow svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.run {
+  flex: 1;
+  min-block-size: 2rem;
+  margin-inline-start: 0.5rem;
+  padding-inline: 1rem;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* The habits. Each block is undone by one pass.                       */
+
+/* 1. Everything said twice */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: calc(10 * var(--u));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--violet);
+}
+
+.insight {
+  grid-area: insight;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.6em 0.9em;
+  border: 1px solid var(--violet-line);
+  border-radius: 0.8em;
+  background: var(--violet-soft);
+}
+
+.insight svg,
+.tile svg {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  flex-shrink: 0;
+}
+
+.insight :is(svg, b) {
+  color: var(--violet);
+}
+
+.badge,
+.live,
+.change {
+  padding: 0.1em 0.6em;
+  border: 1px solid var(--violet-line);
+  border-radius: 99px;
+  background: var(--violet-soft);
+  color: var(--violet);
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.change {
+  border-color: transparent;
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.live {
+  position: absolute;
+  inset-block-start: 1.2em;
+  inset-inline-end: 1.2em;
+}
+
+.live::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  margin-inline-end: 0.4em;
+  border-radius: 99px;
+  background: currentColor;
+}
+
+.tile,
+.initials {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--violet), var(--pink));
+  color: var(--card);
+}
+
+.tile {
+  inline-size: 2em;
+  block-size: 2em;
+  border-radius: 0.6em;
+}
+
+.initials {
+  inline-size: 2.1em;
+  block-size: 2.1em;
+  border-radius: 99px;
+  font-size: 0.72em;
+  font-weight: 700;
+}
+
+/* 2. A box around everything */
+.stage:not([data-open]) :is(.metric, .chart, .sold) {
+  border: 1px solid var(--violet-line);
+  border-inline-start: 4px solid var(--violet);
+  border-radius: 0.9em;
+  background: var(--card);
+  box-shadow: 0 10px 24px -10px oklch(0.45 0.22 290 / 0.45);
+}
+
+.stage:not([data-lead]) .rows li {
+  align-content: center;
+  align-items: center;
+}
+
+.stage[data-open]:not([data-lead]) .rows li {
+  border-block-start: 1px solid var(--line);
+}
+
+.stage:not([data-open]) .rows li {
+  border: 1px solid var(--violet-line);
+  border-radius: 0.7em;
+}
+
+/* 3. Purple everywhere */
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sky);
+}
+
+.stage[data-color] .sky {
+  display: none;
+}
+
+.stage:not([data-color]) .bar {
+  background: linear-gradient(to top, var(--violet), var(--pink));
+}
+
+.stage[data-color] .change {
+  padding: 0;
+  background: none;
+  color: var(--quiet);
+  font-size: 1em;
+  font-weight: 400;
+}
+
+.stage:not([data-color]) .export {
+  background: linear-gradient(135deg, var(--violet), var(--pink));
+  color: var(--card);
+}
+
+.stage:not([data-color]) {
+  --quiet: oklch(0.4 0.04 285);
+}
+
+:global(.dark) .stage:not([data-color]) {
+  --quiet: oklch(0.82 0.035 288);
+}
+
+/* 4. Four numbers ask for attention at once */
+.stage:not([data-lead]) {
+  font-family: var(--font-sans);
+  font-size: calc(13 * var(--u));
+  letter-spacing: -0.01em;
+}
+
+.stage:not([data-lead]) .app {
+  grid-template-areas:
+    "titles export"
+    "insight insight"
+    "lead lead"
+    "chart chart"
+    "sold sold";
+  row-gap: calc(12 * var(--u));
+  padding: calc(14 * var(--u));
+}
+
+.stage:not([data-lead]) .titles .title {
+  font-size: 1.7em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.stage:not([data-lead]) .export {
+  min-inline-size: 0;
+  min-block-size: 0;
+  align-self: center;
+  padding: 0.6em 1.2em;
+  border-radius: 99px;
+}
+
+.stage[data-color]:not([data-lead]) .export {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.stage:not([data-lead]) .lead {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(12 * var(--u));
+  margin: 0;
+}
+
+.stage:not([data-lead]) .metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15em 0.6em;
+  padding: 0.8em 1em;
+}
+
+.stage:not([data-lead]) .value {
+  margin: 0;
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.label {
+  flex: 1 1 calc(100% - 3em);
+  color: var(--quiet);
+}
+
+.stage:not([data-lead]) :is(.chart, .sold) {
+  align-content: stretch;
+  gap: 0.7em;
+  padding: 1em;
+}
+
+.stage:not([data-lead]) .chart {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.heading,
+.stage:not([data-lead]) :is(.soldTop .title, .name, .amount) {
+  font-weight: 700;
+}
+
+/* 5. The same gap between everything, and rows that end anywhere */
+.stage[data-lead]:not([data-space]) .app {
+  row-gap: calc(18 * var(--u));
+}
+
+.stage[data-lead]:not([data-space]) .lead {
+  gap: calc(18 * var(--u));
+  margin: 0;
+}
+
+.stage[data-lead]:not([data-space]) .titles {
+  gap: calc(10 * var(--u));
+}
+
+.stage:not([data-space]) .rows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.6em;
+  padding: 0.35em 0.7em;
+}
+
+.stage[data-open]:not([data-space]) .rows li {
+  padding-inline: 0;
+}
+
+.stage:not([data-space]) .rows {
+  gap: 0.35em;
+}
+
+/* 6. A chart that only decorates */
+.stage:not([data-detail]) .bar {
+  border-radius: 0.5em 0.5em 0 0;
+}
+
+.stage:not([data-detail]) .time {
+  opacity: 0;
+}
+
+/* Stacked, on phones and tablets */
+@media (max-width: 50.99rem) {
+  .stage[data-space] .sold {
+    margin: var(--s16) 0 0;
+  }
+
+  .stage[data-space] .export {
+    --button: var(--items);
+  }
+
+  .sky {
+    inset: -0.75rem;
+    border-radius: 16px;
+  }
+
+  /* Room for the purple, which reaches past the screen */
+  .screens {
+    overflow: hidden;
+    margin: -0.75rem;
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .plot,
+  .pixels {
+    column-gap: var(--s4);
+  }
+
+  .pixels {
+    font-size: calc(6 * var(--u));
+  }
+
+  .time > span {
+    display: none;
+  }
+
+  /* Nine amounts don't fit here, so only the orange bar has one */
+  .hour:not([data-accent]) .sum {
+    display: none;
+  }
+
+  .hour:nth-child(n + 6) .sum {
+    justify-self: end;
+  }
+}
+
+/* The smallest phones: the facts keep their lines, the small charts make room */
+@media (max-width: 23.99rem) {
+  .mini {
+    display: none;
+  }
+}
+
+/* The 16:9 stage: everything scales with its width, 1040 wide at 100% */
+@media (min-width: 51rem) {
+  .canvas {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+  }
+
+  .frame {
+    --u: calc(100cqi / 1040);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    background: var(--page);
+    font-size: max(0.8125rem, calc(15 * var(--u)));
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+  }
+
+  .app {
+    /* Two sides: the number with its chart, and the items */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "titles says"
+      "total sold"
+      "chart sold";
+    column-gap: calc(2 * var(--s24));
+    row-gap: var(--s16);
+    min-block-size: 0;
+    padding: var(--s24);
+    background: var(--page);
+  }
+
+  .stage[data-lead] .titles {
+    align-self: start;
+  }
+
+  .stage[data-lead] .lead {
+    display: contents;
+  }
+
+  .value {
+    font-size: min(calc(128 * var(--u)), calc(53cqi / (var(--chars) * 0.5)));
+    line-height: 0.86;
+  }
+
+  .stage[data-lead] .metric {
+    grid-area: total;
+    /* Close to the title it belongs to, not to the row above */
+    margin-block-start: calc(-1 * var(--s24) - var(--s4));
+  }
+
+  .stage[data-lead] .sentence {
+    grid-area: says;
+    margin-inline-end: calc(max(32px, 32 * var(--u)) + var(--s16));
+  }
+
+  .stage[data-lead] .export {
+    grid-area: says;
+  }
+
+  .plot {
+    min-block-size: 0;
+  }
+
+  .stage[data-lead] .sold {
+    align-content: stretch;
+    margin: 0;
+  }
+
+  .stage[data-space] .rows {
+    /* Down to the foot of the screen. Only a card with a long name takes more */
+    align-content: stretch;
+  }
+
+  /* From edge to edge */
+  .side,
+  .ground {
+    grid-area: 1 / 2 / -1 / 3;
+    margin: calc(-1 * var(--s24)) calc(-1 * var(--s24)) calc(-1 * var(--s24)) calc(-40 * var(--u));
+  }
+
+  .edge {
+    grid-area: 1 / 2 / -1 / 3;
+    inline-size: calc(32 * var(--u));
+    block-size: auto;
+    margin: calc(-1 * var(--s24)) 0 calc(-1 * var(--s24)) calc(-56 * var(--u));
+  }
+
+  /* 24 on every side: from the frame to the words, and from the squares of the seam to the
+     chart and the cards. Words count from their capitals and their baseline */
+  .stage[data-space] .app {
+    column-gap: calc(80 * var(--u));
+    padding-block-start: calc(19 * var(--u));
+  }
+
+  .stage[data-space] .chart {
+    margin-block: calc(7 * var(--u)) calc(-4 * var(--u));
+  }
+
+  .stage[data-space] .sold {
+    margin-block-start: calc(3 * var(--u));
+  }
+
+  .stage[data-space] :is(.side, .ground, .edge) {
+    margin-block-start: calc(-19 * var(--u));
+  }
+
+  .stage[data-space] .rows li {
+    padding-inline: calc(23 * var(--u));
+  }
+
+  .stage:not([data-lead]) .app {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "titles export"
+      "insight insight"
+      "lead lead"
+      "chart sold";
+    gap: calc(12 * var(--u));
+    padding: calc(20 * var(--u));
+  }
+
+  .stage:not([data-lead]) .export {
+    grid-area: export;
+  }
+
+  .stage:not([data-lead]) .lead {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .stage:not([data-lead]) .rows {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .stage:not([data-lead]) .sold {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.7em;
+  }
+
+  .stage[data-lead]:not([data-space]) .app {
+    row-gap: calc(18 * var(--u));
+  }
+
+  .stage[data-lead]:not([data-space]) .metric {
+    margin-block-start: calc(-8 * var(--u));
+  }
+
+  .controls {
+    margin: 0;
+    border-block-start: 1px solid var(--line);
+    padding: calc(12 * var(--u)) var(--s24);
+    font-size: max(0.8125rem, calc(13 * var(--u)));
+  }
+
+  .controls p {
+    flex: 1;
+    justify-content: start;
+  }
+
+  .run {
+    flex: none;
+    min-inline-size: 7.5rem;
+  }
+}
+
+/* Small laptops: lower cards, so a long name still fits */
+@media (min-width: 51rem) and (max-width: 64rem) {
+  .stage[data-space] .rows li {
+    min-block-size: 0;
+    padding: var(--s4) var(--s16);
+    column-gap: var(--s8);
+  }
+
+  .mini {
+    inline-size: calc(36 * var(--u));
+  }
+}

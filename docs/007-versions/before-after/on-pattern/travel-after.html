@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamburg to Stockholm, 15 January – Sleeperline</title>
+<style>
+/* Two families. The brand, #e0a100, is step 500 and keeps its exact value */
+:root {
+  --n0: oklch(.985 .004 85); --n50: oklch(.96 .005 85); --n100: oklch(.94 .006 85); --n200: oklch(.91 .006 85);
+  --n300: oklch(.865 .006 85); --n500: oklch(.71 .006 85); --n600: oklch(.48 .006 85); --n700: oklch(.345 .004 85);
+  --n800: oklch(.265 .003 85); --n900: oklch(.215 .003 85); --n950: oklch(.175 .003 85);
+  --p100: oklch(.95 .045 88); --p500: #e0a100; --p600: oklch(.70 .148 78); 
+
+  color-scheme: light;
+  --page: var(--n0); --card: var(--n50); --card-hover: var(--n100); --chosen: var(--p100); --line: var(--n300);
+  --text: var(--n950); --small: var(--n600); --control: var(--n600); --dot: var(--n0);
+  --button: var(--p500); --button-hover: var(--p600); --on-button: var(--n950);
+}
+.dark {
+  color-scheme: dark;
+  --page: var(--n950); --card: var(--n900); --card-hover: var(--n800); --chosen: var(--card); --ring: var(--p500); --line: var(--n700);
+  --text: var(--n100); --small: var(--n500); --control: var(--n500); --dot: var(--n950);
+  --button-hover: oklch(.80 .155 86);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 400 16px/24px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--page); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+ol, fieldset { list-style: none; border: 0; min-width: 0; }
+h1, h2, strong { font-weight: 500; }
+h2 { font-size: 20px; line-height: 24px; letter-spacing: -.01em; }
+.small { font-size: 14px; line-height: 20px; color: var(--small); }
+
+.page { max-width: 1280px; margin: auto; padding: 40px; display: grid; gap: 24px; }
+.brand { font-size: 20px; letter-spacing: -.01em; }
+
+.trip { position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; color: var(--n100); background: var(--n900); padding: 24px; height: 192px; margin-bottom: 40px; display: flex; flex-direction: column; justify-content: flex-end; }
+.trip canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+h1 { font-size: 40px; line-height: 44px; letter-spacing: -.02em; margin-bottom: 4px; }
+
+.body { display: grid; gap: 40px; grid-template: "stops sleep pay" / 1fr 1.55fr 1.2fr; }
+.stops { grid-area: stops; } .sleep { grid-area: sleep; } .pay { grid-area: pay; }
+.head { margin-bottom: 16px; }
+
+.stop { position: relative; display: grid; grid-template-columns: 48px 12px 1fr; column-gap: 16px; height: 64px; color: var(--small); }
+.stop:last-child { height: 24px; }
+.stop .small { margin-left: 4px; }
+.stops ol { padding-top: 38px; }
+.stop.end { color: var(--text); }
+.stop i { position: relative; z-index: 1; width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; border: 2px solid var(--control); background: var(--page); }
+.stop.end i { background: var(--text); border-color: var(--text); }
+.stop:not(:last-child)::after { content: ""; position: absolute; left: 69px; top: 12px; bottom: -12px; width: 2px; background: var(--line); }
+
+.options { display: grid; gap: 8px; }
+.option { position: relative; display: grid; grid-template-columns: 20px 1fr auto; column-gap: 16px; align-content: center; min-height: 120px; padding: 16px 24px; border-radius: 12px; background: var(--card); cursor: pointer; }
+.option:hover { background: var(--card-hover); }
+.option:has(:checked) { background: var(--chosen); box-shadow: inset 0 0 0 2px var(--ring, transparent); }
+.option input { appearance: none; width: 20px; height: 20px; margin-top: 2px; border: 1.5px solid var(--control); border-radius: 50%; background: var(--page); cursor: pointer; display: grid; place-items: center; }
+.option:hover input { border-color: var(--text); }
+.option input:checked { border-color: var(--text); background: var(--text); }
+.option input:checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+.option .price { text-align: right; font-weight: 500; }
+.price .small { font-weight: 400; }
+.option .small, .bill .small { display: block; }
+.option:has(:checked) .small { color: var(--text); }
+
+.pay { border-radius: 16px; background: var(--card); padding: 24px; display: flex; flex-direction: column; }
+.bill { display: grid; gap: 16px; }
+.bill div, .total { display: flex; justify-content: space-between; gap: 16px; }
+.total { border-top: 1px solid var(--line); padding-top: 16px; align-items: baseline; margin-bottom: 16px; }
+.total output { font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.02em; }
+.due { margin-top: auto; }
+button { width: 100%; height: 48px; border: 0; border-radius: 12px; font: inherit; font-weight: 600; color: var(--on-button); background: var(--button); cursor: pointer; }
+button:hover { background: var(--button-hover); }
+button:active { transform: scale(.985); }
+.due p { margin-top: 8px; text-align: center; }
+
+.option:has(:focus-visible), button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.option input:focus-visible { outline: 0; }
+
+@media (max-width: 1080px) {
+  .body { grid-template: "stops pay" auto "sleep pay" 1fr / 1fr 328px; }
+  .pay { align-self: start; position: sticky; top: 40px; }
+  .bill { margin-bottom: 24px; }
+  .stops ol { padding-top: 0; }
+  .stop { height: 40px; }
+}
+@media (max-width: 760px) {
+  /* On a phone the total and the button stay at the bottom */
+  html { scroll-padding-bottom: 160px; }
+  .page { padding: 16px 16px 0; gap: 16px; }
+  .trip { padding: 16px; margin-bottom: 24px; }
+  h1 { font-size: 32px; line-height: 36px; }
+  .body { display: block; }
+  .stops, .sleep { margin-bottom: 40px; }
+  .option { padding: 16px; min-height: 0; column-gap: 12px; }
+  .pay { display: contents; }
+  .due { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px; padding: 16px; background: var(--page); border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; column-gap: 24px; align-items: center; }
+  .total { display: grid; gap: 0; border: 0; padding: 0; margin: 0; }
+  .total strong { font-size: 14px; line-height: 20px; }
+  .total output { font-size: 28px; line-height: 32px; }
+  .due p { grid-column: 1 / -1; }
+}
+@media (forced-colors: active), (prefers-contrast: more) { .trip canvas { display: none; } }
+@media (forced-colors: active) {
+  .option, .pay, .trip, button { border: 1px solid; }
+  .option:has(:checked) { outline: 3px solid Highlight; }
+  .option input, .option input::after, .stop i, .stop::after { forced-color-adjust: none; }
+}
+@media (prefers-contrast: more) { .option input, .stop i { border-color: var(--text); } .small, .stop { color: var(--text); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="brand"><strong>Sleeperline</strong></p>
+  <main>
+  <header class="trip">
+    <canvas aria-hidden="true"></canvas>
+    <h1>Hamburg to Stockholm</h1>
+    <p>Friday, 15 January, 2 travellers</p>
+  </header>
+  <div class="body">
+    <section class="stops" aria-labelledby="stops">
+      <div class="head"><h2 id="stops">Your trip</h2><p class="small">11 h 57 min, no changes</p></div>
+      <ol>
+        <li class="stop end"><time>22:03</time><i></i><span><strong>Hamburg</strong> <span class="small">leaves</span></span></li>
+        <li class="stop"><time>03:12</time><i></i><span>Copenhagen</span></li>
+        <li class="stop"><time>03:55</time><i></i><span>Malmö</span></li>
+        <li class="stop"><time>08:01</time><i></i><span>Linköping</span></li>
+        <li class="stop end"><time>10:00</time><i></i><span><strong>Stockholm</strong> <span class="small">arrives</span></span></li>
+      </ol>
+    </section>
+
+    <fieldset class="sleep" role="radiogroup" aria-labelledby="sleep">
+      <div class="head"><h2 id="sleep">Choose how you sleep</h2><p class="small">Prices are for two</p></div>
+      <div class="options">
+        <label class="option"><input type="radio" name="sleep" value="98" data-name="Seat"><span><strong>Seat</strong><span class="small">Reclines, blanket included</span></span><span class="price">€98</span></label>
+        <label class="option"><input type="radio" name="sleep" value="138" data-name="Couchette"><span><strong>Couchette</strong><span class="small">Two of six beds, shared cabin</span></span><span class="price">€138</span></label>
+        <label class="option"><input type="radio" name="sleep" value="178" data-name="Cabin for two" checked><span><strong>Cabin for two</strong><span class="small">Own door, washbasin, real duvets</span></span><span class="price">€178<span class="small">3 cabins left</span></span></label>
+      </div>
+    </fieldset>
+
+    <aside class="pay" aria-labelledby="price">
+      <h2 class="head" id="price">Price</h2>
+      <div class="bill">
+        <div><span><span id="item">Cabin for two</span><span class="small">2 travellers</span></span><span id="fare">€178</span></div>
+        <div><span>Two breakfasts<span class="small">From 07:00</span></span><span>€18</span></div>
+      </div>
+      <div class="due">
+        <div class="total"><strong>Total</strong><output id="total">€196</output></div>
+        <button type="button">Book this trip</button>
+        <p class="small">Free to cancel until 8 January</p>
+      </div>
+    </aside>
+  </div>
+  </main>
+</div>
+<script>
+  // The night ends in the corner: squares from ink to the brand yellow, rising from the bottom right
+  const dawn = document.querySelector(".trip canvas"), CELL = 16;
+  const INK = [[30, 30, 46], [48, 42, 76], [92, 42, 74], [134, 46, 70], [206, 88, 44], [224, 128, 24], [224, 161, 0]];
+  const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  new ResizeObserver(() => {
+    const px = Math.min(devicePixelRatio || 1, 2), w = dawn.clientWidth, h = dawn.clientHeight;
+    if (!w || !h) return;
+    dawn.width = Math.round(w * px); dawn.height = Math.round(h * px);
+    const ctx = dawn.getContext("2d"), phone = w < 560, wide = phone ? w * .62 : Math.min(w * .56, 640), high = h * (phone ? .5 : 1.25); // on a phone from the top corner, clear of the words
+    // Counted from the corner, so every square is whole there
+    for (let x = 0; x * CELL < w; x++) for (let y = 0; y * CELL < h; y++) {
+      const light = 1 - (x + .5) * CELL / wide - (y + .5) * CELL / high;
+      if (light < (hash(x + 9, y + 4) - .5) * .22) continue;
+      const at = Math.min(.999, Math.max(0, light * 1.25 + (hash(x, y) - .5) * .34)) * (INK.length - 1), k = Math.floor(at);
+      ctx.fillStyle = `rgb(${INK[k].map((v, n) => Math.round(v + (INK[k + 1][n] - v) * (at - k)))})`;
+      ctx.fillRect((w - (x + 1) * CELL) * px, (phone ? y * CELL : h - (y + 1) * CELL) * px, CELL * px, CELL * px);
+    }
+  }).observe(dawn);
+
+  const BREAKFAST = 18, $ = (id) => document.getElementById(id);
+  const show = (el, text) => {
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.animate({ opacity: [0, 1] }, { duration: 200 });
+  };
+  document.querySelector(".options").addEventListener("change", ({ target }) => {
+    const fare = Number(target.value);
+    show($("item"), target.dataset.name);
+    show($("fare"), "€" + fare);
+    show($("total"), "€" + (fare + BREAKFAST));
+  });
+</script>
+</body>
+</html>

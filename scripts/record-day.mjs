@@ -4,9 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
+// Set CHROME_PATH and FFMPEG_PATH on a computer that isn't a Mac
 const CHROME_PATH =
+  process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const FFMPEG_PATH = "/opt/homebrew/bin/ffmpeg";
+const FFMPEG_PATH = process.env.FFMPEG_PATH || "/opt/homebrew/bin/ffmpeg";
 const BASE_URL = process.env.LAB_URL || "http://localhost:3000";
 
 function parseArgs(argv) {
@@ -433,10 +435,60 @@ async function choreographEditorialLayout({
   }
 }
 
+/** One press on Kill slop, the six passes run by themselves, then a look at three hours. */
+async function choreographKillAiSlop({
+  page,
+  stageBox,
+  hold,
+  glideTo,
+  clickHere,
+  syncCursor,
+}) {
+  const passNow = () =>
+    page.locator('[aria-label="Cleanup"] p span').nth(1).textContent();
+  const middle = async (locator) => {
+    const box = await locator.boundingBox();
+    if (!box) throw new Error("Could not locate a Day 007 control.");
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const run = await middle(page.getByRole("button", { name: "Kill slop" }));
+
+  await syncCursor(
+    stageBox.x + stageBox.width * 0.62,
+    stageBox.y + stageBox.height * 0.62,
+    false,
+    true
+  );
+  await hold(1.1);
+  await glideTo(run.x + 8, run.y + 6, 0.6);
+  await hold(0.15);
+  await clickHere();
+
+  // Six moves of 0.85s, with 0.7s to look at each of the first five
+  await hold(6 * 0.85 + 5 * 0.7 + 0.4);
+  if ((await passNow()) !== "6/6") {
+    throw new Error(`Expected 6/6, got ${await passNow()}.`);
+  }
+  await hold(1);
+
+  // Across the chart: the hour under the pointer takes the orange in every chart
+  const hour = (i) =>
+    middle(page.getByRole("region", { name: "Sales by hour" }).getByRole("button").nth(i));
+  const noon = await hour(5);
+  await glideTo(noon.x, noon.y + 46, 0.8);
+  await hold(0.7);
+  const ten = await hour(3);
+  await glideTo(ten.x, ten.y + 46, 0.45);
+  await hold(0.6);
+  const eight = await hour(1);
+  await glideTo(eight.x, eight.y + 46, 0.45);
+  await hold(1.3);
+}
+
 /**
  * Runs in the page. Replaces the clock with one the recorder moves by exactly
  * one frame at a time, so slow screenshots of photos never change the speed.
- * Covers requestAnimationFrame, performance.now and CSS transitions.
+ * Covers requestAnimationFrame, performance.now, timeouts and CSS transitions.
  */
 function installFrameClock() {
   const realNow = performance.now.bind(performance);
@@ -458,17 +510,38 @@ function installFrameClock() {
     if (!queue.delete(id)) realCancel(id);
   };
 
+  const realTimeout = window.setTimeout.bind(window);
+  const realClear = window.clearTimeout.bind(window);
+  const timers = new Map();
+  window.setTimeout = (cb, wait = 0, ...args) => {
+    if (!manual || typeof cb !== "function") return realTimeout(cb, wait, ...args);
+    nextId += 1;
+    timers.set(nextId, { at: now + wait, run: () => cb(...args) });
+    return nextId;
+  };
+  window.clearTimeout = (id) => {
+    if (!timers.delete(id)) realClear(id);
+  };
+
   const started = new WeakSet();
   window.__resetStudioScene = () => {
     now = realNow();
     manual = true;
   };
   // Returns whether anything moved, so the recorder can reuse a still frame
-  window.__stepStudioFrame = (ms) => {
+  window.__stepStudioFrame = async (ms) => {
     now += ms;
     const callbacks = queue;
     queue = new Map();
     for (const cb of callbacks.values()) cb(now);
+    let fired = false;
+    for (const [id, timer] of [...timers]) {
+      if (timer.at > now || !timers.delete(id)) continue;
+      timer.run();
+      fired = true;
+    }
+    // Let React draw what the timers changed, or a new move would show a few frames ahead
+    if (fired) await new Promise((done) => realTimeout(done, 30));
 
     const animations = document.getAnimations();
     for (const animation of animations) {
@@ -479,10 +552,11 @@ function installFrameClock() {
       }
       const end = animation.effect.getComputedTiming().endTime;
       const time = Number(animation.currentTime) + ms;
-      if (time >= end) animation.finish();
+      // Frames add up to just under the end, 949.999 of 950, and that has to count
+      if (time >= end - 0.01) animation.finish();
       else animation.currentTime = time;
     }
-    return callbacks.size > 0 || animations.length > 0;
+    return fired || callbacks.size > 0 || animations.length > 0;
   };
 }
 
@@ -490,6 +564,8 @@ function installFrameClock() {
 const FRAME_CLOCK_DAYS = {
   // A 1024px stage, where -3px is the letter spacing the layouts are drawn for
   "editorial-layout": { width: 1072, height: 760 },
+  // A 960px stage, so each small square is a whole number of video pixels
+  "kill-ai-slop": { width: 1008, height: 760 },
 };
 
 const CHOREOGRAPHIES = {
@@ -499,6 +575,7 @@ const CHOREOGRAPHIES = {
   "optical-rag": choreographOpticalRag,
   "new-year-composer": choreographNewYearComposer,
   "editorial-layout": choreographEditorialLayout,
+  "kill-ai-slop": choreographKillAiSlop,
 };
 
 async function main() {
@@ -560,14 +637,14 @@ async function main() {
     document.head.appendChild(style);
   }, theme);
 
-  // Enable 0.25x slow-mo (M) for non-manual-clock experiments, and Clean Capture Mode (C)
+  // Enable 0.25x slow-mo (Alt+M) for non-manual-clock experiments, and Clean Capture Mode (Alt+C)
   const useManualClock = await page.evaluate(
     () => typeof window.__stepStudioFrame === "function"
   );
   if (!useManualClock) {
-    await page.keyboard.press("m");
+    await page.keyboard.press("Alt+KeyM");
   }
-  await page.keyboard.press("c");
+  await page.keyboard.press("Alt+KeyC");
   await page.waitForTimeout(300);
 
   if (useManualClock) {
@@ -649,7 +726,7 @@ async function main() {
       "-i",
       "-",
       "-vf",
-      "scale=1920:1080:flags=lanczos",
+      "scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv",
       "-c:v",
       "libx264",
       "-preset",
@@ -658,6 +735,13 @@ async function main() {
       "15",
       "-pix_fmt",
       "yuv420p",
+      // HD players read untagged video as BT.709, so say it and mean it
+      "-colorspace",
+      "bt709",
+      "-color_primaries",
+      "bt709",
+      "-color_trc",
+      "bt709",
       "-movflags",
       "+faststart",
       outPath,

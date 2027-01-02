@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><style>canvas{display:block}</style><body><script type="module">
+import {material} from './materials.js';const q=new URLSearchParams(location.search);const c=document.querySelector('canvas')||document.body.appendChild(document.createElement('canvas'));c.style.cssText=`width:${q.get('w')}px;height:${q.get('h')}px;`+q.get('cc').split('.').map((x,i)=>`--shade-${i+1}:#${x}`).join(';');
+if(q.has('new')){material(c,{light:q.get('l'),material:q.get('mm'),part:[+q.get('n'),3],flow:0})}else{c.dataset.look=q.get('l');c.dataset.mat=q.get('o');c.dataset.n=q.get('n');c.dataset.t=q.get('t');c.dataset.colors=q.get('cc').split('.').map(x=>'#'+x).join(' ');const s=document.createElement('script');s.src='field.js';document.body.append(s)}</script>

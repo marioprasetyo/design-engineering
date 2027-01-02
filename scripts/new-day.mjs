@@ -259,9 +259,9 @@ fs.writeFileSync(
 
 ## Recording & Craft Gate Checklist
 
-- [ ] Press \`M\` to inspect animation at \`0.25×\` slow-mo (check easing, flicker, alignment)
+- [ ] Press \`Alt+M\` to inspect animation at \`0.25×\` slow-mo (check easing, flicker, alignment)
 - [ ] Subtraction check: cut any unnecessary border, label, or extra motion
-- [ ] Pick backdrop (\`B\`), press \`C\` for Capture mode, \`R\` to reset take
+- [ ] Pick backdrop (\`B\`), press \`Alt+C\` for Capture mode, \`R\` to reset take
 - [ ] Hold 0.7s resting frame -> perform 1–2 deliberate actions -> settle 1.2s
 
 ---

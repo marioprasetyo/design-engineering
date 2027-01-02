@@ -1,0 +1,3 @@
+const {chromium}=require('playwright-core');
+(async()=>{const b=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'});const p=await b.newPage({viewport:{width:1280,height:800}});await p.goto('file://'+__dirname+'/pricing.html');await p.waitForTimeout(300);await p.click('button:text-is("Monthly")');console.log(await p.evaluate(()=>[...document.querySelectorAll('.pr')].map(e=>e.scrollWidth-e.clientWidth)));
+await p.goto('file://'+__dirname+'/travel.html');await p.waitForTimeout(300);await p.focus('input:checked');await p.keyboard.press('ArrowUp');console.log(await p.textContent('#w'),await p.textContent('#t'));await b.close()})()

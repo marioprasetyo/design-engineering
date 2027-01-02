@@ -16,7 +16,7 @@ export const StudioContext = createContext<StudioContextValue>({
 
 /**
  * Read studio playback speed inside any experiment.
- * Multiply transition/spring durations by `timeScale` so pressing `M`
+ * Multiply transition/spring durations by `timeScale` so pressing `Alt+M`
  * in the 16:9 studio lets you inspect animations at 0.25x speed.
  */
 export function useStudioTimeScale() {

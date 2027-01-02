@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oatbank</title>
+<!-- Oatbank, account home. Brand color #1f8f5f. Screen size 390 x 844. -->
+<style>
+/* Two families: the brand green (hue 159) and a gray that leans to it */
+:root{
+  color-scheme:light;
+  --p-200:#bcdeca;--p-400:#5aac82;--p-500:#1f8f5f;--p-600:#07764b;--p-700:#00603c;--p-800:#034a2d;--p-900:#0d3623;
+  --n-0:#f9fbf9;--n-50:#f0f2f1;--n-100:#eaecea;--n-200:#e0e2e1;--n-300:#d1d3d2;--n-400:#adaead;--n-500:#a0a2a1;--n-600:#5d5e5d;--n-700:#383939;--n-800:#242525;--n-900:#191a19;--n-950:#101110;
+  /* jobs */
+  --page:var(--n-0);--quiet:var(--n-100);--quiet-hover:var(--n-200);--quiet-press:var(--n-300);
+  --line:var(--n-200);--text:var(--n-950);--small:var(--n-600);
+  --strong:var(--p-500);--strong-hover:var(--p-600);--strong-press:var(--p-700);--words:var(--p-700);
+}
+.dark{
+  color-scheme:dark;
+  --page:var(--n-950);--quiet:var(--n-800);--quiet-hover:var(--n-700);--quiet-press:var(--n-600);
+  --line:var(--n-800);--text:var(--n-100);--small:var(--n-500);--words:var(--p-400);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--page)}
+body{font:400 16px/24px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--page);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.app{display:flex;flex-direction:column;max-width:430px;min-height:100dvh;margin:auto}
+main{flex:1;padding:max(8px,env(safe-area-inset-top)) 16px 8px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2{font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.01em}
+h3{font-size:13px;line-height:16px;font-weight:500;color:var(--small)}
+ul{list-style:none}
+.small{font-size:13px;line-height:16px;color:var(--small)}
+.amount{font-variant-numeric:tabular-nums;white-space:nowrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:16px}
+:focus-visible{outline:2px solid var(--words);outline-offset:2px}
+
+/* Greeting and notifications */
+.bell{position:relative;display:grid;place-items:center;width:44px;height:44px;margin-right:-2px;border-radius:50%}
+.bell b{position:absolute;top:3px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:12px;line-height:18px;font-weight:600;text-align:center;color:#fff;background:var(--p-600);box-shadow:0 0 0 2px var(--page)}
+
+/* Balance */
+.balance{position:relative;isolation:isolate;overflow:hidden;margin-top:8px;padding:16px;border-radius:16px;color:var(--n-0);background:var(--p-800)}
+.bands{position:absolute;right:0;bottom:0;z-index:-1;width:50%;height:auto;stroke:none;pointer-events:none}
+.bands path:nth-child(1){fill:color-mix(in oklch,var(--p-800),var(--p-700))}
+.bands path:nth-child(2){fill:var(--p-700)}
+.bands path:nth-child(3){fill:var(--p-600)}
+.bands path:nth-child(4){fill:var(--p-500)}
+.balance h2{font-size:16px;font-weight:500}
+.balance .big{margin-top:16px;font-size:clamp(32px,10.25vw,40px);line-height:44px;font-weight:600;letter-spacing:-.03em}
+.balance .small{margin-top:2px;color:var(--p-200)}
+
+/* Quick actions */
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.actions button{display:grid;gap:8px;border-radius:12px;font-size:13px;line-height:16px;font-weight:500}
+.actions span{display:grid;place-items:center;height:48px;border-radius:12px;background:var(--quiet);transition:background .15s}
+.actions .main span{color:#fff;background:var(--strong)}
+
+/* Budget */
+.budget{margin-top:24px}
+.bar{height:8px;margin:8px 0;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--strong)}
+.sum{font-size:16px;line-height:24px}
+.sum b{font-weight:600}
+
+/* Transactions */
+.list{margin-top:16px}
+.list a{display:flex;align-items:center;min-height:44px;color:var(--words);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.list h3{padding-top:8px}
+.list li{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 0}
+.list li+li{box-shadow:inset 0 1px var(--line)}
+.list li svg{color:var(--small)}
+.list li div{flex:1;min-width:0}
+.list .name{line-height:20px;font-weight:500;overflow-wrap:anywhere}
+.list li .small{margin-top:2px}
+.in{color:var(--words)}
+
+/* Tab bar */
+nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);padding:0 16px max(16px,env(safe-area-inset-bottom));background:var(--page);box-shadow:inset 0 1px var(--line)}
+nav button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;height:64px;font-size:12px;line-height:16px;font-weight:500;color:var(--small)}
+nav [aria-current]{color:var(--words);font-weight:600}
+nav [aria-current]::before{content:"";position:absolute;top:0;left:50%;width:48px;height:3px;margin-left:-24px;border-radius:0 0 3px 3px;background:var(--strong)}
+nav button:focus-visible{outline-offset:-4px;border-radius:12px}
+
+@media (hover:hover){
+  .bell:hover{background:var(--quiet)}
+  .actions button:hover span{background:var(--quiet-hover)}
+  .actions .main:hover span{background:var(--strong-hover)}
+  .list a:hover{text-decoration-thickness:2px}
+  nav button:hover{color:var(--text)}
+  nav [aria-current]:hover{color:var(--words)}
+}
+.bell:active{background:var(--quiet-hover)}
+.actions button:active span{background:var(--quiet-press)}
+.actions .main:active span{background:var(--strong-press)}
+nav button:active{color:var(--text)}
+@media (forced-colors:active),(prefers-contrast:more){.bands{display:none}}
+@media (forced-colors:active){
+  .balance,.actions span,.bar{border:1px solid}
+  .bar i,nav [aria-current]::before{forced-color-adjust:none;background:Highlight}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+  <header class="between">
+    <h1>Good morning, Noor</h1>
+    <button class="bell" type="button" aria-label="Notifications, 2 new">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7Z"/><path d="M10 20.5h4"/></svg>
+      <b aria-hidden="true">2</b>
+    </button>
+  </header>
+
+  <section class="balance" aria-labelledby="account">
+    <svg class="bands" viewBox="0 0 180 90" aria-hidden="true"><path d="M0 90C70 82 130 52 180 0V90Z"/><path d="M42 90C95 81 141 59 180 24V90Z"/><path d="M84 90C120 82 152 68 180 47V90Z"/><path d="M126 90C146 85 164 78 180 68V90Z"/></svg>
+    <h2 id="account">Everyday account</h2>
+    <p class="big amount">€2,418.60</p>
+    <p class="small">IBAN ending 4471</p>
+  </section>
+
+  <div class="actions" role="group" aria-label="Quick actions">
+    <button class="main" type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg></span>Send</button>
+    <button type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M16 18H6V8"/></svg></span>Request</button>
+    <button type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h3"/></svg></span>Card</button>
+    <button type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z"/><path d="M9.5 8.5h5M9.5 12.5h5"/></svg></span>Pay bill</button>
+  </div>
+
+  <section class="budget" aria-labelledby="budget">
+    <div class="between"><h2 id="budget">January budget</h2><p class="small">29 days left</p></div>
+    <div class="bar" role="progressbar" aria-labelledby="budget" aria-valuemin="0" aria-valuemax="900" aria-valuenow="684" aria-valuetext="€684 spent of €900"><i style="width:76%"></i></div>
+    <div class="between sum"><p><b>€684</b> spent of €900</p><p><b>€216</b> left</p></div>
+    <p class="small">Rent of €540 was paid on 1 January</p>
+  </section>
+
+  <section class="list" id="transactions" aria-labelledby="recent">
+    <div class="between"><h2 id="recent">Recent transactions</h2><a href="#transactions" aria-label="See all transactions">See all</a></div>
+    <h3>2 January</h3>
+    <ul>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.3l2-8H6.1"/><circle cx="9" cy="19" r="1.25"/><circle cx="17" cy="19" r="1.25"/></svg>
+        <div><p class="name">Groenmarkt</p><p class="small">Groceries</p></div><p class="amount">−€46.20</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="13.5" rx="3"/><path d="M5.5 11h13M8.5 17l-2 3.5M15.5 17l2 3.5M9 14h.01M15 14h.01"/></svg>
+        <div><p class="name">Rail pass</p><p class="small">Travel</p></div><p class="amount">−€97.80</p></li>
+    </ul>
+    <h3>1 January</h3>
+    <ul>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 20.5V4.5a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v16M14 9.5h4a1 1 0 0 1 1 1v10M3 20.5h18M8.5 7.5h2M8.5 11.5h2M8.5 15.5h2"/></svg>
+        <div><p class="name">Rent, Lindenhof 12</p><p class="small">Housing</p></div><p class="amount">−€540.00</p></li>
+    </ul>
+    <h3>31 December</h3>
+    <ul>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M8.5 7.5v-2a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.5h18"/></svg>
+        <div><p class="name">Studio Vale, salary</p><p class="small">Income</p></div><p class="amount in">+€2,950.00</p></li>
+    </ul>
+  </section>
+</main>
+
+<nav aria-label="Main">
+  <button type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z"/><path d="M9.5 20.5V14h5v6.5"/></svg>Home</button>
+  <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5v-7M12 20.5v-17M19 20.5v-11"/></svg>Spending</button>
+  <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.7-6 7.5-6s6.9 2 7.5 6"/></svg>Profile</button>
+</nav>
+</div>
+</body>
+</html>
