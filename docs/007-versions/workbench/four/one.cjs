@@ -1,0 +1,2 @@
+const {chromium}=require('/Users/marioprasetyo/Documents/Design Engineering/node_modules/playwright-core');
+(async()=>{const[,,u,o,w,h]=process.argv;const b=await chromium.launch({channel:'chrome'});const p=await b.newPage({viewport:{width:+w,height:+h},deviceScaleFactor:2});await p.goto('file://'+__dirname+'/'+u);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:__dirname+'/'+o});await b.close()})()

@@ -45,7 +45,7 @@ People have used a hundred pricing pages, bank apps and settings before this one
 | --- | --- |
 | **Pricing** | Plans side by side in cards of equal width, cheapest first. In every card the same order: name, price with its billing, button, what you get. Each of these sits on the same line across all plans, so the eye can compare. The switch for monthly or yearly above them. One plan marked as recommended, by its ground. On a phone the plans stack |
 | **Settings** | Sections with a heading. Label above a field of normal size, two fields in a row when both are short. The navigation above or beside it, the current page marked. A choice has its explanation right under its name, and its detail is a menu in the same row: "Let guests cancel for free", "Until 24 hours before". Save and Cancel together at the end or in a fixed bar. What destroys something comes last, in its own section |
-| **Account home, wallet** | Balance first. Three or four quick actions right below it, each an icon with a word. Then the budget in one card: month and days left on the first line, what is left and what is spent on the second, then a bar drawn to size. Then the latest payments: picture or icon, name, detail, amount on the right, money in with a plus. Tab bar at the bottom with icons and words |
+| **Account home, wallet** | Balance first. Three or four quick actions right below it, each an icon with a word. Then the budget in one card that opens its details: its name with a chevron at the right end, what is left, a bar drawn to size, and what the money went to. Then the latest payments: picture or icon, name, detail, amount on the right, money in with a plus. Tab bar at the bottom with icons and words |
 | **Booking, one offer** | Options as rows or cards with a radio, each with its price. Beside them the ticket or summary that stays in view: when and who, both ends of the trip with their times, how long it takes between them, the stops, the items, the total, the button. It changes with every choice. On a phone the total and the button stay at the bottom |
 | **Order, parcel or ticket status** | Where it is now and when it comes, as the title. Then the steps from first to last, the done ones marked, the current one clear, each with its time. Then address, number to copy, and help |
 | **Checkout** | Steps in the order contact, delivery, payment. The order with pictures and the total beside it. One button that says what happens and how much |
@@ -82,7 +82,7 @@ Not on the list? Think of three well-made products people use every day for the 
 - **A list of what you get** reads on its own: "8 people on the team", "No footer in your letters", never a label on the left with "8", "None" or a dash on the right. Three to five short lines. A bigger plan starts with "Everything in Writer" and then only says what is new. Don't list what is missing, and when the source doesn't say, leave it out.
 - **What is chosen** is filled: a switch in the text color, a row or card in the brand color, with the circle or tick still there. An outline alone is too weak and looks like a field with the focus on it.
 - **Explanations stay with their control.** Never name on the left and a gray sentence at the far right, so the eye has to cross the row. When something is off, one short line says what happens instead: "Guests book without paying first".
-- **One line, one subject.** Two facts stacked in a corner, such as "€684 spent of €900" over "January, 29 days left", are two subjects. Time goes with the heading, money goes with the amount.
+- **Say one amount, and let the rest open.** "€216 left" over a bar is enough. "€684 of €900 spent" says the same again, and "29 days left" is a detail. Put both behind a chevron at the right end of the card's first line, and make the whole card open them. Errors, totals to pay and deadlines never go behind it.
 - **Navigation** is in view on a large screen, in its usual place, with the current page marked.
 - **Every action answers:** pressed, working, done or failed, within the same spot. There is always a way back.
 - **Be fair:** the real total early, no extra chosen for people, no countdown, no shame for saying no. A true fact such as "3 cabins left" is said once, in plain text.
@@ -336,13 +336,14 @@ Keep one, and say why it won. Two products side by side never share a material.
 - White words on the dark part, or dark words on the part that has faded to the card.
 - On a material with strong marks, such as `halftone` or `letters`, give a name on it a small solid label in the color of the card.
 - A form, a ticket or a list on it sits on its own solid panel. Never see-through, never blurred.
+- A small round icon button may let the color through, never the pattern: white at 18% with `backdrop-filter: blur(12px) saturate(1.4)`, so the marks melt into one calm tone behind the icon. The first action stays solid. Measure the icon on it, 3:1 or more.
 - The palette may stay the same in light and dark. Only `glow` ends in the color of the card, so it needs a second set for dark.
 
 **5. Test** with no WebGL (a plain color from the set stands behind it), forced colors, reduced motion, 320px and both themes.
 
 - **Motion:** it drifts for about four seconds after it came, slows down and rests. It may drift once more after a choice. Anything that moves for longer than five seconds needs a way to stop it.
 - **It is decoration:** `aria-hidden="true"` and `pointer-events: none`. One material on a screen.
-- **See-through glass, bubbles and blurred hills** are the new purple gradient. Ribbed glass as a material is fine, a glass card is not.
+- **See-through glass, bubbles and blurred hills** are the new purple gradient. Ribbed glass as a material and a small blurred icon button are fine, a glass card is not.
 
 ```html
 <aside class="panel">
@@ -477,7 +478,7 @@ Mark boxes, bars and lines with `data-box`: they stretch. Everything else keeps 
 - [ ] Every line of a list makes sense on its own. No dashes, no single words
 - [ ] The page and its cards are clearly apart in both themes, and what is chosen is filled
 - [ ] No card is half empty at the bottom, rows have room between them, and all corners are of one kind
-- [ ] Every explanation stands right under its control, and every line has one subject
+- [ ] Every explanation stands right under its control, and no card says the same amount twice
 - [ ] Website: the layout comes from the table, and no two parts in a row share one
 - [ ] Every color outside the large place comes from the two families and does the job in the table
 - [ ] If there is a shader: you drew three materials, saw them in light and dark, kept one, can say why, and measured the words on it
